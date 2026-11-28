@@ -1490,6 +1490,112 @@
     main.runko-main.rk-viewing.rd-mode { padding-bottom: 180px; }
     body.rk-on #toast { bottom: 150px; }
   }
+  /* ---------- Esimies ---------- */
+  main.esm-main { display: flex; flex-direction: column; gap: 12px; }
+  main.esm-main > .card { display: block; }
+  nav.tabbar button.hidden { display: none; }
+  .esm-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .esm-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+  .esm-tb { display: flex; gap: 6px; }
+  .esm-tb .btn { width: auto; }
+  .esm-sub { color: var(--text-dim); font-size: 13.5px; margin: 4px 0 10px; }
+  .esm-warn { color: var(--warm); background: var(--warm-dim); border-radius: 10px; padding: 8px 10px; font-size: 13px; margin: 6px 0; }
+  .esm-err { color: var(--bad); font-size: 13.5px; margin: 8px 0 0; }
+  .esm-bar { margin: 12px 0; }
+  .esm-bl { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .esm-bl span { font-size: 13px; color: var(--text-dim); width: 100%; }
+  .esm-bl b { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+  .esm-bl em { font-style: normal; color: var(--text-dim); font-size: 14px; }
+  .esm-l { font-style: normal; margin-left: auto; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+  .esm-l.g, .esm-a.g { background: var(--good-dim); color: var(--good); }
+  .esm-l.y, .esm-a.y { background: var(--gold-dim); color: var(--gold); }
+  .esm-l.r, .esm-a.r { background: var(--bad-dim); color: var(--bad); }
+  .esm-track { position: relative; height: 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; margin-top: 6px; }
+  .esm-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--text-faint); }
+  .esm-fill.g { background: var(--good); } .esm-fill.y { background: var(--gold); } .esm-fill.r { background: var(--bad); }
+  .esm-exp { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); border-radius: 2px; }
+  .esm-fc { font-size: 12px; color: var(--text-dim); margin-top: 4px; }
+  .esm-funnel { display: flex; align-items: center; gap: 6px; margin: 12px 0; }
+  .esm-funnel div { flex: 1; text-align: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 6px 2px; min-width: 0; }
+  .esm-funnel div.pk { border-color: var(--bad); }
+  .esm-funnel b { display: block; font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+  .esm-funnel span { font-size: 10.5px; color: var(--text-dim); }
+  .esm-funnel i { font-style: normal; color: var(--text-faint); }
+  .esm-day { width: 100%; }
+  .esm-unrec { font-size: 13px; color: var(--warm); margin: 10px 0 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .esm-unrec button { background: var(--warm-dim); color: var(--warm); border: none; border-radius: 99px; padding: 3px 9px; font: 700 12.5px var(--font-body); cursor: pointer; }
+  .esm-alerts ul { list-style: none; padding: 0; margin: 4px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .esm-alerts li button { width: 100%; text-align: left; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; cursor: pointer; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-family: var(--font-body); color: var(--text); }
+  .esm-alerts li b { width: 100%; font-size: 14.5px; }
+  .esm-a { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 8px; }
+  .esm-ok { color: var(--good); font-weight: 700; font-size: 14px; margin: 4px 0 0; }
+  .esm-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 640px) { .esm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .esm-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } main.esm-main { max-width: 1200px; margin: 0 auto; width: 100%; } }
+  .esm-card { text-align: left; cursor: pointer; font-family: var(--font-body); color: var(--text); width: 100%; margin: 0; }
+  .esm-ch { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .esm-ch b { font-size: 16px; }
+  .esm-sh { font-size: 12px; color: var(--text-dim); margin-right: auto; }
+  .esm-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--border); }
+  .esm-dot.g { background: var(--good); } .esm-dot.y { background: var(--gold); } .esm-dot.r { background: var(--bad); }
+  .esm-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .esm-kv span, .esm-dg span { display: block; font-size: 11.5px; color: var(--text-dim); }
+  .esm-kv b { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+  .esm-kv em { font-style: normal; font-size: 12px; color: var(--text-dim); margin-left: 4px; }
+  .esm-row { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--text-dim); margin-top: 8px; }
+  .esm-row .up { color: var(--good); font-weight: 700; } .esm-row .dn { color: var(--bad); font-weight: 700; }
+  .esm-need { font-size: 13px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border); }
+  .esm-need.ok { color: var(--good); font-weight: 700; }
+  .esm-need.bad { color: var(--bad); }
+  .esm-lock { text-align: center; max-width: 420px; margin: 20px auto; width: 100%; }
+  .esm-lock .text-field { margin-top: 8px; text-align: center; font-size: 20px; letter-spacing: .3em; }
+  .esm-lock .btn { margin-top: 12px; }
+  .esm-lk-ic { font-size: 34px; }
+  .esm-daynav { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+  .esm-daynav button { width: 44px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 20px; cursor: pointer; }
+  .esm-daynav button:disabled { opacity: .35; }
+  .esm-form, .esm-dtab { display: flex; flex-direction: column; gap: 5px; }
+  .esm-fr, .esm-dr { display: grid; grid-template-columns: minmax(64px, 1.3fr) repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr) minmax(0, 1fr); gap: 4px; align-items: center; }
+  .esm-fh span { font-size: 10.5px; font-weight: 700; color: var(--text-dim); text-align: center; text-transform: uppercase; }
+  .esm-fr .nm { font-size: 13.5px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .esm-fr input { width: 100%; min-width: 0; box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 8px 2px; font: 15px var(--font-body); text-align: center; }
+  .esm-hint { font-size: 12.5px; color: var(--text-dim); margin: 10px 0 4px; }
+  .esm-dg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .esm-dg div { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .esm-dg b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+  .esm-dg em { display: block; font-style: normal; font-size: 11.5px; color: var(--text-dim); }
+  .esm-dg em.g { color: var(--good); } .esm-dg em.y { color: var(--gold); } .esm-dg em.r { color: var(--bad); }
+  .esm-al { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+  .esm-h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 16px 0 6px; }
+  .esm-nadd { display: flex; gap: 6px; }
+  .esm-nadd .text-field { flex: 1; min-width: 0; margin: 0; }
+  .esm-nadd .btn { width: auto; flex-shrink: 0; }
+  .esm-notes { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .esm-notes li { position: relative; background: var(--surface-2); border-radius: 10px; padding: 8px 34px 8px 10px; font-size: 13.5px; }
+  .esm-notes li span { display: block; font-size: 11.5px; color: var(--text-dim); }
+  .esm-nx { position: absolute; right: 6px; top: 6px; background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 14px; width: 26px; height: 26px; }
+  .esm-dr { background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 4px; font: 13px var(--font-body); color: var(--text); cursor: pointer; }
+  .esm-dr span { text-align: center; }
+  .esm-tg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .esm-tg label span { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .esm-tg input, .esm-sr input { width: 100%; box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 9px 8px; font: 15px var(--font-body); }
+  .esm-sl { display: flex; flex-direction: column; gap: 6px; }
+  .esm-sr { position: relative; display: grid; grid-template-columns: minmax(0, 1.4fr) 86px minmax(0, 1fr) 28px; gap: 6px; align-items: center; }
+  .esm-sr .esm-nx { position: static; }
+  .esm-shin { position: relative; }
+  .esm-shin span { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); color: var(--text-dim); font-size: 13px; }
+  .esm-shin input { padding-right: 22px; }
+  .esm-sv { font-size: 11.5px; color: var(--text-dim); line-height: 1.3; }
+  .esm-sum { font-size: 13px; font-weight: 700; margin: 8px 0; }
+  .esm-sum.ok { color: var(--good); } .esm-sum.bad { color: var(--bad); }
+  .esm-sb { display: flex; gap: 8px; }
+  .esm-sb .btn { width: auto; }
+  .esm-ov input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+  .esm-ov input[type=number]::-webkit-outer-spin-button, .esm-ov input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .esm-pinch { margin-top: 16px; font-size: 13.5px; }
+  .esm-pinch summary { cursor: pointer; color: var(--text-dim); font-weight: 700; }
+  .esm-pinch .text-field { margin-top: 8px; }
+  .esm-pinch .btn { margin-top: 8px; width: auto; }
 </style>
 </head>
 <body>
@@ -1539,6 +1645,10 @@
     <button data-tab="leaderboard">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4a2 2 0 0 0 2 4M17 6h3a2 2 0 0 1-2 4"/></svg>
       Tulostaulu
+    </button>
+    <button data-tab="esimies" class="hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Esimies
     </button>
     <button data-tab="history">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
@@ -1816,6 +1926,7 @@
     localOffers = null;
     dcache = {}; dfail = {}; cryptoKeyP = null;
     deletedIds = {};
+    esm.key = null; esm.unlocked = false; esm.data = {}; esm.err = "";
     state.authMode = "login";
     state.authError = "";
     state.authStatus = "need-auth";
@@ -1857,9 +1968,12 @@
 
   function startMonthOnly(workDays, targetOffers) {
     var monthsObj = {};
+    var prevDoc = (state.profile.months || {})[state.monthKey];
     monthsObj[state.monthKey] = { monthKey: state.monthKey, workDays: workDays, targetOffers: targetOffers, offers: [] };
     localOffers = [];
-    state.profile = Object.assign({}, state.profile, { months: Object.assign({}, state.profile.months, monthsObj) });
+    var keepEsm = prevDoc && prevDoc.esm;
+    var localDoc = {}; localDoc[state.monthKey] = Object.assign({}, monthsObj[state.monthKey], keepEsm ? { esm: keepEsm } : {});
+    state.profile = Object.assign({}, state.profile, { months: Object.assign({}, state.profile.months, localDoc) });
     render();
     return queueSaveMonths(monthsObj);
   }
@@ -2054,7 +2168,10 @@
   }
 
   function curMonthDoc() {
-    return (state.profile && state.profile.months) ? state.profile.months[state.monthKey] : null;
+    var d = (state.profile && state.profile.months) ? state.profile.months[state.monthKey] : null;
+    // Pelkät esimiesnäkymän tiedot (esm) eivät tarkoita, että myyjän oma kuukausi on aloitettu.
+    if (d && d.workDays == null && d.targetOffers == null && !(d.offers && d.offers.length) && !(d.bySourceCounts && d.bySourceCounts.length)) return null;
+    return d || null;
   }
 
   // Turn a detailed per-offer array into compact per-source counts.
@@ -2719,7 +2836,10 @@
     else if (state.tab === "treeni") { renderTreeni(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "rahoitus") renderRf(main);
     else if (state.tab === "peli") renderPeli(main);
+    else if (state.tab === "esimies") renderEsimies(main);
 
+    var esmBtn = document.querySelector('nav.tabbar button[data-tab="esimies"]');
+    if (esmBtn) esmBtn.classList.toggle("hidden", !esmEnabled());
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
       var dt = b.getAttribute("data-tab");
       b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni")));
@@ -3276,7 +3396,9 @@
         '<h2 style="color:var(--text);font-size:17px;font-weight:600;margin-bottom:10px;">Vierailijatila</h2>' +
         '<p style="color:var(--text-dim);font-size:14px;line-height:1.5;margin:0 0 14px;">Mitään ei tallenneta. Kun lopetat tai suljet sivun, kaikki kokeilut pyyhkiytyvät.</p>' +
         '<button class="btn btn-primary" id="guestEnd2">Lopeta vierailu</button>' +
+        '<button class="btn btn-ghost" id="guestEsm" style="margin-top:8px;">🔒 Kokeile esimiesnäkymää</button>' +
         '<button class="btn btn-ghost" id="guestCancel" style="margin-top:8px;">Jatka kokeilua</button>';
+      overlay.card.querySelector("#guestEsm").addEventListener("click", function () { closeOverlay(overlay); state.tab = "esimies"; render(); window.scrollTo(0, 0); });
       overlay.card.querySelector("#guestEnd2").addEventListener("click", endGuest);
       overlay.card.querySelector("#guestCancel").addEventListener("click", function () { closeOverlay(overlay); });
       return;
@@ -3288,6 +3410,7 @@
       '<div class="field"><label for="ewdInput">Työpäiviä tässä kuussa</label><input id="ewdInput" type="number" inputmode="numeric" value="' + (cur ? cur.workDays : '') + '"></div>' +
       '<div class="field"><label for="etgInput">Tarjoustavoite kuussa</label><input id="etgInput" type="number" inputmode="numeric" value="' + (cur ? cur.targetOffers : '') + '"></div>' +
       '<button class="btn btn-primary" id="saveGoalBtn">Tallenna</button>' +
+      '<button class="btn btn-ghost" id="esmOpenBtn" style="margin-top:8px;">🔒 Esimiesnäkymä</button>' +
       '<button class="btn btn-ghost" id="logoutBtn" style="margin-top:8px;">Kirjaudu ulos</button>' +
       '<button class="btn btn-ghost" id="cancelGoalBtn" style="margin-top:8px;">Peruuta</button>';
     overlay.card.querySelector("#saveGoalBtn").addEventListener("click", function () {
@@ -3298,6 +3421,7 @@
       if (!wd || wd <= 0 || !tg || tg <= 0) { showToast("Täytä työpäivät ja tavoite"); return; }
       updateProfileAndGoal(comp, wd, tg).then(function () { showToast("Tallennettu"); closeOverlay(overlay); }).catch(function () { showToast("Tallennus epäonnistui"); });
     });
+    overlay.card.querySelector("#esmOpenBtn").addEventListener("click", function () { closeOverlay(overlay); state.tab = "esimies"; render(); window.scrollTo(0, 0); });
     overlay.card.querySelector("#logoutBtn").addEventListener("click", function () {
       closeOverlay(overlay);
       logout();
@@ -6891,6 +7015,426 @@
       }, function () {});
     }
     return card;
+  }
+
+  // ---------- Esimies ----------
+  // Vain profiilin omistajalle näkyvä toimipisteen seuranta oman esimies-PIN:n takana.
+  // Tiedot tallennetaan kuukauden tietoihin (esm) salattuna esimies-PIN:stä johdetulla avaimella, joten
+  // tulostaulun kautta muille näkyy vain lukukelvoton merkkijono. Kuukauden data:
+  //   { v: 1, tgt: { kpl, kate }, sellers: [{ id, n, sh }], d: { id: { "5": [tarj, sop, lask, kate, pakit] } },
+  //     notes: { id: [{ ts, t }] }, tot: { id: [..] } (tiivistetty vanha kuukausi) }
+  var ESM_DEFAULT = ["Valtteri", "Arttu", "Rasmus", "Sebastian", "Joakim", "Hugo"];
+  var ESM_F = [{ k: 0, t: "Tarj.", l: "Tarjoukset" }, { k: 1, t: "Sop.", l: "Tilaussopimukset" }, { k: 2, t: "Lask.", l: "Laskutus kpl" }, { k: 3, t: "Kate €", l: "Kate €" }, { k: 4, t: "Pakit", l: "Pakit" }];
+  var esm = { key: null, unlocked: false, data: {}, err: "", busy: false };
+  function esmMonths() {
+    var months = (state.profile && state.profile.months) || {};
+    return Object.keys(months).filter(function (k) { return /^\d{4}-\d{2}$/.test(k) && months[k] && months[k].esm; }).sort();
+  }
+  function esmEnabled() { return esm.unlocked || esmMonths().length > 0; }
+  function esmDerive(pin) {
+    var nick = String((state.profile && state.profile.nickname) || "").toLowerCase(), enc = new TextEncoder();
+    return crypto.subtle.importKey("raw", enc.encode(String(pin)), "PBKDF2", false, ["deriveKey"]).then(function (base) {
+      return crypto.subtle.deriveKey({ name: "PBKDF2", salt: enc.encode("tarjousseuranta-esimies|" + nick), iterations: 150000, hash: "SHA-256" },
+        base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  function esmEnc(key, obj) {
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, new TextEncoder().encode(JSON.stringify(obj))).then(function (ct) {
+      var c = new Uint8Array(ct), all = new Uint8Array(12 + c.length); all.set(iv, 0); all.set(c, 12);
+      return "e1:" + u8ToB64(all);
+    });
+  }
+  function esmDec(key, str) {
+    if (typeof str !== "string" || str.indexOf("e1:") !== 0) return Promise.reject(new Error("bad"));
+    var all = b64ToU8(str.slice(3));
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: all.slice(0, 12) }, key, all.slice(12)).then(function (pt) { return JSON.parse(new TextDecoder().decode(pt)); });
+  }
+  function esmNew(prev) {
+    var d = { v: 1, tgt: { kpl: 0, kate: 0 }, sellers: [], d: {}, notes: {} };
+    if (prev) {
+      d.sellers = prev.sellers.map(function (s) { return { id: s.id, n: s.n, sh: s.sh }; });
+      d.tgt = { kpl: prev.tgt.kpl, kate: prev.tgt.kate }; d.copied = true;
+    } else {
+      d.sellers = ESM_DEFAULT.map(function (n, i) { return { id: "s" + (i + 1), n: n, sh: Math.round(10000 / ESM_DEFAULT.length) / 100 }; });
+    }
+    return d;
+  }
+  function esmCur() {
+    var mk = state.monthKey;
+    if (!esm.data[mk]) {
+      var prevKeys = Object.keys(esm.data).filter(function (k) { return k < mk; }).sort();
+      esm.data[mk] = esmNew(prevKeys.length ? esm.data[prevKeys[prevKeys.length - 1]] : null);
+    }
+    return esm.data[mk];
+  }
+  function esmSave(mk) {
+    mk = mk || state.monthKey;
+    return esmEnc(esm.key, esm.data[mk]).then(function (blob) {
+      setMonthField(mk, "esm", blob);
+      var p = {}; p[mk] = { esm: blob };
+      return queueSaveMonths(p);
+    }).catch(function () { showToast("Tallennus epäonnistui"); });
+  }
+  function esmUnlock(pin) {
+    if (!CRYPTO_OK) return Promise.reject(new Error("Selain ei tue salausta."));
+    return esmDerive(pin).then(function (key) {
+      var months = esmMonths(), docs = (state.profile && state.profile.months) || {};
+      return Promise.all(months.map(function (mk) { return esmDec(key, docs[mk].esm).then(function (d) { return [mk, d]; }); })).then(function (list) {
+        esm.key = key; esm.unlocked = true; esm.data = {};
+        list.forEach(function (x) { esm.data[x[0]] = x[1]; });
+        esmCompactOld();
+      });
+    });
+  }
+  // Yli kuukauden vanhat kuukaudet tiivistetään myyjäkohtaisiin summiin (taulukkosolun koko on rajallinen).
+  function esmCompactOld() {
+    var cut = monthKeyOf(new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1));
+    Object.keys(esm.data).forEach(function (mk) {
+      var m = esm.data[mk];
+      if (mk >= cut || !m.d || !Object.keys(m.d).length) return;
+      m.tot = m.tot || {};
+      Object.keys(m.d).forEach(function (id) { m.tot[id] = esmSum(m.d[id]); });
+      m.d = {};
+      Object.keys(m.notes || {}).forEach(function (id) { m.notes[id] = m.notes[id].slice(-5); });
+      esmSave(mk);
+    });
+  }
+  function esmSum(days) {
+    var s = [0, 0, 0, 0, 0];
+    Object.keys(days || {}).forEach(function (k) { for (var i = 0; i < 5; i++) s[i] += +days[k][i] || 0; });
+    return s;
+  }
+  function esmTotals(m, id) { return m.tot && m.tot[id] && (!m.d || !m.d[id]) ? m.tot[id].slice() : esmSum(m.d && m.d[id]); }
+  function esmEur(n) { return Math.round(n || 0).toLocaleString("fi-FI") + " €"; }
+  function esmPct(n) { return isFinite(n) ? Math.round(n * 100) + " %" : "–"; }
+  function esmLight(p) { return p === null ? "na" : p >= 1 ? "g" : p >= 0.85 ? "y" : "r"; }
+
+  // Laskee kuukauden tunnusluvut ja hälytykset.
+  function esmStats(mk) {
+    var m = esm.data[mk], p = parseMonthKey(mk), today = new Date();
+    var totalWd = totalWeekdaysInMonth(p.y, p.m), elapsedWd = elapsedWeekdaysInMonth(p.y, p.m, today);
+    var frac = totalWd ? elapsedWd / totalWd : 0, remWd = Math.max(totalWd - elapsedWd, 0);
+    var team = [0, 0, 0, 0, 0];
+    m.sellers.forEach(function (s) { var t = esmTotals(m, s.id); for (var i = 0; i < 5; i++) team[i] += t[i]; });
+    var teamC1 = team[0] >= 5 && team[1] ? team[1] / team[0] : 0.3, teamC2 = team[2] + team[4] >= 3 && team[2] ? team[2] / (team[2] + team[4]) : 0.9;
+    var teamKpk = team[2] ? team[3] / team[2] : 0;
+    var todayKey = String(today.getDate()), curMonth = mk === monthKeyOf(today);
+    // Viikot: tämä viikko ma–tänään ja edellinen viikko samat päivät.
+    var ws = new Date(today.getFullYear(), today.getMonth(), today.getDate()); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
+    function dayVal(id, d) {
+      var mk2 = monthKeyOf(d), mm = esm.data[mk2];
+      return mm && mm.d && mm.d[id] ? mm.d[id][String(d.getDate())] : null;
+    }
+    var unrec = [];
+    if (curMonth) for (var dd = 1; dd < today.getDate(); dd++) {
+      var dt = new Date(p.y, p.m, dd);
+      if (!isWeekday(dt)) continue;
+      if (!m.sellers.some(function (s) { return m.d[s.id] && m.d[s.id][String(dd)]; })) unrec.push(dd);
+    }
+    var sellers = m.sellers.map(function (s) {
+      var t = esmTotals(m, s.id);
+      var tgtK = (m.tgt.kpl || 0) * (s.sh || 0) / 100, tgtE = (m.tgt.kate || 0) * (s.sh || 0) / 100;
+      var paceK = tgtK > 0 && frac > 0 ? t[2] / (tgtK * frac) : null, paceE = tgtE > 0 && frac > 0 ? t[3] / (tgtE * frac) : null;
+      // Oma muunto, kun dataa on riittävästi; muuten (tai jos oma on nolla) tiimin muunto.
+      var c1 = t[0] >= 5 && t[1] > 0 ? t[1] / t[0] : teamC1, c2 = t[2] + t[4] >= 3 && t[2] > 0 ? t[2] / (t[2] + t[4]) : teamC2;
+      // Avoimet sopimukset kaikilta kuukausilta (sopimukset − laskutus − pakit).
+      var open = 0;
+      Object.keys(esm.data).forEach(function (k) { if (k > mk) return; var tt = esmTotals(esm.data[k], s.id); open += tt[1] - tt[2] - tt[4]; });
+      open = Math.max(0, open);
+      var needK = Math.max(0, tgtK - t[2]), needNew = Math.max(0, needK - open * c2);
+      var conv = c1 * c2, needOffers = conv > 0 ? Math.ceil(needNew / conv) : 0;
+      var rateNow = elapsedWd ? t[0] / elapsedWd : 0, ratePerDay = needOffers / Math.max(remWd, 1);
+      var kpk = t[2] ? t[3] / t[2] : teamKpk;
+      // Hiljaiset päivät: peräkkäiset kirjatut arkipäivät ilman tarjouksia, uusimmasta alkaen.
+      var silent = 0;
+      if (curMonth) for (var d2 = today.getDate(); d2 >= 1; d2--) {
+        var dt2 = new Date(p.y, p.m, d2); if (!isWeekday(dt2)) continue;
+        var v = m.d[s.id] && m.d[s.id][String(d2)];
+        if (!v) { if (d2 === today.getDate()) continue; break; }
+        if ((+v[0] || 0) === 0) silent++; else break;
+      }
+      // Viikkovertailu
+      var tw = [0, 0], lw = [0, 0];
+      if (curMonth) for (var i2 = 0; i2 <= (today.getDay() + 6) % 7; i2++) {
+        var a = new Date(ws); a.setDate(a.getDate() + i2); var b = new Date(a); b.setDate(b.getDate() - 7);
+        var va = dayVal(s.id, a), vb = dayVal(s.id, b);
+        if (va) { tw[0] += +va[0] || 0; tw[1] += +va[1] || 0; }
+        if (vb) { lw[0] += +vb[0] || 0; lw[1] += +vb[1] || 0; }
+      }
+      var alerts = [];
+      var lk = esmLight(paceK), le = esmLight(paceE);
+      if (lk === "r") alerts.push({ lv: "r", t: "Laskutus kpl " + esmPct(paceK) + " vauhdista" });
+      if (le === "r") alerts.push({ lv: "r", t: "Kate " + esmPct(paceE) + " vauhdista" });
+      if (silent >= 2) alerts.push({ lv: silent >= 3 ? "r" : "y", t: silent + " arkipäivää ilman tarjouksia" });
+      if (t[0] >= 8 && c1 < teamC1 * 0.6) alerts.push({ lv: "y", t: "Tarjouksista vähän sopimuksia (" + esmPct(t[1] / t[0]) + ", tiimi " + esmPct(teamC1) + ")" });
+      if (t[2] + t[4] >= 3 && t[4] / (t[2] + t[4]) > 0.2) alerts.push({ lv: "y", t: "Pakkeja " + esmPct(t[4] / (t[2] + t[4])) + " sopimuksista" });
+      if (lw[0] >= 3 && tw[0] <= lw[0] * 0.7) alerts.push({ lv: "y", t: "Tarjoukset laskussa: " + tw[0] + " tällä viikolla, " + lw[0] + " viime viikolla samaan aikaan" });
+      if (lk === "y" && !alerts.length) alerts.push({ lv: "y", t: "Laskutus kpl hieman jäljessä (" + esmPct(paceK) + ")" });
+      return { s: s, t: t, tgtK: tgtK, tgtE: tgtE, paceK: paceK, paceE: paceE, lk: lk, le: le, c1: t[0] ? t[1] / t[0] : null, c2: t[2] + t[4] ? t[2] / (t[2] + t[4]) : null,
+        open: open, u1: c1, u2: c2, needK: needK, needE: Math.max(0, tgtE - t[3]), needOffers: needOffers, ratePerDay: ratePerDay, rateNow: rateNow, kpk: kpk,
+        forecastK: frac ? t[2] / frac : 0, forecastE: frac ? t[3] / frac : 0, silent: silent, tw: tw, lw: lw, alerts: alerts };
+    });
+    var shareSum = m.sellers.reduce(function (a, s) { return a + (+s.sh || 0); }, 0);
+    return { m: m, sellers: sellers, team: team, totalWd: totalWd, elapsedWd: elapsedWd, remWd: remWd, frac: frac, unrec: unrec, shareSum: shareSum,
+      paceK: m.tgt.kpl && frac ? team[2] / (m.tgt.kpl * frac) : null, paceE: m.tgt.kate && frac ? team[3] / (m.tgt.kate * frac) : null };
+  }
+
+  function renderEsimies(main) {
+    main.classList.add("esm-main");
+    if (!esm.unlocked) { esmLockScreen(main); return; }
+    var mk = state.monthKey, m = esmCur(), st = esmStats(mk);
+    var head = document.createElement("div");
+    head.className = "card esm-head";
+    function bar(label, act, tgt, pace, fmt) {
+      var pct = tgt ? Math.min(100, act / tgt * 100) : 0, exp = Math.min(100, st.frac * 100);
+      return '<div class="esm-bar"><div class="esm-bl"><span>' + label + '</span><b>' + fmt(act) + '</b><em>/ ' + (tgt ? fmt(tgt) : 'ei tavoitetta') + '</em>' +
+        (pace !== null ? '<i class="esm-l ' + esmLight(pace) + '">' + esmPct(pace) + ' vauhdista</i>' : '') + '</div>' +
+        '<div class="esm-track"><div class="esm-fill ' + esmLight(pace) + '" style="width:' + pct + '%"></div><div class="esm-exp" style="left:' + exp + '%" title="Tavoitevauhti tänään"></div></div>' +
+        (tgt ? '<div class="esm-fc">Ennuste ' + fmt(st.frac ? act / st.frac : 0) + ' · puuttuu ' + fmt(Math.max(0, tgt - act)) + '</div>' : '') + '</div>';
+    }
+    head.innerHTML = '<div class="esm-top"><div><div class="rk-eyebrow">Toimipiste · ' + escapeHtml(monthDisplay(mk)) + '</div><div class="esm-title">Esimies</div></div>' +
+      '<div class="esm-tb"><button type="button" class="btn btn-ghost btn-sm" id="esmSet">Asetukset</button><button type="button" class="btn btn-ghost btn-sm" id="esmLock">Lukitse</button></div></div>' +
+      '<p class="esm-sub">Työpäivä ' + st.elapsedWd + ' / ' + st.totalWd + ' · ' + st.remWd + ' jäljellä</p>' +
+      (m.copied ? '<p class="esm-warn">Tavoite kopioitiin edelliseltä kuulta. Tarkista se asetuksista.</p>' : '') +
+      (Math.abs(st.shareSum - 100) > 0.5 ? '<p class="esm-warn">Myyjien osuudet ovat yhteensä ' + Math.round(st.shareSum * 10) / 10 + ' %, ei 100 %.</p>' : '') +
+      bar("Laskutus kpl", st.team[2], m.tgt.kpl, st.paceK, function (n) { return String(Math.round(n * 10) / 10).replace(".", ","); }) +
+      bar("Kate", st.team[3], m.tgt.kate, st.paceE, esmEur) +
+      '<div class="esm-funnel"><div><b>' + st.team[0] + '</b><span>tarjousta</span></div><i>›</i><div><b>' + st.team[1] + '</b><span>sopimusta</span></div><i>›</i><div><b>' + st.team[2] + '</b><span>laskutettu</span></div><div class="pk"><b>' + st.team[4] + '</b><span>pakkia</span></div></div>' +
+      '<button type="button" class="btn btn-primary esm-day">Kirjaa päivän luvut</button>' +
+      (st.unrec.length ? '<p class="esm-unrec">Kirjaamatta: ' + st.unrec.map(function (d) { return '<button type="button" data-day="' + d + '">' + d + '.' + (parseMonthKey(mk).m + 1) + '.</button>'; }).join(" ") + '</p>' : '');
+    main.appendChild(head);
+    head.querySelector(".esm-day").addEventListener("click", function () { esmDayForm(new Date().getDate()); });
+    head.querySelector("#esmSet").addEventListener("click", esmSettings);
+    head.querySelector("#esmLock").addEventListener("click", function () { esm.key = null; esm.unlocked = false; esm.data = {}; render(); });
+    Array.prototype.forEach.call(head.querySelectorAll("[data-day]"), function (b) { b.addEventListener("click", function () { esmDayForm(+b.getAttribute("data-day")); }); });
+
+    // Huomioi nyt
+    var flagged = st.sellers.filter(function (x) { return x.alerts.length; }).sort(function (a, b) {
+      function sc(x) { return x.alerts.reduce(function (s, a) { return s + (a.lv === "r" ? 3 : 1); }, 0); } return sc(b) - sc(a);
+    });
+    var al = document.createElement("div");
+    al.className = "card esm-alerts";
+    al.innerHTML = '<h2>Huomioi nyt</h2>' + (flagged.length ? '<ul>' + flagged.map(function (x) {
+      return '<li><button type="button" data-sid="' + x.s.id + '"><b>' + escapeHtml(x.s.n) + '</b>' + x.alerts.map(function (a) { return '<span class="esm-a ' + a.lv + '">' + escapeHtml(a.t) + '</span>'; }).join("") + '</button></li>';
+    }).join("") + '</ul>' : '<p class="esm-ok">✓ Kaikki tahdissa. Ei hälytyksiä.</p>');
+    main.appendChild(al);
+
+    // Myyjät
+    var grid = document.createElement("div");
+    grid.className = "esm-grid";
+    st.sellers.forEach(function (x) {
+      var c = document.createElement("button");
+      c.type = "button"; c.className = "card esm-card"; c.setAttribute("data-sid", x.s.id);
+      var trend = x.lw[0] || x.tw[0] ? (x.tw[0] > x.lw[0] ? '<span class="up">▲ ' + x.tw[0] + '</span>' : x.tw[0] < x.lw[0] ? '<span class="dn">▼ ' + x.tw[0] + '</span>' : '<span>= ' + x.tw[0] + '</span>') : '<span>–</span>';
+      c.innerHTML = '<div class="esm-ch"><b>' + escapeHtml(x.s.n) + '</b><span class="esm-sh">' + String(Math.round((x.s.sh || 0) * 10) / 10).replace(".", ",") + ' %</span>' +
+        '<i class="esm-dot ' + x.lk + '" title="kpl"></i><i class="esm-dot ' + x.le + '" title="kate"></i></div>' +
+        '<div class="esm-kv"><div><span>Laskutus</span><b>' + x.t[2] + '</b><em>/ ' + (Math.round(x.tgtK * 10) / 10).toString().replace(".", ",") + ' kpl</em></div>' +
+          '<div><span>Kate</span><b>' + esmEur(x.t[3]) + '</b><em>/ ' + esmEur(x.tgtE) + '</em></div></div>' +
+        '<div class="esm-row"><span>Tarj. ' + x.t[0] + '</span><span>Sop. ' + x.t[1] + '</span><span>Pakit ' + x.t[4] + '</span><span>Vk ' + trend + '</span></div>' +
+        (x.needK <= 0 ? '<div class="esm-need ok">✓ Kpl-tavoite täynnä</div>'
+          : x.ratePerDay > Math.max(x.rateNow * 3, 6) ? '<div class="esm-need bad">Kpl-tavoite ei ole tässä kuussa realistinen (vaatisi ' + Math.round(x.ratePerDay) + ' tarjousta/pv). Puuttuu ' + (Math.round(x.needK * 10) / 10).toString().replace(".", ",") + ' kpl.</div>'
+          : '<div class="esm-need">Tarvitsee <b>' + (Math.round(x.ratePerDay * 10) / 10).toString().replace(".", ",") + ' tarjousta/pv</b> (nyt ' + (Math.round(x.rateNow * 10) / 10).toString().replace(".", ",") + ')' + (x.ratePerDay > x.rateNow ? ' → nosta ' + (Math.round((x.ratePerDay - x.rateNow) * 10) / 10).toString().replace(".", ",") + '/pv' : ' ✓ riittää') + '</div>');
+      c.addEventListener("click", function () { esmSeller(x.s.id); });
+      grid.appendChild(c);
+    });
+    main.appendChild(grid);
+    Array.prototype.forEach.call(al.querySelectorAll("[data-sid]"), function (b) { b.addEventListener("click", function () { esmSeller(b.getAttribute("data-sid")); }); });
+  }
+
+  function esmLockScreen(main) {
+    var setup = !esmMonths().length;
+    var c = document.createElement("div");
+    c.className = "card esm-lock";
+    c.innerHTML = '<div class="esm-lk-ic">🔒</div><h2>' + (setup ? 'Ota esimiesnäkymä käyttöön' : 'Esimiesnäkymä') + '</h2>' +
+      '<p class="esm-sub">' + (setup ? 'Valitse esimies-PIN (vähintään 4 numeroa). Tiedot salataan sillä, eikä niitä näe kukaan muu. PIN:iä ei voi palauttaa, joten valitse sellainen, jonka muistat.' : 'Syötä esimies-PIN.') + '</p>' +
+      '<input type="password" inputmode="numeric" autocomplete="off" id="esmPin" class="text-field" placeholder="PIN" maxlength="12">' +
+      (setup ? '<input type="password" inputmode="numeric" autocomplete="off" id="esmPin2" class="text-field" placeholder="PIN uudelleen" maxlength="12">' : '') +
+      (esm.err ? '<p class="esm-err">' + escapeHtml(esm.err) + '</p>' : '') +
+      '<button type="button" class="btn btn-primary" id="esmGo">' + (setup ? 'Ota käyttöön' : 'Avaa') + '</button>';
+    main.appendChild(c);
+    var inp = c.querySelector("#esmPin"); setTimeout(function () { try { inp.focus(); } catch (e) {} }, 50);
+    function go() {
+      if (esm.busy) return;
+      var pin = inp.value.trim();
+      if (!/^\d{4,12}$/.test(pin)) { esm.err = "PIN on 4–12 numeroa."; render(); return; }
+      if (setup) {
+        if (pin !== c.querySelector("#esmPin2").value.trim()) { esm.err = "PIN-koodit eivät täsmää."; render(); return; }
+        esm.busy = true;
+        esmDerive(pin).then(function (key) {
+          esm.key = key; esm.unlocked = true; esm.data = {}; esm.err = ""; esm.busy = false;
+          esmCur(); esmSave();
+          render(); esmSettings();
+        }, function () { esm.busy = false; esm.err = "Salaus ei toimi tässä selaimessa."; render(); });
+        return;
+      }
+      esm.busy = true; c.querySelector("#esmGo").textContent = "Avataan…";
+      esmUnlock(pin).then(function () { esm.busy = false; esm.err = ""; render(); }, function () { esm.busy = false; esm.err = "Väärä PIN."; render(); });
+    }
+    c.querySelector("#esmGo").addEventListener("click", go);
+    Array.prototype.forEach.call(c.querySelectorAll("input"), function (i) { i.addEventListener("keydown", function (e) { if (e.key === "Enter") go(); }); });
+  }
+
+  function esmDayForm(day) {
+    var mk = state.monthKey, m = esmCur(), p = parseMonthKey(mk), dim = new Date(p.y, p.m + 1, 0).getDate();
+    var ov = buildOverlay();
+    ov.card.classList.add("esm-ov");
+    function draw() {
+      var dt = new Date(p.y, p.m, day), wd = ["su", "ma", "ti", "ke", "to", "pe", "la"][dt.getDay()];
+      ov.card.innerHTML = '<div class="qa-head"><h3>Päivän luvut</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
+        '<div class="esm-daynav"><button type="button" data-dn="-1"' + (day <= 1 ? ' disabled' : '') + '>‹</button><b>' + wd + ' ' + day + '.' + (p.m + 1) + '.' + p.y + '</b><button type="button" data-dn="1"' + (day >= dim ? ' disabled' : '') + '>›</button></div>' +
+        '<div class="esm-form"><div class="esm-fr esm-fh"><span></span>' + ESM_F.map(function (f) { return '<span>' + f.t + '</span>'; }).join("") + '</div>' +
+        m.sellers.map(function (s) {
+          var v = (m.d[s.id] && m.d[s.id][String(day)]) || ["", "", "", "", ""];
+          return '<div class="esm-fr"><span class="nm">' + escapeHtml(s.n) + '</span>' + ESM_F.map(function (f) {
+            return '<input type="number" inputmode="numeric" min="0" step="' + (f.k === 3 ? '10' : '1') + '" data-s="' + s.id + '" data-k="' + f.k + '" value="' + (v[f.k] === "" || v[f.k] === undefined || (v[f.k] === 0 && !(m.d[s.id] && m.d[s.id][String(day)])) ? '' : v[f.k]) + '" aria-label="' + escapeHtml(s.n + ' ' + f.l) + '">';
+          }).join("") + '</div>';
+        }).join("") + '</div>' +
+        '<p class="esm-hint">Tyhjä kenttä tallentuu nollana. Kate on laskutettujen kauppojen kate euroina.</p>' +
+        '<div class="oe-actions"><button type="button" class="btn btn-primary" id="esmDaySave">Tallenna</button><button type="button" class="btn btn-ghost" id="esmDayCancel">Peru</button></div>';
+      ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
+      ov.card.querySelector("#esmDayCancel").addEventListener("click", function () { closeOverlay(ov); });
+      Array.prototype.forEach.call(ov.card.querySelectorAll("[data-dn]"), function (b) {
+        b.addEventListener("click", function () { if (collect(false)) esmSave(); day += +b.getAttribute("data-dn"); draw(); });
+      });
+      ov.card.querySelector("#esmDaySave").addEventListener("click", function () {
+        collect(true); esmSave(); closeOverlay(ov); render(); showToast("Päivä " + day + "." + (p.m + 1) + ". tallennettu");
+      });
+    }
+    // Kerää lomakkeen arvot; palauttaa true, jos jotain muuttui. Tallenna-painike (all) kirjaa koko päivän
+    // (tyhjät nollina). Päivien selaus tallentaa vain rivit, joihin on kirjoitettu jotain.
+    function collect(all) {
+      var changed = false;
+      m.sellers.forEach(function (s) {
+        var typed = false;
+        var vals = ESM_F.map(function (f) {
+          var el = ov.card.querySelector('input[data-s="' + s.id + '"][data-k="' + f.k + '"]');
+          if (el && el.value !== "") typed = true;
+          return el && el.value !== "" ? Math.max(0, Math.round(+el.value) || 0) : 0;
+        });
+        m.d[s.id] = m.d[s.id] || {};
+        var old = m.d[s.id][String(day)];
+        if (!all && !typed && !old) return;
+        if (!old || old.join() !== vals.join()) changed = true;
+        m.d[s.id][String(day)] = vals;
+      });
+      return changed;
+    }
+    draw();
+  }
+
+  function esmSeller(id) {
+    var mk = state.monthKey, m = esmCur(), st = esmStats(mk), x = st.sellers.filter(function (y) { return y.s.id === id; })[0];
+    if (!x) return;
+    var p = parseMonthKey(mk), ov = buildOverlay();
+    ov.card.classList.add("esm-ov");
+    function draw() {
+      var days = Object.keys(m.d[id] || {}).map(Number).sort(function (a, b) { return b - a; });
+      var notes = (m.notes[id] || []).slice().reverse();
+      ov.card.innerHTML = '<div class="qa-head"><h3>' + escapeHtml(x.s.n) + '</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
+        '<div class="esm-dg">' +
+          '<div><span>Laskutus kpl</span><b>' + x.t[2] + ' / ' + (Math.round(x.tgtK * 10) / 10).toString().replace(".", ",") + '</b><em class="' + x.lk + '">' + esmPct(x.paceK) + ' vauhdista · ennuste ' + (Math.round(x.forecastK * 10) / 10).toString().replace(".", ",") + '</em></div>' +
+          '<div><span>Kate</span><b>' + esmEur(x.t[3]) + ' / ' + esmEur(x.tgtE) + '</b><em class="' + x.le + '">' + esmPct(x.paceE) + ' vauhdista · ennuste ' + esmEur(x.forecastE) + '</em></div>' +
+          '<div><span>Tarjous → sopimus</span><b>' + (x.c1 === null ? '–' : esmPct(x.c1)) + '</b><em>' + x.t[1] + ' sopimusta ' + x.t[0] + ' tarjouksesta</em></div>' +
+          '<div><span>Sopimus → laskutus</span><b>' + (x.c2 === null ? '–' : esmPct(x.c2)) + '</b><em>' + x.t[2] + ' laskutettu, ' + x.t[4] + ' pakkia, ' + x.open + ' avoinna</em></div>' +
+          '<div><span>Kate / kpl</span><b>' + esmEur(x.kpk) + '</b><em>puuttuu ' + esmEur(x.needE) + '</em></div>' +
+          '<div><span>Tarjoustahti</span><b>' + (Math.round(x.rateNow * 10) / 10).toString().replace(".", ",") + ' / pv</b><em>' + (x.needK > 0 ? 'tarvitsee ' + (Math.round(x.ratePerDay * 10) / 10).toString().replace(".", ",") + ' / pv (' + x.needOffers + ' kpl)' : 'kpl-tavoite täynnä') + '</em></div>' +
+        '</div>' +
+        (x.needK > 0 ? '<p class="esm-hint">Laskelma: puuttuu ' + (Math.round(x.needK * 10) / 10).toString().replace(".", ",") + ' laskutusta. Avoimista sopimuksista (' + x.open + ') arvioidaan toteutuvan ' + (Math.round(x.open * x.u2 * 10) / 10).toString().replace(".", ",") + '. Loput vaativat uusia tarjouksia: tarjous → sopimus ' + esmPct(x.u1) + ' × sopimus → laskutus ' + esmPct(x.u2) + (x.c1 === null || !x.t[1] || x.t[0] < 5 ? ' (tiimin muunto, koska omaa dataa on vielä vähän)' : '') + '. Laskutuksen viive voi siirtää osan ensi kuulle.</p>' : '') +
+        (x.alerts.length ? '<div class="esm-al">' + x.alerts.map(function (a) { return '<span class="esm-a ' + a.lv + '">' + escapeHtml(a.t) + '</span>'; }).join("") + '</div>' : '') +
+        '<h4 class="esm-h4">Muistiinpanot</h4>' +
+        '<div class="esm-nadd"><input type="text" id="esmNote" class="text-field" maxlength="140" placeholder="Esim. Kiritys sovittu, tavoite 3 tarjousta/pv"><button type="button" class="btn btn-primary btn-sm" id="esmNoteAdd">Lisää</button></div>' +
+        (notes.length ? '<ul class="esm-notes">' + notes.map(function (n, i) { return '<li><span>' + escapeHtml(fmtDate(n.ts)) + '</span>' + escapeHtml(n.t) + '<button type="button" class="esm-nx" data-ni="' + (notes.length - 1 - i) + '" aria-label="Poista">✕</button></li>'; }).join("") + '</ul>' : '<p class="esm-hint">Ei merkintöjä.</p>') +
+        '<h4 class="esm-h4">Päivät</h4>' +
+        (days.length ? '<div class="esm-dtab"><div class="esm-dr esm-fh"><span>Pv</span>' + ESM_F.map(function (f) { return '<span>' + f.t + '</span>'; }).join("") + '</div>' + days.map(function (d) {
+          var v = m.d[id][String(d)];
+          return '<button type="button" class="esm-dr" data-day="' + d + '"><span>' + d + '.' + (p.m + 1) + '.</span>' + v.map(function (n, i) { return '<span>' + (i === 3 ? (n ? Math.round(n).toLocaleString("fi-FI") : '–') : (n || '–')) + '</span>'; }).join("") + '</button>';
+        }).join("") + '</div>' : '<p class="esm-hint">Ei kirjattuja päiviä.</p>');
+      ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
+      var ni = ov.card.querySelector("#esmNote");
+      function addNote() { var t = ni.value.trim(); if (!t) { ni.focus(); return; } m.notes[id] = (m.notes[id] || []).concat([{ ts: new Date().toISOString(), t: t }]).slice(-20); esmSave(); draw(); }
+      ov.card.querySelector("#esmNoteAdd").addEventListener("click", addNote);
+      ni.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addNote(); } });
+      Array.prototype.forEach.call(ov.card.querySelectorAll("[data-ni]"), function (b) {
+        b.addEventListener("click", function () { m.notes[id].splice(+b.getAttribute("data-ni"), 1); esmSave(); draw(); });
+      });
+      Array.prototype.forEach.call(ov.card.querySelectorAll(".esm-dtab [data-day]"), function (b) {
+        b.addEventListener("click", function () { closeOverlay(ov); esmDayForm(+b.getAttribute("data-day")); });
+      });
+    }
+    draw();
+  }
+
+  function esmSettings() {
+    var m = esmCur(), ov = buildOverlay();
+    ov.card.classList.add("esm-ov");
+    var rows = m.sellers.map(function (s) { return { id: s.id, n: s.n, sh: s.sh }; });
+    var tk = m.tgt.kpl || "", te = m.tgt.kate || "";
+    function draw() {
+      var sum = rows.reduce(function (a, r) { return a + (+r.sh || 0); }, 0);
+      ov.card.innerHTML = '<div class="qa-head"><h3>Asetukset · ' + escapeHtml(monthDisplay(state.monthKey)) + '</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
+        '<h4 class="esm-h4">Toimipisteen tavoite</h4>' +
+        '<div class="esm-tg"><label><span>Laskutus kpl</span><input type="number" inputmode="numeric" min="0" id="esmTk" value="' + tk + '"></label>' +
+          '<label><span>Kate €</span><input type="number" inputmode="numeric" min="0" step="100" id="esmTe" value="' + te + '"></label></div>' +
+        '<h4 class="esm-h4">Myyjät ja osuudet</h4>' +
+        '<div class="esm-sl">' + rows.map(function (r, i) {
+          return '<div class="esm-sr"><input type="text" data-i="' + i + '" data-f="n" value="' + escapeHtml(r.n) + '" maxlength="30" aria-label="Nimi">' +
+            '<label class="esm-shin"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="' + i + '" data-f="sh" value="' + (r.sh || "") + '" aria-label="Osuus prosentteina"><span>%</span></label>' +
+            '<span class="esm-sv">' + (tk ? (Math.round(tk * (r.sh || 0) / 10) / 10).toString().replace(".", ",") + ' kpl' : '') + (te ? '<br>' + esmEur(te * (r.sh || 0) / 100) : '') + '</span>' +
+            '<button type="button" class="esm-nx" data-rm="' + i + '" aria-label="Poista myyjä">✕</button></div>';
+        }).join("") + '</div>' +
+        '<div class="esm-sum ' + (Math.abs(sum - 100) > 0.5 ? 'bad' : 'ok') + '">Osuudet yhteensä ' + Math.round(sum * 10) / 10 + ' %' + (Math.abs(sum - 100) > 0.5 ? ' (pitäisi olla 100 %)' : ' ✓') + '</div>' +
+        '<div class="esm-sb"><button type="button" class="btn btn-ghost btn-sm" id="esmAdd">+ Lisää myyjä</button><button type="button" class="btn btn-ghost btn-sm" id="esmEven">Jaa tasan</button></div>' +
+        '<div class="oe-actions"><button type="button" class="btn btn-primary" id="esmSetSave">Tallenna</button><button type="button" class="btn btn-ghost" id="esmSetCancel">Peru</button></div>' +
+        '<details class="esm-pinch"><summary>Vaihda esimies-PIN</summary><input type="password" inputmode="numeric" id="esmNp1" class="text-field" placeholder="Uusi PIN" maxlength="12"><input type="password" inputmode="numeric" id="esmNp2" class="text-field" placeholder="Uusi PIN uudelleen" maxlength="12"><button type="button" class="btn btn-ghost btn-sm" id="esmNpGo">Vaihda PIN</button></details>';
+      ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
+      ov.card.querySelector("#esmSetCancel").addEventListener("click", function () { closeOverlay(ov); });
+      function read() {
+        tk = ov.card.querySelector("#esmTk").value; te = ov.card.querySelector("#esmTe").value;
+        Array.prototype.forEach.call(ov.card.querySelectorAll(".esm-sr input"), function (el) {
+          var r = rows[+el.getAttribute("data-i")]; if (!r) return;
+          if (el.getAttribute("data-f") === "n") r.n = el.value; else r.sh = el.value === "" ? 0 : Math.max(0, Math.min(100, +String(el.value).replace(",", ".") || 0));
+        });
+      }
+      // Laskennalliset luvut päivitetään paikallaan, jotta kentät eivät vaihdu kesken kirjoittamisen.
+      function calc() {
+        read();
+        var sum2 = rows.reduce(function (a, r) { return a + (+r.sh || 0); }, 0);
+        Array.prototype.forEach.call(ov.card.querySelectorAll(".esm-sr"), function (row, i) {
+          var r = rows[i]; if (!r) return;
+          row.querySelector(".esm-sv").innerHTML = (tk ? (Math.round(tk * (r.sh || 0) / 10) / 10).toString().replace(".", ",") + ' kpl' : '') + (te ? '<br>' + esmEur(te * (r.sh || 0) / 100) : '');
+        });
+        var se = ov.card.querySelector(".esm-sum"), bad = Math.abs(sum2 - 100) > 0.5;
+        se.className = "esm-sum " + (bad ? "bad" : "ok");
+        se.textContent = "Osuudet yhteensä " + Math.round(sum2 * 10) / 10 + " %" + (bad ? " (pitäisi olla 100 %)" : " ✓");
+      }
+      Array.prototype.forEach.call(ov.card.querySelectorAll('.esm-sr input, #esmTk, #esmTe'), function (el) { el.addEventListener("input", calc); });
+      Array.prototype.forEach.call(ov.card.querySelectorAll("[data-rm]"), function (b) {
+        b.addEventListener("click", function () { read(); rows.splice(+b.getAttribute("data-rm"), 1); draw(); });
+      });
+      ov.card.querySelector("#esmAdd").addEventListener("click", function () { read(); rows.push({ id: "s" + genId(), n: "", sh: 0 }); draw(); });
+      ov.card.querySelector("#esmEven").addEventListener("click", function () { read(); rows.forEach(function (r) { r.sh = Math.round(10000 / Math.max(rows.length, 1)) / 100; }); draw(); });
+      ov.card.querySelector("#esmSetSave").addEventListener("click", function () {
+        read();
+        var clean = rows.filter(function (r) { return String(r.n).trim(); });
+        if (!clean.length) { showToast("Lisää vähintään yksi myyjä"); return; }
+        m.sellers = clean.map(function (r) { return { id: r.id, n: String(r.n).trim(), sh: +r.sh || 0 }; });
+        m.tgt = { kpl: Math.max(0, +tk || 0), kate: Math.max(0, Math.round(+te || 0)) };
+        delete m.copied;
+        esmSave(); closeOverlay(ov); render(); showToast("Asetukset tallennettu");
+      });
+      ov.card.querySelector("#esmNpGo").addEventListener("click", function () {
+        var a = ov.card.querySelector("#esmNp1").value.trim(), b = ov.card.querySelector("#esmNp2").value.trim();
+        if (!/^\d{4,12}$/.test(a)) { showToast("PIN on 4–12 numeroa"); return; }
+        if (a !== b) { showToast("PIN-koodit eivät täsmää"); return; }
+        esmDerive(a).then(function (key) {
+          esm.key = key;
+          Object.keys(esm.data).forEach(function (mk) { esmSave(mk); });
+          showToast("Esimies-PIN vaihdettu");
+        });
+      });
+    }
+    draw();
   }
 
   // Treeni ja Vastalauseet samassa välilehdessä: yläreunan valitsin vaihtaa näkymää.
