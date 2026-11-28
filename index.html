@@ -1596,6 +1596,20 @@
   .esm-pinch summary { cursor: pointer; color: var(--text-dim); font-weight: 700; }
   .esm-pinch .text-field { margin-top: 8px; }
   .esm-pinch .btn { margin-top: 8px; width: auto; }
+  /* ---------- Päivän väri ---------- */
+  #dayTint { position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0; transition: opacity .6s ease, background-color .8s ease;
+    background-color: hsl(var(--day-h, 0) 80% 45% / .13); }
+  #dayTint::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 340px; transition: background .8s ease;
+    background: linear-gradient(180deg, hsl(var(--day-h, 0) 85% 48% / .38), transparent); }
+  body.day-tint #dayTint { opacity: 1; }
+  body.day-tint #app { position: relative; z-index: 1; }
+  body.day-tint header.top { background: none; }
+  body.day-tint nav.tabbar button.active { color: hsl(var(--day-h, 0) 75% 42%); }
+  body.day-tint .dp-bar i { background: hsl(var(--day-h, 0) 75% 42%); transition: width .5s ease, background .8s ease; }
+  body.day-tint .day-panel { border-left-color: hsl(var(--day-h, 0) 75% 42%); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dayTint { background-color: hsl(var(--day-h, 0) 75% 40% / .16); } }
+  :root[data-theme="dark"] #dayTint { background-color: hsl(var(--day-h, 0) 75% 40% / .16); }
+  @media (prefers-reduced-motion: reduce) { #dayTint, #dayTint::before { transition: none; } }
 </style>
 </head>
 <body>
@@ -2790,6 +2804,39 @@
     return { n: hi.length + lo.length, hi: avg(hi), lo: avg(lo) };
   }
 
+  // ---------- Päivän väri ----------
+  // Päivän tarjoustavoite: kuukauden jäljellä oleva tarve jaettuna jäljellä oleville arkipäiville (tämä päivä mukaan lukien).
+  function dayProgress() {
+    var doc = curMonthDoc();
+    if (!doc || !doc.targetOffers) return { todayN: 0, dailyNeed: 0, frac: 0, active: false, remWd: 0 };
+    var stats = computeStats(doc), t = todayYmd();
+    var todayN = (doc.offers || []).filter(function (o) { return isoToYmd(o.ts) === t; }).length;
+    var now = new Date(), pm = parseMonthKey(state.monthKey);
+    var lastDay = new Date(pm.y, pm.m + 1, 0).getDate(), remWd = 0;
+    for (var i = now.getDate(); i <= lastDay; i++) if (isWeekday(new Date(pm.y, pm.m, i))) remWd++;
+    var needLeft = Math.max(doc.targetOffers - (stats.total - todayN), 0);
+    var dailyNeed = isWeekday(now) ? Math.ceil(needLeft / Math.max(remWd, 1)) : 0;
+    var active = isWeekday(now) && dailyNeed > 0;
+    var frac = dailyNeed > 0 ? Math.min(todayN / dailyNeed, 1) : (todayN > 0 ? 1 : 0);
+    return { todayN: todayN, dailyNeed: dailyNeed, frac: frac, active: active, remWd: remWd };
+  }
+  // Sovelluksen tausta liukuu punaisesta (päivä alussa) vihreäksi (päivän tavoite täynnä).
+  function applyDayTint(off) {
+    var el = document.getElementById("dayTint");
+    if (!el) { el = document.createElement("div"); el.id = "dayTint"; el.setAttribute("aria-hidden", "true"); document.body.insertBefore(el, document.body.firstChild); }
+    var dp = off ? null : dayProgress();
+    if (!dp || !dp.active) { document.body.classList.remove("day-tint"); return; }
+    var h = Math.round(dp.frac * 135);
+    document.body.classList.add("day-tint");
+    document.body.style.setProperty("--day-h", h);
+    el.title = "Päivän tavoite " + dp.todayN + " / " + dp.dailyNeed;
+    if (dp.frac >= 1) {
+      var key = "ts_daygoal_" + todayYmd(), ls = safeLS(), seen = false;
+      try { seen = !!(ls && ls.getItem(key)); } catch (e) {}
+      if (!seen) { try { if (ls) ls.setItem(key, "1"); } catch (e) {} setTimeout(function () { showToast("Päivän tavoite täynnä! 💚"); }, 300); }
+    }
+  }
+
   // ---------- Render ----------
   function render() {
     var app = document.getElementById("app");
@@ -2804,6 +2851,7 @@
       document.getElementById("fabAdd").classList.add("hidden");
       document.body.classList.remove("fab-on");
       main.className = "auth-main";
+      applyDayTint(true);
       renderAuth(main);
       return;
     }
@@ -2838,6 +2886,7 @@
     else if (state.tab === "peli") renderPeli(main);
     else if (state.tab === "esimies") renderEsimies(main);
 
+    applyDayTint();
     var esmBtn = document.querySelector('nav.tabbar button[data-tab="esimies"]');
     if (esmBtn) esmBtn.classList.toggle("hidden", !esmEnabled());
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
@@ -2961,13 +3010,7 @@
 
     // --- Päivän paneeli ---
     var t = todayYmd();
-    var todayN = (doc.offers || []).filter(function (o) { return isoToYmd(o.ts) === t; }).length;
-    var now = new Date(), pm = parseMonthKey(state.monthKey);
-    var lastDay = new Date(pm.y, pm.m + 1, 0).getDate(), remWd = 0;
-    for (var i = now.getDate(); i <= lastDay; i++) if (isWeekday(new Date(pm.y, pm.m, i))) remWd++;
-    var beforeToday = stats.total - todayN;
-    var needLeft = Math.max(doc.targetOffers - beforeToday, 0);
-    var dailyNeed = isWeekday(now) ? Math.ceil(needLeft / Math.max(remWd, 1)) : 0;
+    var dp0 = dayProgress(), todayN = dp0.todayN, dailyNeed = dp0.dailyNeed, remWd = dp0.remWd, now = new Date(), pm = parseMonthKey(state.monthKey);
     var todayLeft = Math.max(dailyNeed - todayN, 0);
     var missing = Math.max(doc.targetOffers - stats.total, 0);
 
