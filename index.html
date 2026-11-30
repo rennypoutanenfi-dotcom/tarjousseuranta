@@ -6698,16 +6698,25 @@
   // jokainen katsoja ajaa saman kuukauden tapahtumat samassa järjestyksessä ja saa saman tilanteen.
   // Säännöt (klassisesta nappulapelistä työkäyttöön sovitettu):
   //  1. Jokaisella myyjällä 4 nappulaa kotipesässä. Kuukauden ensimmäinen kirjaus nostaa ensimmäisen nappulan radalle.
-  //  2. "Kuutonen" (kauppa, huippupäivä = 5. tarjous, nopan 6) nostaa nappulan kotipesästä lähtöruutuun. Nopan 6 antaa uuden heiton.
-  //  3. Askeleet: tarjous 1 (max 5/pv), 4. tarjous +3, 5. tarjous +3 lisää, kauppa 10 + hitrate-bonus (20 × hitrate, max +10),
-  //     boosteri 2. kauppa samana päivänä +5, 3.+ +10, päivän noppa 1–6. Nappulaa siirretään automaattisesti:
+  //  2. "Kuutonen" (kauppa, huippupäivä = 5. tarjous, nopan 6) nostaa lisänappulan lähtöruutuun. Nopan 6 antaa uuden heiton.
+  //     Kun radalla ei ole nappulaa, seuraava nousee automaattisesti.
+  //  3. Askeleet: ks. KK_-vakiot (19 kauppaa tai 90 tarjousta = maaliraja) + pienet bonukset. Nappulaa siirretään automaattisesti:
   //     ensin syönti, jos mahdollinen; muuten pisimmällä oleva nappula.
   //  4. Syöminen: pysähtyminen vastustajan nappulan ruutuun palauttaa sen kotipesään.
   //  5. Maali: kierroksen (48 ruutua) jälkeen nappula on maalissa; ylijäävät askeleet siirtyvät seuraavalle nappulalle.
   //  Voittaja: ensimmäisenä kaikki 4 nappulaa maalissa. Järjestys: maalissa olevat, sitten radan eteneminen.
   // Saman päivän tapahtumat ajetaan kiinteässä järjestyksessä (tarjoukset aamulla, kaupat iltapäivällä, noppa illalla),
   // jotta tulos ei riipu siitä, kuka katsoo.
-  var KK_L = 48, KK_PEGS = 4, KK_OFFER_CAP = 5, KK_DAY4 = 3, KK_DAY5 = 6, KK_DEAL = 10, KK_HR = 20, KK_HR_MAX = 0.5;
+  // Pisteytys: maaliraja (kaikki 4 nappulaa maalissa) täyttyy tasan 19 kaupalla tai 90 tarjouksella.
+  // Sisäisesti kokonaislukupisteinä: kauppa 180, tarjous 38, maaliraja 3420 = 4 nappulaa × 855.
+  // Laudalla 48 ruutua per kierros, eli yksi ruutu ≈ 17,8 pistettä (kauppa ≈ 10,1 ruutua, tarjous ≈ 2,1).
+  // Pienet bonukset ruutuina: hitrate 0–2, 2. kauppa samana päivänä +2, 3.+ +4, 4. tarjous +1, 5. +1 lisää, noppa 1–3.
+  var KK_L = 48, KK_PEGS = 4, KK_LAPP = 855, KK_CELL = 855 / 48, KK_GOALP = 3420;
+  var KK_OFFER = 38, KK_DEAL = 180, KK_HR = 72, KK_HR_MAX = 0.5;
+  var KK_DAY4 = 18, KK_DAY5 = 36, KK_BOOST2 = 36, KK_BOOST3 = 71;
+  function kkCellOf(pts) { return Math.floor(pts / KK_CELL); }
+  function kkFmt(pts) { var v = Math.round(pts / KK_CELL * 10) / 10; return String(v).replace(".", ","); }
+  function kkDieP(v) { return Math.round(KK_CELL * Math.ceil(v / 2)); }
   var KK_COLORS = ["#e0202a", "#2f7de1", "#1c9a63", "#e8a21e", "#8a4fd8", "#e0558f", "#13a3b5", "#7a8a1c", "#c76a2b", "#5b6170"];
   var kk = { timer: null, rolling: false };
   function kkHash(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
@@ -6750,7 +6759,7 @@
       var v = s.days[k], o = v[0] || 0, d = v[1] || 0;
       for (var i = 1; i <= o; i++) {
         co++;
-        var st = i <= KK_OFFER_CAP ? 1 : 0, six = false, lb = "Tarjous";
+        var st = KK_OFFER, six = false, lb = "Tarjous";
         if (i === 4) { st += KK_DAY4; lb = "Kova päivä (4 tarjousta)"; }
         if (i === 5) { st += KK_DAY5 - KK_DAY4; six = true; lb = "Huippupäivä (5 tarjousta)"; }
         ev.push({ day: k, slot: i, kind: "o", steps: st, six: six, label: lb });
@@ -6758,13 +6767,13 @@
       for (var j = 1; j <= d; j++) {
         cd++;
         var hr = Math.min(cd / Math.max(co, 5), KK_HR_MAX);
-        var stp = KK_DEAL + Math.round(KK_HR * hr) + (j === 2 ? 5 : j >= 3 ? 10 : 0);
+        var stp = KK_DEAL + Math.round(KK_HR * hr) + (j === 2 ? KK_BOOST2 : j >= 3 ? KK_BOOST3 : 0);
         ev.push({ day: k, slot: 100 + j, kind: "d", steps: stp, six: true, label: j >= 2 ? "Kauppa (" + j + ". tänään, boosteri)" : "Kauppa" });
       }
       if ((o || d) && !(hideTodayDie && k === today)) {
         for (var r = 0; r < 3; r++) {
           var dv = kkDie(s.name, k, r);
-          ev.push({ day: k, slot: 200 + r, kind: "die", steps: dv, six: dv === 6, label: "Noppa " + dv, die: dv });
+          ev.push({ day: k, slot: 200 + r, kind: "die", steps: kkDieP(dv), six: dv === 6, label: "Noppa " + dv, die: dv });
           if (dv !== 6) break;
         }
       }
@@ -6796,7 +6805,7 @@
     });
     all.sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : a.slot - b.slot || a.pi - b.pi; });
     var feed = [], today = ymd(new Date());
-    function abs(p, peg) { return (p.start + peg.p) % KK_L; }
+    function abs(p, peg) { return (p.start + kkCellOf(peg.p)) % KK_L; }
     function log(day, txt, cls) { feed.push({ day: day, t: txt, cls: cls || "" }); }
     function captureAt(p, cell, day) {
       pl.forEach(function (o) {
@@ -6824,21 +6833,24 @@
         var tr = p.pegs.filter(function (g) { return g.s === "track"; });
         if (!tr.length) {
           if (p.goal >= KK_PEGS) { p.extra += rem; return; }
-          p.bank = rem; return;
+          // Radalla ei nappulaa: seuraava nousee automaattisesti, jotta maaliraja täyttyy pelkillä pisteillä.
+          release(p, day, "edellinen nappula maalissa");
+          continue;
         }
         var pick = null;
         // 1) Syönti, jos jokin nappula pysähtyy vastustajan ruutuun tämän kierroksen sisällä.
         tr.forEach(function (g) {
-          if (pick || g.p + rem >= KK_L) return;
-          var cell = (p.start + g.p + rem) % KK_L;
+          if (pick || g.p + rem >= KK_LAPP) return;
+          var cell = (p.start + kkCellOf(g.p + rem)) % KK_L;
+          if (cell === abs(p, g)) return; // ei liiku ruudusta toiseen
           var hit = pl.some(function (o) { return o !== p && o.pegs.some(function (x) { return x.s === "track" && abs(o, x) === cell; }); });
           if (hit) pick = g;
         });
         // 2) Muuten pisimmällä oleva nappula (se pääsee nopeimmin maaliin ja pois syötävistä).
         if (!pick) pick = tr.slice().sort(function (a, b) { return b.p - a.p; })[0];
-        if (pick.p + rem >= KK_L) {
-          rem = pick.p + rem - KK_L;
-          pick.s = "goal"; pick.p = KK_L; p.goal++;
+        if (pick.p + rem >= KK_LAPP) {
+          rem = pick.p + rem - KK_LAPP;
+          pick.s = "goal"; pick.p = KK_LAPP; p.goal++;
           log(day, p.name + " sai nappulan maaliin (" + p.goal + "/" + KK_PEGS + ")", "goal");
           if (p.goal >= KK_PEGS && !p.finished) {
             p.finished = day;
@@ -6846,8 +6858,9 @@
             log(day, p.name + (place === 1 ? " voitti kuukauden pelin!" : " sai kaikki nappulat maaliin (" + place + ".)"), "win");
           }
         } else {
+          var before = abs(p, pick);
           pick.p += rem; rem = 0;
-          captureAt(p, abs(p, pick), day);
+          if (abs(p, pick) !== before) captureAt(p, abs(p, pick), day);
         }
       }
       if (rem > 0) p.bank += rem;
@@ -6863,7 +6876,7 @@
     pl.forEach(function (p) {
       p.onTrack = p.pegs.filter(function (g) { return g.s === "track"; }).length;
       p.home = p.pegs.filter(function (g) { return g.s === "home"; }).length;
-      p.progress = p.goal * KK_L + p.pegs.reduce(function (a, g) { return a + (g.s === "track" ? g.p : 0); }, 0);
+      p.progress = p.goal * KK_LAPP + p.pegs.reduce(function (a, g) { return a + (g.s === "track" ? g.p : 0); }, 0);
     });
     var rank = pl.slice().sort(function (a, b) {
       if (a.finished && b.finished) return a.finished < b.finished ? -1 : a.finished > b.finished ? 1 : b.extra - a.extra;
@@ -6901,7 +6914,7 @@
     }
     var byCell = {};
     sim.players.forEach(function (p) {
-      p.pegs.forEach(function (g) { if (g.s === "track") { var cell = (p.start + g.p) % KK_L; (byCell[cell] = byCell[cell] || []).push(p); } });
+      p.pegs.forEach(function (g) { if (g.s === "track") { var cell = (p.start + kkCellOf(g.p)) % KK_L; (byCell[cell] = byCell[cell] || []).push(p); } });
     });
     var pegs = '';
     Object.keys(byCell).forEach(function (cell) {
@@ -6979,19 +6992,19 @@
     var tc = document.createElement("div");
     tc.className = "card kk-today";
     var tOff = myToday[0];
-    var ladder = '<div class="kk-ladder"><div class="kk-lt">' + (tOff >= 5 ? 'Huippupäivä! 5 tarjousta = kuutonen' : tOff >= 4 ? 'Kova päivä! Vielä 1 tarjous: kuutonen ja +' + (KK_DAY5 - KK_DAY4) : 'Vielä ' + (4 - tOff) + (4 - tOff === 1 ? ' tarjous' : ' tarjousta') + ' kovaan päivään (+' + KK_DAY4 + ')') + '</div><div class="kk-steps5">' +
-      [1, 2, 3, 4, 5].map(function (n) { return '<span class="' + (n <= tOff ? 'on' : '') + (n === 4 ? ' b4' : n === 5 ? ' b5' : '') + '">' + (n === 4 ? '+' + KK_DAY4 : n === 5 ? '6!' : n) + '</span>'; }).join("") + '</div></div>';
-    var rows = me ? me.today.list.map(function (e) { return '<li><span>' + escapeHtml(e.label) + (e.six ? ' <em class="six">kuutonen</em>' : '') + '</span><b>+' + e.steps + '</b></li>'; }) : [];
+    var ladder = '<div class="kk-ladder"><div class="kk-lt">' + (tOff >= 5 ? 'Huippupäivä! 5 tarjousta = kuutonen' : tOff >= 4 ? 'Kova päivä! Vielä 1 tarjous: kuutonen ja bonus' : 'Vielä ' + (4 - tOff) + (4 - tOff === 1 ? ' tarjous' : ' tarjousta') + ' kovaan päivään (+' + kkFmt(KK_DAY4) + ')') + '</div><div class="kk-steps5">' +
+      [1, 2, 3, 4, 5].map(function (n) { return '<span class="' + (n <= tOff ? 'on' : '') + (n === 4 ? ' b4' : n === 5 ? ' b5' : '') + '">' + (n === 4 ? '+' + kkFmt(KK_DAY4) : n === 5 ? '6!' : n) + '</span>'; }).join("") + '</div></div>';
+    var rows = me ? me.today.list.map(function (e) { return '<li><span>' + escapeHtml(e.label) + (e.six ? ' <em class="six">kuutonen</em>' : '') + '</span><b>+' + kkFmt(e.steps) + '</b></li>'; }) : [];
     var co = me ? Object.keys(me.days).filter(function (k) { return k.slice(0, 7) === mk; }).reduce(function (a, k) { return a + me.days[k][0]; }, 0) : 0;
     var cd = me ? Object.keys(me.days).filter(function (k) { return k.slice(0, 7) === mk; }).reduce(function (a, k) { return a + me.days[k][1]; }, 0) : 0;
-    var nextDeal = KK_DEAL + Math.round(KK_HR * Math.min((cd + 1) / Math.max(co, 5), KK_HR_MAX)) + (myToday[1] === 1 ? 5 : myToday[1] >= 2 ? 10 : 0);
+    var nextDeal = KK_DEAL + Math.round(KK_HR * Math.min((cd + 1) / Math.max(co, 5), KK_HR_MAX)) + (myToday[1] === 1 ? KK_BOOST2 : myToday[1] >= 2 ? KK_BOOST3 : 0);
     tc.innerHTML = '<h2>Tänään</h2>' + ladder +
       (rows.length ? '<ul class="kk-gain">' + rows.join("") + (showRoll ? '<li><span>Päivän noppa</span><b>?</b></li>' : '') +
-        '<li class="sum"><span>Yhteensä</span><b>+' + me.today.steps + (showRoll ? ' + noppa' : '') + '</b></li></ul>'
+        '<li class="sum"><span>Yhteensä</span><b>+' + kkFmt(me.today.steps) + (showRoll ? ' + noppa' : '') + '</b></li></ul>'
         : '<p class="kk-dim">Ei vielä askelia tänään.</p>') +
-      '<div class="kk-next"><div><span>Seuraava kauppa</span><b>+' + nextDeal + '</b><small>+ kuutonen</small></div>' +
+      '<div class="kk-next"><div><span>Seuraava kauppa</span><b>+' + kkFmt(nextDeal) + '</b><small>+ kuutonen</small></div>' +
         '<div><span>Hitratesi</span><b>' + (co ? Math.round(cd / co * 100) : 0) + ' %</b></div>' +
-        '<div><span>Seuraava tarjous</span><b>+' + (tOff >= KK_OFFER_CAP ? 0 : 1 + (tOff === 3 ? KK_DAY4 : tOff === 4 ? KK_DAY5 - KK_DAY4 : 0)) + '</b>' + (tOff === 4 ? '<small>+ kuutonen</small>' : '') + '</div></div>' +
+        '<div><span>Seuraava tarjous</span><b>+' + kkFmt(KK_OFFER + (tOff === 3 ? KK_DAY4 : tOff === 4 ? KK_DAY5 - KK_DAY4 : 0)) + '</b>' + (tOff === 4 ? '<small>+ kuutonen</small>' : '') + '</div></div>' +
       '<button type="button" class="btn btn-primary kk-add"><span class="pl">+</span> Kirjaa tarjous</button>';
     tc.querySelector(".kk-add").addEventListener("click", openQuickAdd);
     main.appendChild(tc);
@@ -7002,8 +7015,8 @@
     lc.innerHTML = '<h2>Sijoitukset</h2><ol class="kk-rank">' + sim.rank.map(function (p, i) {
       return '<li class="' + (p.self ? 'self' : '') + '"><span class="kk-dot" style="background:' + p.color + '"></span>' +
         '<span class="kk-rn">' + (i + 1) + '.</span><span class="kk-nm">' + escapeHtml(p.name) +
-        '<small>' + (p.finished ? '🏁 Kaikki maalissa ' + escapeHtml(kkDayLabel(p.finished)) : p.steps + ' askelta' + (p.caps ? ' · söi ' + p.caps : '') + (p.lost ? ' · syöty ' + p.lost : '')) + '</small></span>' +
-        (p.today.steps ? '<span class="kk-tg">+' + p.today.steps + '</span>' : '') + kkPegDots(p) + '</li>';
+        '<small>' + (p.finished ? '🏁 Kaikki maalissa ' + escapeHtml(kkDayLabel(p.finished)) : kkFmt(p.steps) + ' askelta · ' + Math.min(100, Math.round(p.steps / KK_GOALP * 100)) + ' % maalirajasta' + (p.caps ? ' · söi ' + p.caps : '') + (p.lost ? ' · syöty ' + p.lost : '')) + '</small></span>' +
+        (p.today.steps ? '<span class="kk-tg">+' + kkFmt(p.today.steps) + '</span>' : '') + kkPegDots(p) + '</li>';
     }).join("") + '</ol>' +
       '<p class="kk-legend"><i class="g"></i> maalissa <i class="t"></i> radalla <i></i> kotipesässä</p>';
     main.appendChild(lc);
@@ -7022,8 +7035,10 @@
     rc.className = "card kk-rulescard";
     rc.innerHTML = '<details class="kk-rules"><summary>Säännöt</summary><ol>' +
       '<li><b>Aloitus.</b> Jokaisella myyjällä on oma värinsä ja neljä nappulaa kotipesässä. Kuukauden ensimmäinen kirjaus nostaa ensimmäisen nappulan omaan lähtöruutuun. Peli alkaa joka kuun alussa alusta.</li>' +
-      '<li><b>Kuutosella radalle.</b> Kuutonen nostaa uuden nappulan kotipesästä lähtöruutuun. Kuutosen saa <b>kaupasta</b>, <b>huippupäivästä</b> (5 tarjousta samana päivänä) tai <b>nopan kuutosesta</b>. Nopan kuutonen antaa myös uuden heiton.</li>' +
-      '<li><b>Liikkuminen.</b> Työ tuo askeleita: tarjous +1 (enintään 5 päivässä), 4. tarjous +3, 5. tarjous +3 lisää, kauppa +10 ja hitrate-bonus (20 × kuukauden hitrate, enintään +10), toinen kauppa samana päivänä +5, kolmas ja sitä seuraavat +10, päivän noppa 1–6. Nappulaa siirretään puolestasi fiksusti: ensin syönti, jos mahdollinen, muuten pisimmällä oleva nappula. Toisten nappuloiden yli saa kulkea.</li>' +
+      '<li><b>Kuutosella radalle.</b> Kuutonen nostaa lisänappulan kotipesästä lähtöruutuun. Kuutosen saa <b>kaupasta</b>, <b>huippupäivästä</b> (5 tarjousta samana päivänä) tai <b>nopan kuutosesta</b>. Nopan kuutonen antaa myös uuden heiton. Kun radalla ei ole yhtään nappulaa (edellinen pääsi maaliin), seuraava nousee radalle automaattisesti.</li>' +
+      '<li><b>Maaliraja.</b> Kaikki neljä nappulaa pääsevät maaliin <b>19 kaupalla</b> tai <b>90 tarjouksella</b> (tai yhdistelmällä: esim. 10 kauppaa + 43 tarjousta). Kauppa vie ≈ 10,1 ruutua, tarjous ≈ 2,1 ruutua.</li>' +
+      '<li><b>Bonukset.</b> Hitrate-bonus jokaiseen kauppaan 0–2 ruutua (kuukauden hitraten mukaan), toinen kauppa samana päivänä +2, kolmas ja seuraavat +4, 4. tarjous päivässä +1, 5. tarjous +1 lisää, päivän noppa 1–3 ruutua (silmäluku puolitettuna ylöspäin). Bonukset tuovat maalin hieman lähemmäs.</li>' +
+      '<li><b>Liikkuminen.</b> Nappulaa siirretään puolestasi fiksusti: ensin syönti, jos mahdollinen, muuten pisimmällä oleva nappula. Toisten nappuloiden yli saa kulkea.</li>' +
       '<li><b>Syöminen.</b> Jos nappulasi pysähtyy vastustajan nappulan ruutuun, vastustajan nappula palaa kotipesään. Sama pätee, kun nostat nappulan lähtöruutuun, jossa on vastustaja.</li>' +
       '<li><b>Maaliin.</b> Kun nappula on kiertänyt radan (' + KK_L + ' ruutua), se on maalissa. Tarkkaa silmälukua ei vaadita: ylijäävät askeleet siirtyvät seuraavalle nappulalle, joten tehty työ ei mene hukkaan.</li>' +
       '<li><b>Voittaja</b> on se, joka saa ensimmäisenä kaikki neljä nappulaa maaliin. Muut sijat: maalissa olevat nappulat, sitten eteneminen radalla.</li>' +
@@ -7042,7 +7057,7 @@
       var td = me ? (me.days[ymd(new Date())] || [0, 0]) : [0, 0], pend = (td[0] || td[1]) && !revealed;
       card.innerHTML = '<div class="kk-hc-l"><div class="rk-eyebrow">Kauppakierros</div>' +
         '<div class="kk-hc-t">' + (state.leaderboardLoaded && idx >= 0 ? (idx + 1) + '. sija · ' : '') + (me ? 'maalissa ' + me.goal + '/' + KK_PEGS : '') + '</div>' +
-        '<div class="kk-hc-s">' + (pend ? '🎲 Päivän noppa odottaa heittoa' : me && me.today.steps ? 'Tänään +' + me.today.steps + ' askelta' : 'Kirjaa tarjous, niin pääset liikkeelle tänään') + '</div></div>' +
+        '<div class="kk-hc-s">' + (pend ? '🎲 Päivän noppa odottaa heittoa' : me && me.today.steps ? 'Tänään +' + kkFmt(me.today.steps) + ' askelta' : 'Kirjaa tarjous, niin pääset liikkeelle tänään') + '</div></div>' +
         (me ? kkPegDots(me) : '') + '<span class="ar">' + RK_ICON.right + '</span>';
     }
     fill();
