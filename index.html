@@ -1643,6 +1643,11 @@
   .esm-tr { padding-bottom: 4px; }
   .esm-tr .esm-trc { margin-top: 4px; }
   .esm-trc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
+  .err-card { border-color: var(--bad); }
+  .err-card b { color: var(--bad); font-size: 14px; }
+  .err-card p { font-size: 13px; margin: 6px 0; word-break: break-word; }
+  .err-card code { display: block; font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--text-dim); margin-top: 6px; }
+  .err-card .err-hint { color: var(--text-dim); font-size: 12px; }
 </style>
 </head>
 <body>
@@ -1862,7 +1867,7 @@
     render();
     apiCall("login", { nickname: nick, pin: pin }).then(function (res) {
       if (res && res.ok) {
-        state.profile = res.profile;
+        state.profile = healMonths(res.profile);
         state.pin = pin;
         localOffers = (res.profile.months && res.profile.months[state.monthKey]) ? res.profile.months[state.monthKey].offers : null;
         state.authStatus = "ready";
@@ -1896,7 +1901,7 @@
       if (res && res.ok) {
         var ls = safeLS();
         if (ls) { ls.setItem(LS_NICK, nickname); ls.setItem(LS_PIN, pin); }
-        state.profile = res.profile;
+        state.profile = healMonths(res.profile);
         state.pin = pin;
         localOffers = (res.profile.months && res.profile.months[state.monthKey]) ? res.profile.months[state.monthKey].offers : null;
         state.authStatus = "ready";
@@ -1995,7 +2000,20 @@
     render();
   }
 
+  // Vanhoista tallennuksista voi puuttua kuukausitunniste: lisätään se paikallisesti.
+  function healMonths(profile) {
+    if (!profile || !profile.months) return profile;
+    Object.keys(profile.months).forEach(function (k) {
+      var d = profile.months[k];
+      if (/^\d{4}-\d{2}$/.test(k) && d && typeof d === "object" && !d.monthKey) profile.months[k] = Object.assign({ monthKey: k }, d);
+    });
+    return profile;
+  }
   function queueSaveMonths(monthsPatch) {
+    // Jokaisessa kuukauden tallennuksessa mukana kuukausitunniste, jotta palvelimen tiedot pysyvät ehjinä.
+    Object.keys(monthsPatch || {}).forEach(function (k) {
+      if (/^\d{4}-\d{2}$/.test(k) && monthsPatch[k] && !monthsPatch[k].monthKey) monthsPatch[k] = Object.assign({ monthKey: k }, monthsPatch[k]);
+    });
     var stepPromise = writeChain.then(function () {
       return apiCall("saveMonths", { nickname: state.profile.nickname, pin: state.pin, months: monthsPatch }).then(function (res) {
         if (!res || !res.ok) {
@@ -2280,7 +2298,7 @@
     }
     var hitRate = total > 0 ? (closed / total) * 100 : 0;
 
-    var parsed = parseMonthKey(doc ? doc.monthKey : state.monthKey);
+    var parsed = parseMonthKey((doc && doc.monthKey) || state.monthKey);
     var today = new Date();
     var totalWd = totalWeekdaysInMonth(parsed.y, parsed.m);
     var elapsedWd = elapsedWeekdaysInMonth(parsed.y, parsed.m, today);
@@ -2852,6 +2870,23 @@
     return { n: hi.length + lo.length, hi: avg(hi), lo: avg(lo) };
   }
 
+  // ---------- Virhesuoja ----------
+  // Yksittäisen kortin tai näkymän virhe ei tyhjennä koko sivua; virheen syy näytetään, jotta se voidaan korjata.
+  function reportErr(where, e) { try { console.error("[" + where + "]", e); } catch (x) {} }
+  function errCard(where, e) {
+    reportErr(where, e);
+    var c = document.createElement("div");
+    c.className = "card err-card";
+    var st = String((e && e.stack) || "").split("\n").slice(0, 3).join(" · ");
+    c.innerHTML = '<b>Osa sivusta ei latautunut (' + escapeHtml(String(where)) + ')</b><p>' + escapeHtml(String((e && e.message) || e)) + '</p>' +
+      (st ? '<details><summary>Tekniset tiedot</summary><code>' + escapeHtml(st.slice(0, 400)) + '</code></details>' : '') +
+      '<p class="err-hint">Ota tästä kuvakaappaus kehittäjälle. Muu sovellus toimii normaalisti.</p>';
+    return c;
+  }
+  function safeAdd(parent, where, fn) {
+    try { var el = fn(); if (el) parent.appendChild(el); } catch (e) { parent.appendChild(errCard(where, e)); }
+  }
+
   // ---------- Päivän väri ----------
   // Päivän tarjoustavoite: kuukauden jäljellä oleva tarve jaettuna jäljellä oleville arkipäiville (tämä päivä mukaan lukien).
   function dayProgress() {
@@ -2917,12 +2952,13 @@
     document.getElementById("fabAdd").classList.toggle("hidden", !fabOn);
     document.body.classList.toggle("fab-on", fabOn);
     if (state.tab !== "home") { document.getElementById("fabAdd").classList.remove("away"); if (bigAddObs) { bigAddObs.disconnect(); bigAddObs = null; } }
-    decryptAll();
+    try { decryptAll(); } catch (e) { reportErr("decrypt", e); }
     var settingsBtn = document.getElementById("settingsBtn");
     settingsBtn.style.display = state.tab === "home" ? "flex" : "none";
 
     main.innerHTML = "";
     document.body.classList.toggle("rk-on", state.tab === "runko");
+    try {
     if (state.tab === "home") renderHome(main);
     else if (state.tab === "add") renderAdd(main);
     else if (state.tab === "leaderboard") renderLeaderboard(main);
@@ -2933,8 +2969,9 @@
     else if (state.tab === "rahoitus") renderRf(main);
     else if (state.tab === "peli") renderPeli(main);
     else if (state.tab === "esimies") renderEsimies(main);
+    } catch (e) { main.appendChild(errCard(state.tab, e)); }
 
-    applyDayTint();
+    try { applyDayTint(); } catch (e) { reportErr("tint", e); }
     var esmBtn = document.querySelector('nav.tabbar button[data-tab="esimies"]');
     if (esmBtn) esmBtn.classList.toggle("hidden", !esmEnabled());
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
@@ -3100,21 +3137,23 @@
     colA.appendChild(addBtn);
     watchBigAdd(addBtn);
 
-    colA.appendChild(todoCard());
-    colA.appendChild(kkHomeCard());
-    colA.appendChild(rkHomeButton());
+    safeAdd(colA, "Tänään hoidettavat", todoCard);
+    safeAdd(colA, "Kauppakierros", kkHomeCard);
+    safeAdd(colA, "Työkalut", rkHomeButton);
 
     // Kuun lopussa ja seuraavan kuun ensimmäisellä viikolla etusivulla näkyy raportin tiivistelmä.
     var nowD = new Date(), lastD = new Date(nowD.getFullYear(), nowD.getMonth() + 1, 0).getDate();
-    if (nowD.getDate() >= lastD - 2 && lostForMonth(state.monthKey).length) colB.appendChild(lostReportCard(true, state.monthKey));
-    else if (nowD.getDate() <= 7) {
-      var pk = monthKeyOf(new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1));
-      if (lostForMonth(pk).length) colB.appendChild(lostReportCard(true, pk));
-    }
-    colB.appendChild(snusCard());
-    colB.appendChild(vireCard());
-    colB.appendChild(trendCard());
-    colB.appendChild(sourceCard(stats, doc));
+    try {
+      if (nowD.getDate() >= lastD - 2 && lostForMonth(state.monthKey).length) colB.appendChild(lostReportCard(true, state.monthKey));
+      else if (nowD.getDate() <= 7) {
+        var pk = monthKeyOf(new Date(nowD.getFullYear(), nowD.getMonth() - 1, 1));
+        if (lostForMonth(pk).length) colB.appendChild(lostReportCard(true, pk));
+      }
+    } catch (e) { colB.appendChild(errCard("Kuukausiraportti", e)); }
+    safeAdd(colB, "Nuuskat", snusCard);
+    safeAdd(colB, "Päivän vire", vireCard);
+    safeAdd(colB, "Viikon trendi", trendCard);
+    safeAdd(colB, "Lähteet", function () { return sourceCard(stats, doc); });
   }
 
   var bigAddObs = null;
