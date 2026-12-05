@@ -1628,15 +1628,20 @@
   .esm-trk { white-space: nowrap; font-weight: 700; }
   .esm-trk.hr { color: var(--text-dim); font-weight: 600; }
   .esm-du { color: var(--good); font-weight: 700; } .esm-dd { color: var(--bad); font-weight: 700; } .esm-dz { color: var(--text-dim); font-weight: 600; }
-  .esm-tsvg { display: block; width: 100%; height: 64px; margin-top: 4px; overflow: visible; }
-  .esm-tr.team .esm-tsvg { height: 96px; }
-  .esm-tb0 { stroke: var(--border); stroke-width: 1; }
-  .esm-bt { fill: #5b8def; } .esm-bs { fill: var(--good); }
-  .esm-bt.cur, .esm-bs.cur { opacity: .45; }
-  .esm-tv { font: 700 8px var(--font-body); fill: #5b8def; text-anchor: middle; }
-  .esm-tv.s { fill: var(--good); }
-  .esm-tl { font: 600 8px var(--font-body); fill: var(--text-faint); text-anchor: middle; }
-  .esm-tl.cur { fill: var(--text-dim); }
+  .esm-tch { display: flex; align-items: stretch; gap: 2px; height: 90px; margin-top: 6px; }
+  .esm-tch.big { height: 126px; }
+  .esm-tcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+  .esm-tbars { flex: 1; width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 2px; min-height: 0; border-bottom: 1px solid var(--border); }
+  .esm-tbw { height: 100%; width: 38%; max-width: 18px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .esm-tbw i { display: block; width: 100%; border-radius: 3px 3px 0 0; min-height: 0; }
+  .esm-bt { background: #5b8def; } .esm-bs { background: var(--good); }
+  .esm-tcol.cur .esm-tbw i { opacity: .45; }
+  .esm-tv { font: 700 10px var(--font-body); color: #5b8def; line-height: 1.2; white-space: nowrap; }
+  .esm-tv.s { color: var(--good); }
+  .esm-tl { font: 600 10px var(--font-body); color: var(--text-faint); white-space: nowrap; margin-top: 3px; line-height: 1.2; }
+  .esm-tcol.cur .esm-tl { color: var(--text-dim); }
+  .esm-tr { padding-bottom: 4px; }
+  .esm-tr .esm-trc { margin-top: 4px; }
   .esm-trc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
 </style>
 </head>
@@ -7314,25 +7319,18 @@
     var pct = Math.round((a - b) / b * 100);
     return pct > 0 ? '<span class="esm-du">▲ ' + pct + ' %</span>' : pct < 0 ? '<span class="esm-dd">▼ ' + Math.abs(pct) + ' %</span>' : '<span class="esm-dz">±0 %</span>';
   }
+  // Pylväät HTML:nä (ei venytettyä SVG:tä), jotta tekstit pysyvät terävinä kaikilla näytön leveyksillä.
   function esmTrendSvg(ser, big) {
-    var W = 300, H = big ? 96 : 64, top = 14, base = H - 14, n = ser.length;
     var maxT = Math.max(1, Math.max.apply(null, ser.map(function (x) { return x.t; })));
     var maxS = Math.max(1, Math.max.apply(null, ser.map(function (x) { return x.s; })));
-    var slot = W / n, bw = Math.min(16, slot * 0.34), h = '';
-    // Pohjaviiva
-    h += '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" class="esm-tb0"/>';
-    ser.forEach(function (x, i) {
-      var cx = slot * i + slot / 2;
-      var ht = (base - top) * x.t / maxT, hs = (base - top) * x.s / maxS;
-      var cls = x.cur ? ' cur' : '';
-      h += '<g><title>' + escapeHtml(x.full) + ': ' + x.t + ' tarjousta, ' + x.s + ' kauppaa' + (x.cur ? ' (kesken)' : '') + '</title>' +
-        '<rect class="esm-bt' + cls + '" x="' + (cx - bw - 1).toFixed(1) + '" y="' + (base - ht).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(ht, x.t ? 2 : 0).toFixed(1) + '" rx="2"/>' +
-        '<rect class="esm-bs' + cls + '" x="' + (cx + 1).toFixed(1) + '" y="' + (base - hs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(hs, x.s ? 2 : 0).toFixed(1) + '" rx="2"/>' +
-        (x.t ? '<text class="esm-tv" x="' + (cx - bw / 2 - 1).toFixed(1) + '" y="' + (base - ht - 3).toFixed(1) + '">' + x.t + '</text>' : '') +
-        (x.s ? '<text class="esm-tv s" x="' + (cx + bw / 2 + 1).toFixed(1) + '" y="' + (base - hs - 3).toFixed(1) + '">' + x.s + '</text>' : '') +
-        '<text class="esm-tl' + cls + '" x="' + cx.toFixed(1) + '" y="' + (H - 2) + '">' + escapeHtml(x.label) + '</text></g>';
-    });
-    return '<svg class="esm-tsvg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Tarjoukset ja kaupat jaksoittain">' + h + '</svg>';
+    return '<div class="esm-tch' + (big ? ' big' : '') + '" role="img" aria-label="Tarjoukset ja kaupat jaksoittain">' + ser.map(function (x) {
+      var ht = Math.round(x.t / maxT * 100), hs = Math.round(x.s / maxS * 100);
+      return '<div class="esm-tcol' + (x.cur ? ' cur' : '') + '" title="' + escapeHtml(x.full + ': ' + x.t + ' tarjousta, ' + x.s + ' kauppaa' + (x.cur ? ' (kesken)' : '')) + '">' +
+        '<div class="esm-tbars">' +
+          '<div class="esm-tbw"><span class="esm-tv">' + (x.t || '') + '</span><i class="esm-bt" style="height:' + ht + '%"></i></div>' +
+          '<div class="esm-tbw"><span class="esm-tv s">' + (x.s || '') + '</span><i class="esm-bs" style="height:' + hs + '%"></i></div>' +
+        '</div><span class="esm-tl">' + escapeHtml(x.label) + '</span></div>';
+    }).join("") + '</div>';
   }
   function esmTrendCard(m) {
     var mode = esm.trend || "w";
