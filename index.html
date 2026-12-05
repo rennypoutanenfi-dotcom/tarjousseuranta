@@ -1610,6 +1610,34 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #dayTint { background-color: hsl(var(--day-h, 0) 75% 40% / .16); } }
   :root[data-theme="dark"] #dayTint { background-color: hsl(var(--day-h, 0) 75% 40% / .16); }
   @media (prefers-reduced-motion: reduce) { #dayTint, #dayTint::before { transition: none; } }
+  /* ---------- Esimies: kehitys ---------- */
+  .esm-trtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .esm-trtop h2 { margin: 0; }
+  .esm-tmode { margin: 0; width: auto; }
+  .esm-tmode .lb-tab { padding: 7px 12px; flex: 0 0 auto; }
+  .esm-trleg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-dim); margin: 8px 0 10px; }
+  .esm-trleg i, .esm-trk i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; vertical-align: 0; }
+  i.t { background: #5b8def; } i.s { background: var(--good); }
+  .esm-trgrid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 10px; }
+  @media (min-width: 700px) { .esm-trgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .esm-trgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .esm-tr { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px 6px; min-width: 0; }
+  .esm-tr.team { background: var(--surface); }
+  .esm-trh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 12.5px; }
+  .esm-trh b { font-size: 14px; margin-right: auto; }
+  .esm-trk { white-space: nowrap; font-weight: 700; }
+  .esm-trk.hr { color: var(--text-dim); font-weight: 600; }
+  .esm-du { color: var(--good); font-weight: 700; } .esm-dd { color: var(--bad); font-weight: 700; } .esm-dz { color: var(--text-dim); font-weight: 600; }
+  .esm-tsvg { display: block; width: 100%; height: 64px; margin-top: 4px; overflow: visible; }
+  .esm-tr.team .esm-tsvg { height: 96px; }
+  .esm-tb0 { stroke: var(--border); stroke-width: 1; }
+  .esm-bt { fill: #5b8def; } .esm-bs { fill: var(--good); }
+  .esm-bt.cur, .esm-bs.cur { opacity: .45; }
+  .esm-tv { font: 700 8px var(--font-body); fill: #5b8def; text-anchor: middle; }
+  .esm-tv.s { fill: var(--good); }
+  .esm-tl { font: 600 8px var(--font-body); fill: var(--text-faint); text-anchor: middle; }
+  .esm-tl.cur { fill: var(--text-dim); }
+  .esm-trc { font-size: 11.5px; color: var(--text-dim); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -7238,6 +7266,103 @@
       paceK: m.tgt.kpl && frac ? team[2] / (m.tgt.kpl * frac) : null, paceE: m.tgt.kate && frac ? team[3] / (m.tgt.kate * frac) : null };
   }
 
+  // ---------- Esimies: kehitys ----------
+  // Myyjäkohtainen kehitys: tarjoukset ja kaupat (tilaussopimukset) viikoittain (8 vk, päivädatasta)
+  // tai kuukausittain (6 kk, myös tiivistetyistä kuukausisummista).
+  function esmSeries(id, mode) {
+    var out = [], now = new Date();
+    if (mode === "m") {
+      for (var i = 5; i >= 0; i--) {
+        var d = new Date(now.getFullYear(), now.getMonth() - i, 1), mk = monthKeyOf(d), m = esm.data[mk];
+        var t = m ? esmTotals(m, id) : [0, 0, 0, 0, 0];
+        out.push({ label: MONTH_NAMES[d.getMonth()].slice(0, 3), full: monthDisplay(mk), t: t[0], s: t[1], l: t[2], cur: i === 0, has: !!m });
+      }
+      return out;
+    }
+    var ws = new Date(now.getFullYear(), now.getMonth(), now.getDate()); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
+    for (var w = 7; w >= 0; w--) {
+      var start = new Date(ws); start.setDate(start.getDate() - 7 * w);
+      var tt = 0, ss = 0, ll = 0, has = false;
+      for (var k = 0; k < 7; k++) {
+        var dd = new Date(start); dd.setDate(dd.getDate() + k);
+        var mm = esm.data[monthKeyOf(dd)], v = mm && mm.d && mm.d[id] ? mm.d[id][String(dd.getDate())] : null;
+        if (v) { has = true; tt += +v[0] || 0; ss += +v[1] || 0; ll += +v[2] || 0; }
+      }
+      var end = new Date(start); end.setDate(end.getDate() + 6);
+      out.push({ label: "vk " + vrWeekNoE(start), full: "Vk " + vrWeekNoE(start) + " (" + start.getDate() + "." + (start.getMonth() + 1) + ".–" + end.getDate() + "." + (end.getMonth() + 1) + ".)", t: tt, s: ss, l: ll, cur: w === 0, has: has });
+    }
+    return out;
+  }
+  function vrWeekNoE(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    var wd = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - wd);
+    return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+  }
+  function esmTeamSeries(m, mode) {
+    var tot = null;
+    m.sellers.forEach(function (s) {
+      var ser = esmSeries(s.id, mode);
+      if (!tot) tot = ser.map(function (x) { return Object.assign({}, x, { t: 0, s: 0, l: 0 }); });
+      ser.forEach(function (x, i) { tot[i].t += x.t; tot[i].s += x.s; tot[i].l += x.l; tot[i].has = tot[i].has || x.has; });
+    });
+    return tot || [];
+  }
+  // Muutos: viimeisin päättynyt jakso verrattuna edelliseen. Kesken oleva jakso näytetään erikseen.
+  function esmDelta(a, b) {
+    if (!a && !b) return '<span class="esm-dz">±0</span>';
+    if (!b) return '<span class="esm-du">uusi</span>';
+    var pct = Math.round((a - b) / b * 100);
+    return pct > 0 ? '<span class="esm-du">▲ ' + pct + ' %</span>' : pct < 0 ? '<span class="esm-dd">▼ ' + Math.abs(pct) + ' %</span>' : '<span class="esm-dz">±0 %</span>';
+  }
+  function esmTrendSvg(ser, big) {
+    var W = 300, H = big ? 96 : 64, top = 14, base = H - 14, n = ser.length;
+    var maxT = Math.max(1, Math.max.apply(null, ser.map(function (x) { return x.t; })));
+    var maxS = Math.max(1, Math.max.apply(null, ser.map(function (x) { return x.s; })));
+    var slot = W / n, bw = Math.min(16, slot * 0.34), h = '';
+    // Pohjaviiva
+    h += '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" class="esm-tb0"/>';
+    ser.forEach(function (x, i) {
+      var cx = slot * i + slot / 2;
+      var ht = (base - top) * x.t / maxT, hs = (base - top) * x.s / maxS;
+      var cls = x.cur ? ' cur' : '';
+      h += '<g><title>' + escapeHtml(x.full) + ': ' + x.t + ' tarjousta, ' + x.s + ' kauppaa' + (x.cur ? ' (kesken)' : '') + '</title>' +
+        '<rect class="esm-bt' + cls + '" x="' + (cx - bw - 1).toFixed(1) + '" y="' + (base - ht).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(ht, x.t ? 2 : 0).toFixed(1) + '" rx="2"/>' +
+        '<rect class="esm-bs' + cls + '" x="' + (cx + 1).toFixed(1) + '" y="' + (base - hs).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + Math.max(hs, x.s ? 2 : 0).toFixed(1) + '" rx="2"/>' +
+        (x.t ? '<text class="esm-tv" x="' + (cx - bw / 2 - 1).toFixed(1) + '" y="' + (base - ht - 3).toFixed(1) + '">' + x.t + '</text>' : '') +
+        (x.s ? '<text class="esm-tv s" x="' + (cx + bw / 2 + 1).toFixed(1) + '" y="' + (base - hs - 3).toFixed(1) + '">' + x.s + '</text>' : '') +
+        '<text class="esm-tl' + cls + '" x="' + cx.toFixed(1) + '" y="' + (H - 2) + '">' + escapeHtml(x.label) + '</text></g>';
+    });
+    return '<svg class="esm-tsvg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" role="img" aria-label="Tarjoukset ja kaupat jaksoittain">' + h + '</svg>';
+  }
+  function esmTrendCard(m) {
+    var mode = esm.trend || "w";
+    var card = document.createElement("div");
+    card.className = "card esm-trend";
+    function row(name, ser, team) {
+      var done = ser.filter(function (x) { return !x.cur; });
+      var a = done[done.length - 1] || { t: 0, s: 0 }, b = done[done.length - 2] || { t: 0, s: 0 }, cur = ser[ser.length - 1];
+      var hrA = a.t ? Math.round(a.s / a.t * 100) : null, hrB = b.t ? Math.round(b.s / b.t * 100) : null;
+      return '<div class="esm-tr' + (team ? ' team' : '') + '">' +
+        '<div class="esm-trh"><b>' + escapeHtml(name) + '</b>' +
+          '<span class="esm-trk"><i class="t"></i>' + a.t + ' ' + esmDelta(a.t, b.t) + '</span>' +
+          '<span class="esm-trk"><i class="s"></i>' + a.s + ' ' + esmDelta(a.s, b.s) + '</span>' +
+          (hrA !== null ? '<span class="esm-trk hr">' + hrA + ' %' + (hrB !== null ? (hrA > hrB ? ' ▲' : hrA < hrB ? ' ▼' : '') : '') + '</span>' : '') + '</div>' +
+        esmTrendSvg(ser, team) +
+        '<div class="esm-trc">' + (mode === "w" ? 'Tämä viikko (kesken)' : 'Tämä kuu (kesken)') + ': ' + cur.t + ' tarj. · ' + cur.s + ' kauppaa</div></div>';
+    }
+    card.innerHTML = '<div class="esm-trtop"><h2>Kehitys</h2><div class="lb-tabs esm-tmode">' +
+        '<button type="button" class="lb-tab' + (mode === "w" ? ' active' : '') + '" data-tm="w">Viikot</button>' +
+        '<button type="button" class="lb-tab' + (mode === "m" ? ' active' : '') + '" data-tm="m">Kuukaudet</button></div></div>' +
+      '<p class="esm-trleg"><span><i class="t"></i>Tarjoukset</span><span><i class="s"></i>Kaupat (tilaussopimukset, oma asteikko)</span><span>Luvut ja muutos: ' + (mode === "w" ? 'viime viikko vs. sitä edellinen' : 'viime kuu vs. sitä edellinen') + '</span></p>' +
+      row("Tiimi", esmTeamSeries(m, mode), true) +
+      '<div class="esm-trgrid">' + m.sellers.map(function (s) { return row(s.n, esmSeries(s.id, mode), false); }).join("") + '</div>' +
+      (mode === "w" ? '<p class="esm-hint">Viikkonäkymä näyttää 8 viikkoa. Päivätason luvut säilyvät kuluvalta ja edelliseltä kuukaudelta; sitä vanhemmat näkyvät kuukausinäkymässä.</p>' : '');
+    Array.prototype.forEach.call(card.querySelectorAll("[data-tm]"), function (b) {
+      b.addEventListener("click", function () { esm.trend = b.getAttribute("data-tm"); var y = window.scrollY; render(); window.scrollTo(0, y); });
+    });
+    return card;
+  }
+
   function renderEsimies(main) {
     main.classList.add("esm-main");
     if (!esm.unlocked) { esmLockScreen(main); return; }
@@ -7277,6 +7402,8 @@
       return '<li><button type="button" data-sid="' + x.s.id + '"><b>' + escapeHtml(x.s.n) + '</b>' + x.alerts.map(function (a) { return '<span class="esm-a ' + a.lv + '">' + escapeHtml(a.t) + '</span>'; }).join("") + '</button></li>';
     }).join("") + '</ul>' : '<p class="esm-ok">✓ Kaikki tahdissa. Ei hälytyksiä.</p>');
     main.appendChild(al);
+
+    main.appendChild(esmTrendCard(m));
 
     // Myyjät
     var grid = document.createElement("div");
