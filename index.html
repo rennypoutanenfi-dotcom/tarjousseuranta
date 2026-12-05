@@ -1648,6 +1648,41 @@
   .err-card p { font-size: 13px; margin: 6px 0; word-break: break-word; }
   .err-card code { display: block; font-size: 11px; white-space: pre-wrap; word-break: break-all; color: var(--text-dim); margin-top: 6px; }
   .err-card .err-hint { color: var(--text-dim); font-size: 12px; }
+  /* ---------- Esimies: myyjälista ---------- */
+  .esm-tg label.full { grid-column: 1 / -1; }
+  .esm-track.sm { height: 8px; margin-top: 4px; }
+  .esm-track.sm .esm-exp { top: -3px; bottom: -3px; }
+  .esm-list h2 { margin-bottom: 8px; }
+  .esm-lh, .esm-lr { display: grid; grid-template-columns: minmax(110px, 1.1fr) minmax(0, 2fr) 56px minmax(0, 1.5fr) minmax(0, 1.7fr) 18px; gap: 4px 14px; align-items: center; }
+  .esm-lh { font-size: 11px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; letter-spacing: .04em; padding: 0 12px 6px; border-bottom: 1px solid var(--border); }
+  .esm-lr { width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--border); padding: 10px 12px; cursor: pointer; font-family: var(--font-body); color: var(--text); }
+  .esm-lr:hover { background: var(--surface-2); }
+  .esm-lr:last-of-type { border-bottom: none; }
+  .esm-ln b { display: block; font-size: 15px; }
+  .esm-ln small { font-size: 11.5px; color: var(--text-dim); }
+  .esm-ln em { font-style: normal; font-weight: 700; } .esm-ln em.up { color: var(--good); } .esm-ln em.dn { color: var(--bad); }
+  .esm-lpn { display: flex; align-items: baseline; gap: 4px; min-width: 0; }
+  .esm-lpn b { font-family: var(--font-display); font-size: 18px; font-weight: 600; white-space: nowrap; }
+  .esm-lpn span { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .esm-lpn .esm-l { margin-left: auto; font-size: 11px; padding: 1px 6px; }
+  .esm-lc.s b { font-family: var(--font-display); font-size: 18px; font-weight: 600; display: block; }
+  .esm-lc.s small { font-size: 11px; color: var(--bad); }
+  .esm-la { color: var(--text-faint); display: flex; } .esm-la svg { width: 16px; height: 16px; }
+  .esm-lneed { grid-column: 2 / -1; font-size: 12.5px; color: var(--text-dim); }
+  .esm-lneed b { color: var(--text); } .esm-lneed .ok { color: var(--good); font-weight: 700; } .esm-lneed .bad { color: var(--bad); }
+  @media (max-width: 760px) {
+    .esm-lh { display: none; }
+    .esm-lr { grid-template-columns: minmax(0, 1fr) 70px 18px; padding: 10px 4px; }
+    .esm-ln { grid-column: 1 / 3; }
+    .esm-la { grid-column: 3; grid-row: 1; }
+    .esm-lc.o { grid-column: 1 / -1; }
+    .esm-lc.s { display: none; }
+    .esm-lc.k, .esm-lc.e { grid-column: 1 / -1; }
+    .esm-lneed { grid-column: 1 / -1; }
+    .esm-lc.o::before { content: "Tarjoukset"; display: block; font-size: 10.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+    .esm-lc.k::before { content: "Laskutus"; display: block; font-size: 10.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+    .esm-lc.e::before { content: "Kate"; display: block; font-size: 10.5px; font-weight: 700; color: var(--text-dim); text-transform: uppercase; }
+  }
 </style>
 </head>
 <body>
@@ -7264,6 +7299,9 @@
     m.sellers.forEach(function (s) { var t = esmTotals(m, s.id); for (var i = 0; i < 5; i++) team[i] += t[i]; });
     var teamC1 = team[0] >= 5 && team[1] ? team[1] / team[0] : 0.3, teamC2 = team[2] + team[4] >= 3 && team[2] ? team[2] / (team[2] + team[4]) : 0.9;
     var teamKpk = team[2] ? team[3] / team[2] : 0;
+    // Tarjoustavoite: asetettu luku tai, jos tyhjä, laskutustavoitteesta tiimin muuntojen kautta.
+    var tgtOAuto = !m.tgt.off;
+    var teamTgtO = m.tgt.off ? m.tgt.off : (m.tgt.kpl ? Math.ceil(m.tgt.kpl / Math.max(teamC1 * teamC2, 0.02)) : 0);
     var todayKey = String(today.getDate()), curMonth = mk === monthKeyOf(today);
     // Viikot: tämä viikko ma–tänään ja edellinen viikko samat päivät.
     var ws = new Date(today.getFullYear(), today.getMonth(), today.getDate()); ws.setDate(ws.getDate() - ((ws.getDay() + 6) % 7));
@@ -7280,6 +7318,8 @@
     var sellers = m.sellers.map(function (s) {
       var t = esmTotals(m, s.id);
       var tgtK = (m.tgt.kpl || 0) * (s.sh || 0) / 100, tgtE = (m.tgt.kate || 0) * (s.sh || 0) / 100;
+      var tgtO = teamTgtO * (s.sh || 0) / 100;
+      var paceO = tgtO > 0 && frac > 0 ? t[0] / (tgtO * frac) : null;
       var paceK = tgtK > 0 && frac > 0 ? t[2] / (tgtK * frac) : null, paceE = tgtE > 0 && frac > 0 ? t[3] / (tgtE * frac) : null;
       // Oma muunto, kun dataa on riittävästi; muuten (tai jos oma on nolla) tiimin muunto.
       var c1 = t[0] >= 5 && t[1] > 0 ? t[1] / t[0] : teamC1, c2 = t[2] + t[4] >= 3 && t[2] > 0 ? t[2] / (t[2] + t[4]) : teamC2;
@@ -7316,12 +7356,12 @@
       if (t[2] + t[4] >= 3 && t[4] / (t[2] + t[4]) > 0.2) alerts.push({ lv: "y", t: "Pakkeja " + esmPct(t[4] / (t[2] + t[4])) + " sopimuksista" });
       if (lw[0] >= 3 && tw[0] <= lw[0] * 0.7) alerts.push({ lv: "y", t: "Tarjoukset laskussa: " + tw[0] + " tällä viikolla, " + lw[0] + " viime viikolla samaan aikaan" });
       if (lk === "y" && !alerts.length) alerts.push({ lv: "y", t: "Laskutus kpl hieman jäljessä (" + esmPct(paceK) + ")" });
-      return { s: s, t: t, tgtK: tgtK, tgtE: tgtE, paceK: paceK, paceE: paceE, lk: lk, le: le, c1: t[0] ? t[1] / t[0] : null, c2: t[2] + t[4] ? t[2] / (t[2] + t[4]) : null,
+      return { s: s, t: t, tgtO: tgtO, paceO: paceO, lo: esmLight(paceO), tgtK: tgtK, tgtE: tgtE, paceK: paceK, paceE: paceE, lk: lk, le: le, c1: t[0] ? t[1] / t[0] : null, c2: t[2] + t[4] ? t[2] / (t[2] + t[4]) : null,
         open: open, u1: c1, u2: c2, needK: needK, needE: Math.max(0, tgtE - t[3]), needOffers: needOffers, ratePerDay: ratePerDay, rateNow: rateNow, kpk: kpk,
         forecastK: frac ? t[2] / frac : 0, forecastE: frac ? t[3] / frac : 0, silent: silent, tw: tw, lw: lw, alerts: alerts };
     });
     var shareSum = m.sellers.reduce(function (a, s) { return a + (+s.sh || 0); }, 0);
-    return { m: m, sellers: sellers, team: team, totalWd: totalWd, elapsedWd: elapsedWd, remWd: remWd, frac: frac, unrec: unrec, shareSum: shareSum,
+    return { m: m, sellers: sellers, team: team, tgtO: teamTgtO, tgtOAuto: tgtOAuto, paceO: teamTgtO && frac ? team[0] / (teamTgtO * frac) : null, totalWd: totalWd, elapsedWd: elapsedWd, remWd: remWd, frac: frac, unrec: unrec, shareSum: shareSum,
       paceK: m.tgt.kpl && frac ? team[2] / (m.tgt.kpl * frac) : null, paceE: m.tgt.kate && frac ? team[3] / (m.tgt.kate * frac) : null };
   }
 
@@ -7433,6 +7473,7 @@
       '<p class="esm-sub">Työpäivä ' + st.elapsedWd + ' / ' + st.totalWd + ' · ' + st.remWd + ' jäljellä</p>' +
       (m.copied ? '<p class="esm-warn">Tavoite kopioitiin edelliseltä kuulta. Tarkista se asetuksista.</p>' : '') +
       (Math.abs(st.shareSum - 100) > 0.5 ? '<p class="esm-warn">Myyjien osuudet ovat yhteensä ' + Math.round(st.shareSum * 10) / 10 + ' %, ei 100 %.</p>' : '') +
+      bar("Tarjoukset" + (st.tgtOAuto && st.tgtO ? " (tavoite laskettu)" : ""), st.team[0], st.tgtO, st.paceO, function (n) { return String(Math.round(n)); }) +
       bar("Laskutus kpl", st.team[2], m.tgt.kpl, st.paceK, function (n) { return String(Math.round(n * 10) / 10).replace(".", ","); }) +
       bar("Kate", st.team[3], m.tgt.kate, st.paceE, esmEur) +
       '<div class="esm-funnel"><div><b>' + st.team[0] + '</b><span>tarjousta</span></div><i>›</i><div><b>' + st.team[1] + '</b><span>sopimusta</span></div><i>›</i><div><b>' + st.team[2] + '</b><span>laskutettu</span></div><div class="pk"><b>' + st.team[4] + '</b><span>pakkia</span></div></div>' +
@@ -7455,27 +7496,35 @@
     }).join("") + '</ul>' : '<p class="esm-ok">✓ Kaikki tahdissa. Ei hälytyksiä.</p>');
     main.appendChild(al);
 
+    // Myyjät allekkain: vasemmalta oikealle tarjoukset / tavoite, sitten sopimukset, laskutus ja kate.
+    var list = document.createElement("div");
+    list.className = "card esm-list";
+    var f1 = function (n) { return (Math.round(n * 10) / 10).toString().replace(".", ","); };
+    function prog(act, tgt, pace, fmt) {
+      var pct = tgt ? Math.min(100, act / tgt * 100) : 0, exp = Math.min(100, st.frac * 100);
+      return '<div class="esm-lp"><div class="esm-lpn"><b>' + fmt(act) + '</b><span>/ ' + (tgt ? fmt(tgt) : '–') + '</span>' + (pace !== null ? '<i class="esm-l ' + esmLight(pace) + '">' + esmPct(pace) + '</i>' : '') + '</div>' +
+        '<div class="esm-track sm"><div class="esm-fill ' + esmLight(pace) + '" style="width:' + pct + '%"></div><div class="esm-exp" style="left:' + exp + '%"></div></div></div>';
+    }
+    list.innerHTML = '<h2>Myyjät</h2>' +
+      '<div class="esm-lh"><span>Myyjä</span><span>Tarjoukset / tavoite</span><span>Sop.</span><span>Laskutus / tavoite</span><span>Kate / tavoite</span><span></span></div>' +
+      st.sellers.map(function (x) {
+        var trend = x.lw[0] || x.tw[0] ? (x.tw[0] > x.lw[0] ? '<em class="up">▲ vk</em>' : x.tw[0] < x.lw[0] ? '<em class="dn">▼ vk</em>' : '') : '';
+        var need = x.needK <= 0 ? '<span class="ok">✓ kpl-tavoite täynnä</span>'
+          : x.ratePerDay > Math.max(x.rateNow * 3, 6) ? '<span class="bad">kpl-tavoite ei realistinen tässä kuussa</span>'
+          : 'tarvitsee <b>' + f1(x.ratePerDay) + ' tarj./pv</b> (nyt ' + f1(x.rateNow) + ')';
+        return '<button type="button" class="esm-lr" data-sid="' + x.s.id + '">' +
+          '<span class="esm-ln"><b>' + escapeHtml(x.s.n) + '</b><small>' + String(Math.round((x.s.sh || 0) * 10) / 10).replace(".", ",") + ' % ' + trend + '</small></span>' +
+          '<span class="esm-lc o">' + prog(x.t[0], x.tgtO, x.paceO, function (n) { return String(Math.round(n)); }) + '</span>' +
+          '<span class="esm-lc s"><b>' + x.t[1] + '</b><small>' + (x.t[4] ? x.t[4] + ' pakki' + (x.t[4] > 1 ? 'a' : '') : '&nbsp;') + '</small></span>' +
+          '<span class="esm-lc k">' + prog(x.t[2], x.tgtK, x.paceK, f1) + '</span>' +
+          '<span class="esm-lc e">' + prog(x.t[3], x.tgtE, x.paceE, function (n) { return Math.round(n).toLocaleString("fi-FI") + ' €'; }) + '</span>' +
+          '<span class="esm-la">' + RK_ICON.right + '</span>' +
+          '<span class="esm-lneed">' + need + '</span></button>';
+      }).join("") +
+      (st.tgtOAuto && st.tgtO ? '<p class="esm-hint">Tarjoustavoite on laskettu laskutustavoitteesta tiimin muuntojen kautta (' + st.tgtO + ' tarjousta). Voit asettaa sen itse asetuksista.</p>' : '');
+    Array.prototype.forEach.call(list.querySelectorAll(".esm-lr"), function (r) { r.addEventListener("click", function () { esmSeller(r.getAttribute("data-sid")); }); });
+    main.appendChild(list);
     main.appendChild(esmTrendCard(m));
-
-    // Myyjät
-    var grid = document.createElement("div");
-    grid.className = "esm-grid";
-    st.sellers.forEach(function (x) {
-      var c = document.createElement("button");
-      c.type = "button"; c.className = "card esm-card"; c.setAttribute("data-sid", x.s.id);
-      var trend = x.lw[0] || x.tw[0] ? (x.tw[0] > x.lw[0] ? '<span class="up">▲ ' + x.tw[0] + '</span>' : x.tw[0] < x.lw[0] ? '<span class="dn">▼ ' + x.tw[0] + '</span>' : '<span>= ' + x.tw[0] + '</span>') : '<span>–</span>';
-      c.innerHTML = '<div class="esm-ch"><b>' + escapeHtml(x.s.n) + '</b><span class="esm-sh">' + String(Math.round((x.s.sh || 0) * 10) / 10).replace(".", ",") + ' %</span>' +
-        '<i class="esm-dot ' + x.lk + '" title="kpl"></i><i class="esm-dot ' + x.le + '" title="kate"></i></div>' +
-        '<div class="esm-kv"><div><span>Laskutus</span><b>' + x.t[2] + '</b><em>/ ' + (Math.round(x.tgtK * 10) / 10).toString().replace(".", ",") + ' kpl</em></div>' +
-          '<div><span>Kate</span><b>' + esmEur(x.t[3]) + '</b><em>/ ' + esmEur(x.tgtE) + '</em></div></div>' +
-        '<div class="esm-row"><span>Tarj. ' + x.t[0] + '</span><span>Sop. ' + x.t[1] + '</span><span>Pakit ' + x.t[4] + '</span><span>Vk ' + trend + '</span></div>' +
-        (x.needK <= 0 ? '<div class="esm-need ok">✓ Kpl-tavoite täynnä</div>'
-          : x.ratePerDay > Math.max(x.rateNow * 3, 6) ? '<div class="esm-need bad">Kpl-tavoite ei ole tässä kuussa realistinen (vaatisi ' + Math.round(x.ratePerDay) + ' tarjousta/pv). Puuttuu ' + (Math.round(x.needK * 10) / 10).toString().replace(".", ",") + ' kpl.</div>'
-          : '<div class="esm-need">Tarvitsee <b>' + (Math.round(x.ratePerDay * 10) / 10).toString().replace(".", ",") + ' tarjousta/pv</b> (nyt ' + (Math.round(x.rateNow * 10) / 10).toString().replace(".", ",") + ')' + (x.ratePerDay > x.rateNow ? ' → nosta ' + (Math.round((x.ratePerDay - x.rateNow) * 10) / 10).toString().replace(".", ",") + '/pv' : ' ✓ riittää') + '</div>');
-      c.addEventListener("click", function () { esmSeller(x.s.id); });
-      grid.appendChild(c);
-    });
-    main.appendChild(grid);
     Array.prototype.forEach.call(al.querySelectorAll("[data-sid]"), function (b) { b.addEventListener("click", function () { esmSeller(b.getAttribute("data-sid")); }); });
   }
 
@@ -7606,18 +7655,23 @@
     var m = esmCur(), ov = buildOverlay();
     ov.card.classList.add("esm-ov");
     var rows = m.sellers.map(function (s) { return { id: s.id, n: s.n, sh: s.sh }; });
-    var tk = m.tgt.kpl || "", te = m.tgt.kate || "";
+    var tk = m.tgt.kpl || "", te = m.tgt.kate || "", to = m.tgt.off || "";
+    function esmSvTxt(r) {
+      var f = function (n) { return (Math.round(n * 10) / 10).toString().replace(".", ","); };
+      return (to ? f(to * (r.sh || 0) / 100) + ' tarj.<br>' : '') + (tk ? f(tk * (r.sh || 0) / 100) + ' kpl' : '') + (te ? '<br>' + esmEur(te * (r.sh || 0) / 100) : '');
+    }
     function draw() {
       var sum = rows.reduce(function (a, r) { return a + (+r.sh || 0); }, 0);
       ov.card.innerHTML = '<div class="qa-head"><h3>Asetukset · ' + escapeHtml(monthDisplay(state.monthKey)) + '</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
         '<h4 class="esm-h4">Toimipisteen tavoite</h4>' +
-        '<div class="esm-tg"><label><span>Laskutus kpl</span><input type="number" inputmode="numeric" min="0" id="esmTk" value="' + tk + '"></label>' +
+        '<div class="esm-tg"><label class="full"><span>Tarjoukset kpl (tyhjä = lasketaan laskutustavoitteesta)</span><input type="number" inputmode="numeric" min="0" id="esmTo" value="' + to + '"></label>' +
+          '<label><span>Laskutus kpl</span><input type="number" inputmode="numeric" min="0" id="esmTk" value="' + tk + '"></label>' +
           '<label><span>Kate €</span><input type="number" inputmode="numeric" min="0" step="100" id="esmTe" value="' + te + '"></label></div>' +
         '<h4 class="esm-h4">Myyjät ja osuudet</h4>' +
         '<div class="esm-sl">' + rows.map(function (r, i) {
           return '<div class="esm-sr"><input type="text" data-i="' + i + '" data-f="n" value="' + escapeHtml(r.n) + '" maxlength="30" aria-label="Nimi">' +
             '<label class="esm-shin"><input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-i="' + i + '" data-f="sh" value="' + (r.sh || "") + '" aria-label="Osuus prosentteina"><span>%</span></label>' +
-            '<span class="esm-sv">' + (tk ? (Math.round(tk * (r.sh || 0) / 10) / 10).toString().replace(".", ",") + ' kpl' : '') + (te ? '<br>' + esmEur(te * (r.sh || 0) / 100) : '') + '</span>' +
+            '<span class="esm-sv">' + esmSvTxt(r) + '</span>' +
             '<button type="button" class="esm-nx" data-rm="' + i + '" aria-label="Poista myyjä">✕</button></div>';
         }).join("") + '</div>' +
         '<div class="esm-sum ' + (Math.abs(sum - 100) > 0.5 ? 'bad' : 'ok') + '">Osuudet yhteensä ' + Math.round(sum * 10) / 10 + ' %' + (Math.abs(sum - 100) > 0.5 ? ' (pitäisi olla 100 %)' : ' ✓') + '</div>' +
@@ -7627,7 +7681,7 @@
       ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
       ov.card.querySelector("#esmSetCancel").addEventListener("click", function () { closeOverlay(ov); });
       function read() {
-        tk = ov.card.querySelector("#esmTk").value; te = ov.card.querySelector("#esmTe").value;
+        tk = ov.card.querySelector("#esmTk").value; te = ov.card.querySelector("#esmTe").value; to = ov.card.querySelector("#esmTo").value;
         Array.prototype.forEach.call(ov.card.querySelectorAll(".esm-sr input"), function (el) {
           var r = rows[+el.getAttribute("data-i")]; if (!r) return;
           if (el.getAttribute("data-f") === "n") r.n = el.value; else r.sh = el.value === "" ? 0 : Math.max(0, Math.min(100, +String(el.value).replace(",", ".") || 0));
@@ -7639,13 +7693,13 @@
         var sum2 = rows.reduce(function (a, r) { return a + (+r.sh || 0); }, 0);
         Array.prototype.forEach.call(ov.card.querySelectorAll(".esm-sr"), function (row, i) {
           var r = rows[i]; if (!r) return;
-          row.querySelector(".esm-sv").innerHTML = (tk ? (Math.round(tk * (r.sh || 0) / 10) / 10).toString().replace(".", ",") + ' kpl' : '') + (te ? '<br>' + esmEur(te * (r.sh || 0) / 100) : '');
+          row.querySelector(".esm-sv").innerHTML = esmSvTxt(r);
         });
         var se = ov.card.querySelector(".esm-sum"), bad = Math.abs(sum2 - 100) > 0.5;
         se.className = "esm-sum " + (bad ? "bad" : "ok");
         se.textContent = "Osuudet yhteensä " + Math.round(sum2 * 10) / 10 + " %" + (bad ? " (pitäisi olla 100 %)" : " ✓");
       }
-      Array.prototype.forEach.call(ov.card.querySelectorAll('.esm-sr input, #esmTk, #esmTe'), function (el) { el.addEventListener("input", calc); });
+      Array.prototype.forEach.call(ov.card.querySelectorAll('.esm-sr input, #esmTk, #esmTe, #esmTo'), function (el) { el.addEventListener("input", calc); });
       Array.prototype.forEach.call(ov.card.querySelectorAll("[data-rm]"), function (b) {
         b.addEventListener("click", function () { read(); rows.splice(+b.getAttribute("data-rm"), 1); draw(); });
       });
@@ -7656,7 +7710,7 @@
         var clean = rows.filter(function (r) { return String(r.n).trim(); });
         if (!clean.length) { showToast("Lisää vähintään yksi myyjä"); return; }
         m.sellers = clean.map(function (r) { return { id: r.id, n: String(r.n).trim(), sh: +r.sh || 0 }; });
-        m.tgt = { kpl: Math.max(0, +tk || 0), kate: Math.max(0, Math.round(+te || 0)) };
+        m.tgt = { kpl: Math.max(0, +tk || 0), kate: Math.max(0, Math.round(+te || 0)), off: Math.max(0, Math.round(+to || 0)) };
         delete m.copied;
         esmSave(); closeOverlay(ov); render(); showToast("Asetukset tallennettu");
       });
