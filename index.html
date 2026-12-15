@@ -1411,7 +1411,8 @@
   .src-best em { font-style: normal; font-size: 13px; color: var(--text-dim); }
   .src-none { font-size: 13px; color: var(--text-dim); margin: 10px 0; }
   main.runko-main > .pr-switch { grid-area: sw; }
-  @media (min-width: 900px) { main.runko-main > .pr-switch { max-width: 520px; } }
+  /* Myynti-sivun valitsin samassa kohdassa ja samanlevyisenä kaikissa kolmessa näkymässä. */
+  main > .pr-switch { width: 100%; max-width: 520px; box-sizing: border-box; justify-self: start; align-self: start; margin-left: 0; margin-right: auto; }
 </style>
 </head>
 <body>
