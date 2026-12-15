@@ -444,7 +444,7 @@
     nav.tabbar.more-right { -webkit-mask-image: linear-gradient(to right, #000 84%, transparent); mask-image: linear-gradient(to right, #000 84%, transparent); }
     nav.tabbar.more-left { -webkit-mask-image: linear-gradient(to left, #000 84%, transparent); mask-image: linear-gradient(to left, #000 84%, transparent); }
     nav.tabbar.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
-    nav.tabbar button { flex: 1 0 auto; min-width: 56px; padding-left: 4px; padding-right: 4px; font-size: 10px; letter-spacing: -.1px; }
+    nav.tabbar button { flex: 1 1 0; min-width: 0; padding-left: 1px; padding-right: 1px; font-size: 9.5px; letter-spacing: -.2px; white-space: nowrap; }
   }
 
   .loading-wrap { display: flex; align-items: center; justify-content: center; min-height: 60vh; color: var(--text-faint); font-size: 14px; }
@@ -1413,6 +1413,66 @@
   main.runko-main > .pr-switch { grid-area: sw; }
   /* Myynti-sivun valitsin samassa kohdassa ja samanlevyisenä kaikissa kolmessa näkymässä. */
   main > .pr-switch { width: 100%; max-width: 520px; box-sizing: border-box; justify-self: start; align-self: start; margin-left: 0; margin-right: auto; }
+  /* ---------- Nakkipiilo ---------- */
+  main.nk-main { display: flex; flex-direction: column; gap: 12px; }
+  main.nk-main > .card { display: block; }
+  @media (min-width: 900px) { main.nk-main { max-width: 820px; } }
+  .nk-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .nk-h h2 { margin: 0; }
+  .nk-sum { font-size: 13px; color: var(--text-dim); }
+  .nk-sum b.late { color: var(--bad); } .nk-sum b.today { color: var(--accent); }
+  .nk-add #nkT { width: 100%; box-sizing: border-box; font-size: 16px; }
+  .nk-types, .nk-tfilters, .nk-filters, .nk-wq { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .nk-tyb, .nk-tfilters button, .nk-filters button, .nk-wq button, .nk-dues button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); border-radius: 99px; padding: 6px 12px; font: 600 13px var(--font-body); cursor: pointer; }
+  .nk-tyb.on, .nk-tfilters button.on, .nk-filters button.on, .nk-dues button.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .nk-filters button b { margin-left: 3px; }
+  .nk-filters button.urgent b { color: var(--bad); }
+  .nk-tyb.ty-rekl.on { background: var(--bad-dim); border-color: var(--bad); color: var(--bad); }
+  .nk-dues { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+  .nk-dues > span { font-size: 12.5px; color: var(--text-dim); width: 100%; }
+  .nk-dues input { width: auto; flex: 1 1 140px; margin: 0; }
+  .nk-add #nkAdd { width: 100%; margin-top: 12px; }
+  .nk-list { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .nk-it { background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--text-faint); border-radius: 12px; transition: opacity .2s ease, transform .2s ease; }
+  .nk-it.ty-rekl { border-left-color: var(--bad); } .nk-it.ty-lupaus { border-left-color: var(--gold); } .nk-it.ty-jalki { border-left-color: #5b8def; }
+  .nk-it.leaving { opacity: 0; transform: translateX(16px); }
+  .nk-it.done { opacity: .7; }
+  .nk-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; }
+  .nk-chk { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--good); background: var(--surface); color: var(--good); font-size: 18px; font-weight: 800; cursor: pointer; }
+  .nk-chk:hover { background: var(--good); color: #fff; }
+  .nk-it.done .nk-chk { border-color: var(--text-faint); color: var(--text-dim); }
+  .nk-main { flex: 1; min-width: 0; background: none; border: none; text-align: left; cursor: pointer; padding: 2px 0; font-family: var(--font-body); color: var(--text); }
+  .nk-t { display: block; font-size: 15px; font-weight: 600; line-height: 1.3; }
+  .nk-it.done .nk-t { text-decoration: line-through; }
+  .nk-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 3px; font-size: 12px; color: var(--text-dim); }
+  .nk-ty { font-weight: 700; }
+  .nk-it.ty-rekl .nk-ty { color: var(--bad); }
+  .nk-due.late { color: var(--bad); font-weight: 700; } .nk-due.today { color: var(--accent); font-weight: 700; } .nk-due.soon { color: var(--gold); font-weight: 700; } .nk-due.none { color: var(--text-faint); }
+  .nk-w { color: var(--warm); font-weight: 600; }
+  .nk-edit { padding: 4px 12px 12px; border-top: 1px solid var(--border); }
+  .nk-f { display: block; margin-top: 8px; }
+  .nk-f > span, .nk-lbl { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .nk-f .text-field { width: 100%; box-sizing: border-box; margin: 0; }
+  .nk-f2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .nk-wq button { font-size: 12px; padding: 4px 10px; }
+  .nk-notes { margin-top: 10px; }
+  .nk-notes ul { list-style: none; padding: 0; margin: 0 0 6px; display: flex; flex-direction: column; gap: 4px; }
+  .nk-notes li { font-size: 13.5px; background: var(--surface); border-radius: 8px; padding: 6px 8px; }
+  .nk-notes li small { display: block; font-size: 11px; color: var(--text-dim); }
+  .nk-nadd { display: flex; gap: 6px; }
+  .nk-nadd .text-field { flex: 1; min-width: 0; margin: 0; }
+  .nk-nadd .btn { width: auto; flex-shrink: 0; }
+  .nk-actions { display: flex; gap: 8px; margin-top: 12px; }
+  .nk-actions .btn { width: auto; }
+  .nk-del.confirm { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .nk-empty { color: var(--text-dim); font-size: 14px; margin: 12px 0 2px; }
+  .nk-hint { font-size: 12px; color: var(--text-faint); margin: 10px 0 0; }
+  .nk-home { border-left: 4px solid var(--bad); }
+  .nk-home .nk-go { margin-top: 8px; width: auto; }
+  nav.tabbar button { position: relative; }
+  .nk-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--text-dim); color: var(--bg); font: 800 10.5px/17px var(--font-body); text-align: center; }
+  .nk-badge.urgent { background: var(--bad); color: #fff; }
+  @media (min-width: 900px) { .nk-badge { position: static; margin-left: auto; } }
 </style>
 </head>
 <body>
@@ -1446,6 +1506,10 @@
     <button data-tab="harjoitus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
       Myynti
+    </button>
+    <button data-tab="nakki">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
+      Nakkipiilo
     </button>
     <button data-tab="rahoitus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15.5h.01M12 15.5h.01M16 15.5v2.5"/></svg>
@@ -1723,6 +1787,7 @@
     // Tyhjennä välimuistit, jotta vierailija ei näe aiemman käyttäjän laitteelle tallennettuja tietoja.
     rf = null; rk.overlay = null; vl.store = null; vl.index = null; T = null; rd.bound = null; rd.idx = 0;
     dcache = {}; dfail = {}; cryptoKeyP = null;
+    nk.items = null; nk.src = null; nk.fail = false; nk.guestMem = null;
     var mk = state.monthKey, months = {};
     months[mk] = { monthKey: mk, workDays: 20, targetOffers: 40, offers: [] };
     state.profile = { nickname: "Vierailija", company: "Kokeilutila", months: months };
@@ -1746,6 +1811,7 @@
     localOffers = null;
     dcache = {}; dfail = {}; cryptoKeyP = null;
     deletedIds = {};
+    nk.items = null; nk.src = null; nk.fail = false; nk.guestMem = null;
     state.authMode = "login";
     state.authError = "";
     state.authStatus = "need-auth";
@@ -2677,6 +2743,7 @@
     else if (state.tab === "vl") { renderVl(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "treeni") { renderTreeni(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "rahoitus") renderRf(main);
+    else if (state.tab === "nakki") renderNakki(main);
     } catch (e) { main.appendChild(errCard(state.tab, e)); }
 
     try { applyDayTint(); } catch (e) { reportErr("tint", e); }
@@ -2684,6 +2751,7 @@
       var dt = b.getAttribute("data-tab");
       b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")));
     });
+    try { nkReady(); nkBadge(); } catch (e) { reportErr("nk", e); }
     // Kapealla puhelimella alavalikko vierii: pidä aktiivinen välilehti näkyvissä.
     navFade();
     var ab = document.querySelector("nav.tabbar button.active"), tb = document.getElementById("tabbar");
@@ -2790,6 +2858,7 @@
   function renderHome(main) {
     if (!curMonthDoc()) {
       main.appendChild(buildSetupCard());
+      safeAdd(main, "Nakkipiilo", nkHomeCard);
       return;
     }
     var doc = curMonthDoc();
@@ -2828,6 +2897,7 @@
       '</div>' +
       '';
     colA.appendChild(panel);
+    safeAdd(colA, "Nakkipiilo", nkHomeCard);
     safeAdd(colA, "Kuukauden vauhti", function () { return paceCard(stats, doc); });
     safeAdd(colA, "Avoimet tarjoukset", openOffersCard);
     safeAdd(colB, "Paras hitrate", function () { return sourceCard(stats, doc); });
@@ -2894,6 +2964,222 @@
       '</div>' +
       '<div class="tr-note">' + (w.prev ? 'Vertailu: viime viikko samaan hetkeen asti (' + w.prev.o + (w.prev.o === 1 ? ' tarjous, ' : ' tarjousta, ') + w.prev.d + (w.prev.d === 1 ? ' kauppa).' : ' kauppaa).') : 'Viime viikon vertailutietoa ei ole kokonaan tallessa. Kuukauden vaihteen jälkeen vertailu toimii jatkossa automaattisesti.') + '</div>';
     return card;
+  }
+
+  // ---------- Nakkipiilo ----------
+  // Myyjän omat hoidettavat asiat (reklamaatiot, lupaukset asiakkaalle, jälkitoimitukset). Lista tallennetaan
+  // salattuna (kirjautumis-PIN) kuluvan kuukauden tietoihin kenttään nk; uusin kuukausi, jossa lista on, on voimassa,
+  // ja tallennus siirtää listan aina kuluvalle kuukaudelle. Kuitatut säilyvät 60 päivää.
+  //   kohde = { id, t, due: "YYYY-MM-DD", ty: rekl|lupaus|jalki|muu, w: odottaa-teksti, n: [{ ts, t }], done: iso|null, c: iso }
+  var NK_TYPES = [{ k: "rekl", t: "Reklamaatio" }, { k: "lupaus", t: "Lupaus asiakkaalle" }, { k: "jalki", t: "Jälkitoimitus" }, { k: "muu", t: "Muu" }];
+  var nk = { items: null, loading: false, fail: false, src: null, filter: "open", type: "all", open: null, saveT: null, guestMem: null, draftTy: "rekl", draftDue: null };
+  function nkTypeLabel(k) { return (NK_TYPES.filter(function (x) { return x.k === k; })[0] || NK_TYPES[3]).t; }
+  function nkLatestKey() {
+    var months = (state.profile && state.profile.months) || {};
+    var keys = Object.keys(months).filter(function (k) { return /^\d{4}-\d{2}$/.test(k) && months[k] && months[k].nk && k <= state.monthKey; }).sort();
+    return keys.length ? keys[keys.length - 1] : null;
+  }
+  // Lataa listan (puretaan kerran). Palauttaa true, jos lista on käytettävissä.
+  function nkReady() {
+    if (nk.items) return true;
+    if (state.guest) { nk.items = nk.guestMem || []; return true; }
+    var k = nkLatestKey();
+    if (!k) { nk.items = []; nk.src = null; return true; }
+    if (!nk.loading && !nk.fail) {
+      nk.loading = true;
+      decObj(state.profile.months[k].nk).then(function (list) {
+        nk.items = Array.isArray(list) ? list : []; nk.src = k; nk.loading = false;
+        if (state.authStatus === "ready" && (state.tab === "nakki" || state.tab === "home")) { var y = window.scrollY; render(); window.scrollTo(0, y); }
+        else nkBadge();
+      }, function () { nk.loading = false; nk.fail = true; if (state.tab === "nakki") render(); });
+    }
+    return false;
+  }
+  function nkSave() {
+    clearTimeout(nk.saveT);
+    nkBadge();
+    if (state.guest) { nk.guestMem = nk.items; return; }
+    nk.saveT = setTimeout(function () {
+      var cutoff = Date.now() - 60 * 86400000;
+      var list = nk.items.filter(function (x) { return !x.done || new Date(x.done).getTime() > cutoff; });
+      encObj(list).then(function (blob) {
+        var mk = state.monthKey, p = {};
+        setMonthField(mk, "nk", blob); p[mk] = { nk: blob };
+        if (nk.src && nk.src !== mk) { setMonthField(nk.src, "nk", null); p[nk.src] = { nk: null }; }
+        nk.src = mk;
+        return queueSaveMonths(p);
+      }).catch(function () { showToast("Nakkipiilon tallennus epäonnistui"); });
+    }, 300);
+  }
+  function nkOpenItems() { return (nk.items || []).filter(function (x) { return !x.done; }); }
+  function nkSort(a, b) { var ad = a.due || "9999", bd = b.due || "9999"; return ad < bd ? -1 : ad > bd ? 1 : (a.c < b.c ? -1 : 1); }
+  function nkDueInfo(x) {
+    var t = todayYmd();
+    if (!x.due) return { cls: "none", t: "Ei eräpäivää" };
+    if (x.due < t) { var dd = Math.round((ymdToDate(t) - ymdToDate(x.due)) / 86400000); return { cls: "late", t: "Myöhässä " + dd + " pv" }; }
+    if (x.due === t) return { cls: "today", t: "Tänään" };
+    if (x.due === addDaysYmd(1)) return { cls: "soon", t: "Huomenna" };
+    return { cls: "", t: fmtYmdShort(x.due) };
+  }
+  // Valikon laskuri: avoimet, punaisena jos jokin on myöhässä tai tänään.
+  function nkBadge() {
+    var btn = document.querySelector('nav.tabbar button[data-tab="nakki"]'); if (!btn) return;
+    var bd = btn.querySelector(".nk-badge"); if (!bd) { bd = document.createElement("span"); bd.className = "nk-badge"; btn.appendChild(bd); }
+    var open = nk.items ? nkOpenItems() : [], t = todayYmd();
+    var urgent = open.some(function (x) { return x.due && x.due <= t; });
+    bd.textContent = open.length ? String(open.length) : "";
+    bd.classList.toggle("urgent", urgent);
+    bd.style.display = open.length ? "" : "none";
+  }
+  function nkItemHtml(x, compact) {
+    var di = nkDueInfo(x), exp = nk.open === x.id && !compact;
+    return '<li class="nk-it ty-' + x.ty + (x.done ? ' done' : '') + (exp ? ' exp' : '') + '" data-id="' + x.id + '">' +
+      '<div class="nk-row">' +
+        '<button type="button" class="nk-chk" data-chk="' + x.id + '" aria-label="' + (x.done ? 'Palauta avoimeksi' : 'Kuittaa tehdyksi') + '">' + (x.done ? '↺' : '✓') + '</button>' +
+        '<button type="button" class="nk-main" data-tog="' + x.id + '">' +
+          '<span class="nk-t">' + escapeHtml(x.t) + '</span>' +
+          '<span class="nk-meta"><span class="nk-ty">' + escapeHtml(nkTypeLabel(x.ty)) + '</span>' +
+            (x.done ? '<span class="nk-due">Kuitattu ' + escapeHtml(fmtDate(x.done)) + '</span>' : '<span class="nk-due ' + di.cls + '">' + escapeHtml(di.t) + '</span>') +
+            (x.w && !x.done ? '<span class="nk-w">⏳ ' + escapeHtml(x.w) + '</span>' : '') +
+            (x.n && x.n.length ? '<span class="nk-nc">' + x.n.length + ' merk.</span>' : '') + '</span>' +
+        '</button></div>' +
+      (exp ? '<div class="nk-edit">' +
+        '<label class="nk-f"><span>Hoidettava asia</span><input type="text" class="text-field" data-f="t" maxlength="160" value="' + escapeHtml(x.t) + '"></label>' +
+        '<div class="nk-f2"><label class="nk-f"><span>Eräpäivä</span><input type="date" class="text-field" data-f="due" value="' + escapeHtml(x.due || "") + '"></label>' +
+          '<label class="nk-f"><span>Tyyppi</span><select class="text-field" data-f="ty">' + NK_TYPES.map(function (y) { return '<option value="' + y.k + '"' + (y.k === x.ty ? ' selected' : '') + '>' + y.t + '</option>'; }).join("") + '</select></label></div>' +
+        '<label class="nk-f"><span>Odottaa (tyhjä = ei odota)</span><input type="text" class="text-field" data-f="w" maxlength="60" placeholder="esim. varaosaa, korjaamoa, asiakkaan vastausta" value="' + escapeHtml(x.w || "") + '"></label>' +
+        '<div class="nk-wq">' + ["varaosaa", "korjaamoa", "asiakkaan vastausta", "rahoitusyhtiötä"].map(function (q) { return '<button type="button" data-wq="' + q + '">' + q + '</button>'; }).join("") + '</div>' +
+        '<div class="nk-notes"><span class="nk-lbl">Muistiinpanot</span>' +
+          ((x.n || []).length ? '<ul>' + x.n.slice().reverse().map(function (m) { return '<li><small>' + escapeHtml(fmtDate(m.ts)) + '</small>' + escapeHtml(m.t) + '</li>'; }).join("") + '</ul>' : '') +
+          '<div class="nk-nadd"><input type="text" class="text-field" data-note maxlength="200" placeholder="Mitä on tehty / sovittu?"><button type="button" class="btn btn-ghost btn-sm" data-noteadd>Lisää</button></div></div>' +
+        '<div class="nk-actions"><button type="button" class="btn btn-primary btn-sm" data-close>Valmis</button><button type="button" class="btn btn-ghost btn-sm nk-del" data-del>Poista</button></div>' +
+      '</div>' : '') + '</li>';
+  }
+  function nkFind(id) { return (nk.items || []).filter(function (x) { return x.id === id; })[0]; }
+  function nkToggleDone(id) {
+    var x = nkFind(id); if (!x) return;
+    x.done = x.done ? null : new Date().toISOString();
+    if (nk.open === id) nk.open = null;
+    nkSave();
+    showToast(x.done ? "Kuitattu ✓" : "Palautettu avoimeksi");
+  }
+
+  function renderNakki(main) {
+    main.classList.add("nk-main");
+    if (!nkReady()) {
+      main.innerHTML = nk.fail ? '<div class="card"><h2>Nakkipiilo</h2><p class="nk-empty">Tietoja ei saatu auki tällä PIN-koodilla.</p></div>' : '<div class="loading-wrap">Avataan Nakkipiiloa&hellip;</div>';
+      return;
+    }
+    var t = todayYmd(), items = nk.items, open = nkOpenItems();
+    var late = open.filter(function (x) { return x.due && x.due < t; }), today = open.filter(function (x) { return x.due === t; });
+    var waiting = open.filter(function (x) { return x.w; });
+    // Uusi asia
+    var add = document.createElement("div");
+    add.className = "card nk-add";
+    var due = nk.draftDue === null ? addDaysYmd(1) : nk.draftDue;
+    add.innerHTML = '<div class="nk-h"><h2>Nakkipiilo</h2><span class="nk-sum">' + open.length + ' avoinna' + (late.length ? ' · <b class="late">' + late.length + ' myöhässä</b>' : '') + (today.length ? ' · <b class="today">' + today.length + ' tänään</b>' : '') + '</span></div>' +
+      '<input type="text" id="nkT" class="text-field" maxlength="160" placeholder="Mikä pitää hoitaa? esim. Virtasen Octavian tuulilasin vaihto">' +
+      '<div class="nk-types">' + NK_TYPES.map(function (y) { return '<button type="button" class="nk-tyb ty-' + y.k + (nk.draftTy === y.k ? ' on' : '') + '" data-ty="' + y.k + '">' + y.t + '</button>'; }).join("") + '</div>' +
+      '<div class="nk-dues"><span>Tehtävä viimeistään</span>' +
+        [["Tänään", 0], ["Huomenna", 1], ["3 pv", 3], ["Viikko", 7]].map(function (q) { var v = addDaysYmd(q[1]); return '<button type="button" data-due="' + v + '" class="' + (due === v ? 'on' : '') + '">' + q[0] + '</button>'; }).join("") +
+        '<input type="date" id="nkDue" class="text-field" value="' + escapeHtml(due) + '"></div>' +
+      '<button type="button" class="btn btn-primary" id="nkAdd">+ Lisää nakki</button>';
+    main.appendChild(add);
+    var ti = add.querySelector("#nkT");
+    function doAdd() {
+      var txt = ti.value.trim(); if (!txt) { ti.focus(); showToast("Kirjoita hoidettava asia"); return; }
+      var d = add.querySelector("#nkDue").value || null;
+      items.push({ id: genId(), t: txt, due: d, ty: nk.draftTy, w: "", n: [], done: null, c: new Date().toISOString() });
+      nk.draftDue = null; nkSave(); render(); showToast("Lisätty Nakkipiiloon");
+      setTimeout(function () { var el = document.getElementById("nkT"); if (el) el.focus(); }, 30);
+    }
+    add.querySelector("#nkAdd").addEventListener("click", doAdd);
+    ti.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); doAdd(); } });
+    Array.prototype.forEach.call(add.querySelectorAll("[data-ty]"), function (b) {
+      b.addEventListener("click", function () { nk.draftTy = b.getAttribute("data-ty"); var v = ti.value; render(); var el = document.getElementById("nkT"); if (el) el.value = v; });
+    });
+    Array.prototype.forEach.call(add.querySelectorAll("[data-due]"), function (b) {
+      b.addEventListener("click", function () { nk.draftDue = b.getAttribute("data-due"); var v = ti.value; render(); var el = document.getElementById("nkT"); if (el) el.value = v; });
+    });
+    add.querySelector("#nkDue").addEventListener("change", function (e) { nk.draftDue = e.target.value; });
+
+    // Suodattimet ja lista
+    var list = document.createElement("div");
+    list.className = "card nk-listcard";
+    var done = items.filter(function (x) { return x.done; });
+    var filters = [["open", "Avoimet", open.length], ["late", "Tänään & myöhässä", late.length + today.length], ["wait", "Odottaa", waiting.length], ["done", "Kuitatut", done.length]];
+    var shown = nk.filter === "done" ? done.slice().sort(function (a, b) { return a.done < b.done ? 1 : -1; })
+      : (nk.filter === "late" ? open.filter(function (x) { return x.due && x.due <= t; }) : nk.filter === "wait" ? waiting : open).slice().sort(nkSort);
+    if (nk.type !== "all") shown = shown.filter(function (x) { return x.ty === nk.type; });
+    list.innerHTML = '<div class="nk-filters">' + filters.map(function (f) { return '<button type="button" class="' + (nk.filter === f[0] ? 'on' : '') + (f[0] === "late" && f[2] ? ' urgent' : '') + '" data-flt="' + f[0] + '">' + f[1] + ' <b>' + f[2] + '</b></button>'; }).join("") + '</div>' +
+      '<div class="nk-tfilters"><button type="button" class="' + (nk.type === "all" ? 'on' : '') + '" data-tf="all">Kaikki tyypit</button>' + NK_TYPES.map(function (y) { return '<button type="button" class="ty-' + y.k + (nk.type === y.k ? ' on' : '') + '" data-tf="' + y.k + '">' + y.t + '</button>'; }).join("") + '</div>' +
+      (shown.length ? '<ul class="nk-list">' + shown.map(function (x) { return nkItemHtml(x); }).join("") + '</ul>'
+        : '<p class="nk-empty">' + (nk.filter === "done" ? 'Ei kuitattuja asioita.' : nk.filter === "open" && !open.length ? 'Ei avoimia nakkeja. Hyvää työtä! 🌭' : 'Ei asioita tässä näkymässä.') + '</p>') +
+      (nk.filter === "done" ? '<p class="nk-hint">Kuitatut säilyvät 60 päivää.</p>' : '');
+    main.appendChild(list);
+    nkBind(list, true);
+  }
+  // Tapahtumat listalle (Nakkipiilo-näkymä ja etusivun kortti).
+  function nkBind(root, full) {
+    Array.prototype.forEach.call(root.querySelectorAll("[data-flt]"), function (b) { b.addEventListener("click", function () { nk.filter = b.getAttribute("data-flt"); nk.open = null; render(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tf]"), function (b) { b.addEventListener("click", function () { nk.type = b.getAttribute("data-tf"); render(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-chk]"), function (b) {
+      b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var li = b.closest(".nk-it"); if (li) li.classList.add("leaving");
+        var id = b.getAttribute("data-chk");
+        setTimeout(function () { nkToggleDone(id); var y = window.scrollY; render(); window.scrollTo(0, y); }, 220);
+      });
+    });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-tog]"), function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-tog");
+        if (!full) { state.tab = "nakki"; nk.open = id; nk.filter = "open"; render(); window.scrollTo(0, 0); return; }
+        nk.open = nk.open === id ? null : id; var y = window.scrollY; render(); window.scrollTo(0, y);
+      });
+    });
+    if (!full) return;
+    Array.prototype.forEach.call(root.querySelectorAll(".nk-it.exp"), function (li) {
+      var x = nkFind(li.getAttribute("data-id")); if (!x) return;
+      Array.prototype.forEach.call(li.querySelectorAll("[data-f]"), function (el) {
+        el.addEventListener("change", function () {
+          var f = el.getAttribute("data-f"), v = el.value;
+          if (f === "t" && !v.trim()) { el.value = x.t; return; }
+          x[f] = f === "t" || f === "w" ? v.trim() : v || null;
+          nkSave();
+        });
+      });
+      Array.prototype.forEach.call(li.querySelectorAll("[data-wq]"), function (b) {
+        b.addEventListener("click", function () { x.w = b.getAttribute("data-wq"); nkSave(); var y = window.scrollY; render(); window.scrollTo(0, y); });
+      });
+      var ni = li.querySelector("[data-note]");
+      function addNote() { var v = ni.value.trim(); if (!v) { ni.focus(); return; } x.n = (x.n || []).concat([{ ts: new Date().toISOString(), t: v }]).slice(-30); nkSave(); var y = window.scrollY; render(); window.scrollTo(0, y); }
+      li.querySelector("[data-noteadd]").addEventListener("click", addNote);
+      ni.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addNote(); } });
+      li.querySelector("[data-close]").addEventListener("click", function () {
+        Array.prototype.forEach.call(li.querySelectorAll("[data-f]"), function (el) { var f = el.getAttribute("data-f"); if (f === "t" && !el.value.trim()) return; x[f] = f === "t" || f === "w" ? el.value.trim() : el.value || null; });
+        nk.open = null; nkSave(); var y = window.scrollY; render(); window.scrollTo(0, y);
+      });
+      var del = li.querySelector("[data-del]");
+      del.addEventListener("click", function () {
+        if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "Vahvista poisto"; return; }
+        nk.items = nk.items.filter(function (y) { return y.id !== x.id; }); nk.open = null; nkSave(); render(); showToast("Poistettu");
+      });
+    });
+  }
+  // Etusivun muistutus: myöhässä ja tänään erääntyvät (näkyy vain, jos niitä on).
+  function nkHomeCard() {
+    if (!nkReady()) return null;
+    var t = todayYmd(), urgent = nkOpenItems().filter(function (x) { return x.due && x.due <= t; }).sort(nkSort);
+    if (!urgent.length) return null;
+    var c = document.createElement("div");
+    c.className = "card nk-home";
+    c.innerHTML = '<div class="nk-h"><h2>Nakkipiilo</h2><span class="nk-sum"><b class="late">' + urgent.length + ' hoidettavaa nyt</b></span></div>' +
+      '<ul class="nk-list">' + urgent.slice(0, 5).map(function (x) { return nkItemHtml(x, true); }).join("") + '</ul>' +
+      '<button type="button" class="btn btn-ghost btn-sm nk-go">Avaa Nakkipiilo ›</button>';
+    nkBind(c, false);
+    c.querySelector(".nk-go").addEventListener("click", function () { state.tab = "nakki"; render(); window.scrollTo(0, 0); });
+    return c;
   }
 
   // ---------- Etusivu: kuukauden vauhti ----------
