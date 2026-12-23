@@ -1473,6 +1473,49 @@
   .nk-badge { position: absolute; top: 2px; left: calc(50% + 6px); min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 99px; background: var(--text-dim); color: var(--bg); font: 800 10.5px/17px var(--font-body); text-align: center; }
   .nk-badge.urgent { background: var(--bad); color: #fff; }
   @media (min-width: 900px) { .nk-badge { position: static; margin-left: auto; } }
+  /* ---------- Kululaskuri ---------- */
+  main.ku-main { display: flex; flex-direction: column; gap: 12px; }
+  main.ku-main > .card { display: block; }
+  @media (min-width: 900px) { main.ku-main { max-width: 1100px; } }
+  .ku-p { font-size: 13.5px; color: var(--text-dim); margin: 4px 0 10px; }
+  .ku-common { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  @media (min-width: 700px) { .ku-common { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ku-f { display: block; min-width: 0; }
+  .ku-f span { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .ku-f input, .ku-name { width: 100%; box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 10px; font: 600 15px var(--font-body); }
+  .ku-hint { font-size: 12px; color: var(--text-dim); margin: 10px 0 0; }
+  .ku-head .btn { width: auto; margin-top: 10px; }
+  .ku-cars { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) { .ku-cars { grid-template-columns: 1fr 1fr; } }
+  .ku-car { border-top: 4px solid var(--ser-a); }
+  .ku-car.ku-b { border-top-color: var(--ser-b); }
+  .ku-name { font-size: 16px; font-weight: 700; }
+  .ku-fuels { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
+  .ku-fuels button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); border-radius: 99px; padding: 6px 11px; font: 600 13px var(--font-body); cursor: pointer; }
+  .ku-fuels button.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .ku-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .ku-rf { margin-top: 10px; width: auto; }
+  .ku-tot { display: flex; align-items: baseline; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .ku-tot span { font-size: 13px; color: var(--text-dim); }
+  .ku-tot b { font-family: var(--font-display); font-size: 26px; font-weight: 600; }
+  .ku-tot em { font-style: normal; margin-left: auto; font-size: 12.5px; color: var(--text-dim); }
+  .ku-win { background: var(--good-dim); border-radius: 12px; padding: 10px 12px; font-size: 15px; margin: 6px 0 12px; }
+  .ku-win span { display: block; font-size: 12.5px; color: var(--text-dim); margin-top: 2px; }
+  .ku-bars { display: flex; flex-direction: column; gap: 8px; }
+  .ku-bar { display: grid; grid-template-columns: minmax(60px, 120px) 1fr auto; gap: 10px; align-items: center; }
+  .ku-bn { font-size: 13px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ku-bt { display: flex; height: 18px; background: var(--surface-2); border-radius: 6px; overflow: hidden; }
+  .ku-bt i, .ku-leg i { display: block; height: 100%; }
+  .ku-bar b { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+  i.s0 { background: #5b8def; } i.s1 { background: var(--gold); } i.s2 { background: var(--good); } i.s3 { background: var(--text-faint); }
+  .ku-leg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-dim); margin: 8px 0 12px; }
+  .ku-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+  .ku-tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .ku-tbl th { font-size: 12px; color: var(--text-dim); text-align: right; font-weight: 700; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .ku-tbl td { text-align: right; padding: 7px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .ku-tbl td:first-child, .ku-tbl th:first-child { text-align: left; color: var(--text-dim); white-space: normal; }
+  .ku-tbl tr.sum td { font-weight: 800; color: var(--text); }
+  .ku-tbl td.pos { color: var(--bad); } .ku-tbl td.neg { color: var(--good); }
 </style>
 </head>
 <body>
@@ -2742,14 +2785,15 @@
     else if (state.tab === "runko") { renderRunko(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "vl") { renderVl(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "treeni") { renderTreeni(main); main.insertBefore(practiceSwitch(), main.firstChild); }
-    else if (state.tab === "rahoitus") renderRf(main);
+    else if (state.tab === "rahoitus") { renderRf(main); main.insertBefore(finSwitch(), main.firstChild); }
+    else if (state.tab === "kulut") renderKulut(main);
     else if (state.tab === "nakki") renderNakki(main);
     } catch (e) { main.appendChild(errCard(state.tab, e)); }
 
     try { applyDayTint(); } catch (e) { reportErr("tint", e); }
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
       var dt = b.getAttribute("data-tab");
-      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")));
+      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")) || (dt === "rahoitus" && state.tab === "kulut"));
     });
     try { nkReady(); nkBadge(); } catch (e) { reportErr("nk", e); }
     // Kapealla puhelimella alavalikko vierii: pidä aktiivinen välilehti näkyvissä.
@@ -2964,6 +3008,150 @@
       '</div>' +
       '<div class="tr-note">' + (w.prev ? 'Vertailu: viime viikko samaan hetkeen asti (' + w.prev.o + (w.prev.o === 1 ? ' tarjous, ' : ' tarjousta, ') + w.prev.d + (w.prev.d === 1 ? ' kauppa).' : ' kauppaa).') : 'Viime viikon vertailutietoa ei ole kokonaan tallessa. Kuukauden vaihteen jälkeen vertailu toimii jatkossa automaattisesti.') + '</div>';
     return card;
+  }
+
+  // ---------- Kululaskuri ----------
+  // Kahden auton kuukausikulut: kuukausierä, polttoaine/sähkö, vakuutus ja vero. Syötteet tallentuvat vain tälle laitteelle.
+  var KU_FUELS = [{ k: "b", t: "Bensiini" }, { k: "d", t: "Diesel" }, { k: "h", t: "Hybridi" }, { k: "p", t: "Lataushybridi" }, { k: "s", t: "Sähkö" }];
+  var KU_DEFAULT = {
+    km: 20000,
+    pr: { b: 1.85, d: 1.75, home: 0.15, pub: 0.45, homeShare: 80 },
+    A: { name: "", fuel: "b", l: 6.5, kwh: 18, eShare: 50, pay: 350, ins: 600, tax: 220 },
+    B: { name: "", fuel: "s", l: 6.0, kwh: 17, eShare: 50, pay: 420, ins: 650, tax: 270 }
+  };
+  var ku = null;
+  function kuLoad() {
+    if (ku) return ku;
+    ku = JSON.parse(JSON.stringify(KU_DEFAULT));
+    try {
+      var ls = safeLS(), raw = ls ? ls.getItem("ts_kulut") : null;
+      if (raw) { var d = JSON.parse(raw); ku.km = d.km || ku.km; ku.pr = Object.assign({}, ku.pr, d.pr); ku.A = Object.assign({}, ku.A, d.A); ku.B = Object.assign({}, ku.B, d.B); }
+    } catch (e) {}
+    return ku;
+  }
+  function kuSave() { try { var ls = safeLS(); if (ls) ls.setItem("ts_kulut", JSON.stringify(ku)); } catch (e) {} }
+  function kuNum(v) { var n = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isFinite(n) ? n : 0; }
+  function kuFmt(n, dec) { return (dec ? n.toLocaleString("fi-FI", { minimumFractionDigits: dec, maximumFractionDigits: dec }) : Math.round(n).toLocaleString("fi-FI")); }
+  function kuElecPrice() { var h = Math.min(100, Math.max(0, ku.pr.homeShare)) / 100; return h * ku.pr.home + (1 - h) * ku.pr.pub; }
+  // Kuukausikulut yhdelle autolle.
+  function kuCalc(c) {
+    var kmM = Math.max(0, ku.km) / 12, energy = 0, detail = "";
+    var liq = c.fuel === "d" ? ku.pr.d : ku.pr.b, ep = kuElecPrice();
+    if (c.fuel === "s") { energy = kmM / 100 * c.kwh * ep; detail = kuFmt(c.kwh, 1) + " kWh/100 km × " + kuFmt(ep, 3) + " €/kWh"; }
+    else if (c.fuel === "p") {
+      var e = Math.min(100, Math.max(0, c.eShare)) / 100;
+      energy = kmM * (1 - e) / 100 * c.l * liq + kmM * e / 100 * c.kwh * ep;
+      detail = Math.round(e * 100) + " % sähköllä";
+    } else { energy = kmM / 100 * c.l * liq; detail = kuFmt(c.l, 1) + " l/100 km × " + kuFmt(liq, 2) + " €/l"; }
+    var ins = c.ins / 12, tax = c.tax / 12, total = c.pay + energy + ins + tax;
+    return { pay: c.pay, energy: energy, ins: ins, tax: tax, total: total, perKm: kmM ? total / kmM : 0, year: total * 12, detail: detail };
+  }
+  function kuRfPay(id) {
+    try { var r = rfLoad()[id]; if (!r) return null; var res = rfCalc(r, r.term || 60); return res.payTotal || null; } catch (e) { return null; }
+  }
+  // Rahoitus | Kulut -valitsin Rahoitus-sivun yläreunaan.
+  function finSwitch() {
+    var w = document.createElement("div");
+    w.className = "lb-tabs pr-switch";
+    w.innerHTML = '<button type="button" class="lb-tab' + (state.tab === "rahoitus" ? " active" : "") + '" data-fin="rahoitus">Rahoitus</button>' +
+      '<button type="button" class="lb-tab' + (state.tab === "kulut" ? " active" : "") + '" data-fin="kulut">Kuukausikulut</button>';
+    Array.prototype.forEach.call(w.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { var t = b.getAttribute("data-fin"); if (t === state.tab) return; state.tab = t; state.finTab = t; render(); window.scrollTo(0, 0); });
+    });
+    return w;
+  }
+
+  function renderKulut(main) {
+    kuLoad();
+    main.classList.add("ku-main");
+    var head = document.createElement("div");
+    head.className = "card ku-head";
+    head.innerHTML = '<h2>Auton kuukausikulut</h2><p class="ku-p">Vertaa kahden auton todellisia kuluja kuukaudessa: rahoitus, polttoaine tai sähkö, vakuutus ja vero.</p>' +
+      '<div class="ku-common">' +
+        '<label class="ku-f"><span>Ajomäärä km / vuosi</span><input type="text" inputmode="numeric" data-g="km" value="' + kuFmt(ku.km) + '"></label>' +
+        '<label class="ku-f"><span>Bensiini €/l</span><input type="text" inputmode="decimal" data-pr="b" value="' + kuFmt(ku.pr.b, 2) + '"></label>' +
+        '<label class="ku-f"><span>Diesel €/l</span><input type="text" inputmode="decimal" data-pr="d" value="' + kuFmt(ku.pr.d, 2) + '"></label>' +
+        '<label class="ku-f"><span>Sähkö kotona €/kWh</span><input type="text" inputmode="decimal" data-pr="home" value="' + kuFmt(ku.pr.home, 2) + '"></label>' +
+        '<label class="ku-f"><span>Julkinen lataus €/kWh</span><input type="text" inputmode="decimal" data-pr="pub" value="' + kuFmt(ku.pr.pub, 2) + '"></label>' +
+        '<label class="ku-f"><span>Kotilatauksen osuus %</span><input type="text" inputmode="numeric" data-pr="homeShare" value="' + kuFmt(ku.pr.homeShare) + '"></label>' +
+      '</div><p class="ku-hint">Sähkön hinta sisältää siirron. Keskihinta latausosuuksilla: <b id="kuEp"></b> €/kWh. Ajomäärä on molemmille autoille sama.</p>' +
+      '<button type="button" class="btn btn-ghost btn-sm" id="kuReset">Palauta oletukset</button>';
+    main.appendChild(head);
+
+    var cars = document.createElement("div");
+    cars.className = "ku-cars";
+    ["A", "B"].forEach(function (id) {
+      var c = ku[id], rfp = kuRfPay(id);
+      var card = document.createElement("div");
+      card.className = "card ku-car ku-" + id.toLowerCase();
+      var liquid = c.fuel !== "s", elec = c.fuel === "s" || c.fuel === "p";
+      card.innerHTML = '<div class="ku-ct"><input type="text" class="ku-name" data-c="' + id + '" data-k="name" maxlength="40" placeholder="Auto ' + id + ' (esim. merkki ja malli)" value="' + escapeHtml(c.name) + '"></div>' +
+        '<div class="ku-fuels">' + KU_FUELS.map(function (f) { return '<button type="button" data-fuel="' + f.k + '" data-c="' + id + '" class="' + (c.fuel === f.k ? 'on' : '') + '">' + f.t + '</button>'; }).join("") + '</div>' +
+        '<div class="ku-grid">' +
+          (liquid ? '<label class="ku-f"><span>Kulutus l/100 km' + (c.fuel === "p" ? ' (polttomoottorilla)' : '') + '</span><input type="text" inputmode="decimal" data-c="' + id + '" data-k="l" value="' + kuFmt(c.l, 1) + '"></label>' : '') +
+          (elec ? '<label class="ku-f"><span>Kulutus kWh/100 km</span><input type="text" inputmode="decimal" data-c="' + id + '" data-k="kwh" value="' + kuFmt(c.kwh, 1) + '"></label>' : '') +
+          (c.fuel === "p" ? '<label class="ku-f"><span>Sähköllä ajettu osuus %</span><input type="text" inputmode="numeric" data-c="' + id + '" data-k="eShare" value="' + kuFmt(c.eShare) + '"></label>' : '') +
+          '<label class="ku-f"><span>Kuukausierä €</span><input type="text" inputmode="decimal" data-c="' + id + '" data-k="pay" value="' + kuFmt(c.pay, c.pay % 1 ? 2 : 0) + '"></label>' +
+          '<label class="ku-f"><span>Vakuutus € / vuosi</span><input type="text" inputmode="decimal" data-c="' + id + '" data-k="ins" value="' + kuFmt(c.ins) + '"></label>' +
+          '<label class="ku-f"><span>Vero € / vuosi' + (c.fuel === "d" ? ' (sis. käyttövoimavero)' : '') + '</span><input type="text" inputmode="decimal" data-c="' + id + '" data-k="tax" value="' + kuFmt(c.tax) + '"></label>' +
+        '</div>' +
+        (rfp ? '<button type="button" class="btn btn-ghost btn-sm ku-rf" data-rf="' + id + '">Hae erä rahoituslaskurista (' + kuFmt(rfp, 2) + ' €)</button>' : '') +
+        '<div class="ku-tot"><span>Yhteensä / kk</span><b data-o="' + id + '-total"></b><em data-o="' + id + '-km"></em></div>';
+      cars.appendChild(card);
+    });
+    main.appendChild(cars);
+
+    var res = document.createElement("div");
+    res.className = "card ku-res";
+    main.appendChild(res);
+    main.insertBefore(finSwitch(), main.firstChild);
+
+    function name(id) { return ku[id].name.trim() || "Auto " + id; }
+    function paint() {
+      var a = kuCalc(ku.A), b = kuCalc(ku.B);
+      main.querySelector("#kuEp").textContent = kuFmt(kuElecPrice(), 3);
+      [["A", a], ["B", b]].forEach(function (x) {
+        main.querySelector('[data-o="' + x[0] + '-total"]').textContent = kuFmt(x[1].total) + " €";
+        main.querySelector('[data-o="' + x[0] + '-km"]').textContent = kuFmt(x[1].perKm, 2) + " € / km";
+      });
+      var rows = [["Kuukausierä", "pay"], ["Polttoaine / sähkö", "energy"], ["Vakuutus", "ins"], ["Vero", "tax"]];
+      var max = Math.max(a.total, b.total, 1);
+      function bar(r, id) {
+        return '<div class="ku-bar ku-' + id.toLowerCase() + '"><span class="ku-bn">' + escapeHtml(name(id)) + '</span><div class="ku-bt">' +
+          rows.map(function (q, i) { return '<i class="s' + i + '" style="width:' + (r[q[1]] / max * 100) + '%" title="' + q[0] + ' ' + kuFmt(r[q[1]]) + ' €"></i>'; }).join("") +
+          '</div><b>' + kuFmt(r.total) + ' €</b></div>';
+      }
+      var diff = a.total - b.total, cheaper = diff > 0 ? "B" : "A", ad = Math.abs(diff);
+      res.innerHTML = '<h2>Vertailu</h2>' +
+        (ad >= 1 ? '<div class="ku-win"><b>' + escapeHtml(name(cheaper)) + '</b> on <b>' + kuFmt(ad) + ' € / kk</b> edullisempi<span>' + kuFmt(ad * 12) + ' € vuodessa · ' + kuFmt(ad * 36) + ' € kolmessa vuodessa</span></div>'
+          : '<div class="ku-win">Kuukausikulut ovat käytännössä samat.</div>') +
+        '<div class="ku-bars">' + bar(a, "A") + bar(b, "B") + '</div>' +
+        '<div class="ku-leg">' + rows.map(function (q, i) { return '<span><i class="s' + i + '"></i>' + q[0] + '</span>'; }).join("") + '</div>' +
+        '<table class="ku-tbl"><thead><tr><th></th><th>' + escapeHtml(name("A")) + '</th><th>' + escapeHtml(name("B")) + '</th><th>Ero</th></tr></thead><tbody>' +
+          rows.map(function (q) { var d = a[q[1]] - b[q[1]]; return '<tr><td>' + q[0] + '</td><td>' + kuFmt(a[q[1]]) + ' €</td><td>' + kuFmt(b[q[1]]) + ' €</td><td class="' + (d > 0.5 ? 'pos' : d < -0.5 ? 'neg' : '') + '">' + (Math.abs(d) < 0.5 ? '–' : (d > 0 ? '+' : '−') + kuFmt(Math.abs(d))) + '</td></tr>'; }).join("") +
+          '<tr class="sum"><td>Yhteensä / kk</td><td>' + kuFmt(a.total) + ' €</td><td>' + kuFmt(b.total) + ' €</td><td class="' + (diff > 0.5 ? 'pos' : diff < -0.5 ? 'neg' : '') + '">' + (Math.abs(diff) < 0.5 ? '–' : (diff > 0 ? '+' : '−') + kuFmt(ad)) + '</td></tr>' +
+          '<tr><td>Vuodessa</td><td>' + kuFmt(a.year) + ' €</td><td>' + kuFmt(b.year) + ' €</td><td></td></tr>' +
+          '<tr><td>Hinta / km</td><td>' + kuFmt(a.perKm, 2) + ' €</td><td>' + kuFmt(b.perKm, 2) + ' €</td><td></td></tr>' +
+        '</tbody></table>' +
+        '<p class="ku-hint">Polttoaine/sähkö: ' + escapeHtml(name("A")) + ' ' + escapeHtml(a.detail) + ' · ' + escapeHtml(name("B")) + ' ' + escapeHtml(b.detail) + '. Ero = ' + escapeHtml(name("A")) + ' − ' + escapeHtml(name("B")) + '. Laskelma ei sisällä huoltoa, renkaita eikä arvon alenemaa.</p>';
+    }
+    Array.prototype.forEach.call(main.querySelectorAll("input[data-k], input[data-g], input[data-pr]"), function (el) {
+      el.addEventListener("input", function () {
+        var id = el.getAttribute("data-c"), k = el.getAttribute("data-k");
+        if (el.hasAttribute("data-g")) ku.km = kuNum(el.value);
+        else if (el.hasAttribute("data-pr")) ku.pr[el.getAttribute("data-pr")] = kuNum(el.value);
+        else ku[id][k] = k === "name" ? el.value : kuNum(el.value);
+        kuSave(); paint();
+      });
+    });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-fuel]"), function (b) {
+      b.addEventListener("click", function () { ku[b.getAttribute("data-c")].fuel = b.getAttribute("data-fuel"); kuSave(); var y = window.scrollY; render(); window.scrollTo(0, y); });
+    });
+    Array.prototype.forEach.call(main.querySelectorAll("[data-rf]"), function (b) {
+      b.addEventListener("click", function () { var id = b.getAttribute("data-rf"), v = kuRfPay(id); if (v) { ku[id].pay = Math.round(v * 100) / 100; kuSave(); var y = window.scrollY; render(); window.scrollTo(0, y); showToast("Kuukausierä haettu rahoituslaskurista"); } });
+    });
+    main.querySelector("#kuReset").addEventListener("click", function () { ku = JSON.parse(JSON.stringify(KU_DEFAULT)); kuSave(); render(); showToast("Oletukset palautettu"); });
+    paint();
   }
 
   // ---------- Nakkipiilo ----------
@@ -6721,7 +6909,7 @@
   Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-tab");
-      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t;
+      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t === "rahoitus" ? (state.finTab || "rahoitus") : t;
       render();
     });
   });
