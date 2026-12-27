@@ -1587,6 +1587,22 @@
   .tg-chips button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); border-radius: 99px; padding: 9px 13px; font: 600 14px var(--font-body); cursor: pointer; }
   .tg-chips button.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
   .tg-sugg { display: block; font-size: 12px; color: var(--good); margin-top: 4px; }
+  /* ---------- Tavoitteet: etusivun muistutus ---------- */
+  .tg-home { border-left: 4px solid var(--good); }
+  .tg-hh { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .tg-hh h2 { margin: 0; }
+  .tg-hh span { font-size: 12.5px; color: var(--text-dim); font-weight: 600; }
+  .tg-hl { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 8px; }
+  .tg-hl li { display: flex; align-items: center; gap: 10px; background: var(--surface-2); border-radius: 12px; padding: 8px 10px; }
+  .tg-hm { flex: 1; min-width: 0; }
+  .tg-hm b { display: block; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tg-hm small { display: block; font-size: 12px; color: var(--text-dim); margin-top: 3px; }
+  .tg-hm .tg-bar { margin-top: 5px; height: 6px; }
+  .tg-hm .tg-bar i { background: var(--good); }
+  .tg-hplus { flex-shrink: 0; min-width: 52px; height: 42px; border-radius: 10px; border: 1px solid var(--good); background: var(--surface); color: var(--good); font: 800 15px var(--font-body); cursor: pointer; }
+  .tg-hy { font-size: 13px; color: var(--text-dim); margin: 10px 0 0; }
+  .tg-hy b { color: var(--text); }
+  .tg-hgo { margin-top: 10px; width: auto; }
 </style>
 </head>
 <body>
@@ -2977,6 +2993,7 @@
     if (!curMonthDoc()) {
       main.appendChild(buildSetupCard());
       safeAdd(main, "Nakkipiilo", nkHomeCard);
+      safeAdd(main, "Omat tavoitteet", tgHomeCard);
       return;
     }
     var doc = curMonthDoc();
@@ -3016,6 +3033,7 @@
       '';
     colA.appendChild(panel);
     safeAdd(colA, "Nakkipiilo", nkHomeCard);
+    safeAdd(colB, "Omat tavoitteet", tgHomeCard);
     safeAdd(colA, "Kuukauden vauhti", function () { return paceCard(stats, doc); });
     safeAdd(colA, "Avoimet tarjoukset", openOffersCard);
     safeAdd(colB, "Paras hitrate", function () { return sourceCard(stats, doc); });
@@ -3610,6 +3628,47 @@
     draw();
   }
   // Kuukauden aloituskorttiin valmiiksi laskettu tarjoustavoite tavoitteista.
+  // Etusivun muistutus: kuluvan kuukauden keskeneräiset siviilitavoitteet ja vuositavoitteiden tilanne.
+  // Näkyy vain, kun keskeneräisiä on; kortista voi kuitata tai kasvattaa toteumaa suoraan.
+  function tgCivDone(g) { return g.type === "chk" ? !!g.done : (+g.target > 0 ? (+g.actual || 0) >= +g.target : false); }
+  function tgHomeCard() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+    if (y < TG_FIRST_YEAR) return null;
+    var d = tgGet(y);
+    if (!d || !d.civ.length) return null;
+    var monthGoals = d.civ.filter(function (g) { return g.month === m; });
+    var open = monthGoals.filter(function (g) { return !tgCivDone(g); });
+    var yearGoals = d.civ.filter(function (g) { return !g.month && !g.parent; });
+    var yearOpen = yearGoals.filter(function (g) { return !tgCivDone(g); });
+    if (!open.length && !yearOpen.length) return null;
+    var lastDay = new Date(y, m, 0).getDate(), left = lastDay - now.getDate();
+    var c = document.createElement("div");
+    c.className = "card tg-home";
+    var shown = open.slice().sort(function (a, b) { return tgCivProgress(b) - tgCivProgress(a); }).slice(0, 4);
+    c.innerHTML = '<div class="tg-hh"><h2>Omat tavoitteet</h2><span>' + (open.length ? open.length + ' kesken · ' + (left === 0 ? 'kuu päättyy tänään' : left + ' pv jäljellä') : '') + '</span></div>' +
+      (shown.length ? '<ul class="tg-hl">' + shown.map(function (g) {
+        var p = tgCivProgress(g);
+        return '<li>' + (g.type === "chk" ? '<button type="button" class="tg-chk" data-hdone="' + g.id + '" aria-label="Merkitse tehdyksi"></button>' : '') +
+          '<div class="tg-hm"><b>' + escapeHtml(g.name) + '</b>' +
+          (g.type === "num" ? '<div class="tg-bar"><i style="width:' + p + '%"></i></div><small>' + tgFmt(+g.actual || 0, (+g.actual || 0) % 1 ? 1 : 0) + ' / ' + (g.target === null || g.target === undefined ? '–' : tgFmt(+g.target, g.target % 1 ? 1 : 0)) + ' ' + escapeHtml(g.unit || '') + '</small>' : '<small>' + escapeHtml(g.cat) + '</small>') +
+          '</div>' + (g.type === "num" ? '<button type="button" class="tg-hplus" data-hstep="' + g.id + '" aria-label="Lisää toteumaan 1">+1</button>' : '') + '</li>';
+      }).join("") + '</ul>' : '<p class="tg-dim">Tämän kuun tavoitteet tehty ✓</p>') +
+      (open.length > shown.length ? '<p class="tg-note">+ ' + (open.length - shown.length) + ' muuta tavoitetta</p>' : '') +
+      (yearGoals.length ? '<p class="tg-hy">Vuositavoitteet ' + y + ': <b>' + (yearGoals.length - yearOpen.length) + ' / ' + yearGoals.length + '</b> valmis</p>' : '') +
+      '<button type="button" class="btn btn-ghost btn-sm tg-hgo">Avaa tavoitteet ›</button>';
+    function find(id) { return d.civ.filter(function (g) { return g.id === id; })[0]; }
+    function done(msg) { tgSave(y); var sy = window.scrollY; render(); window.scrollTo(0, sy); if (msg) showToast(msg); }
+    Array.prototype.forEach.call(c.querySelectorAll("[data-hdone]"), function (b) {
+      b.addEventListener("click", function () { var g = find(b.getAttribute("data-hdone")); if (!g) return; g.done = true; done("Tavoite tehty ✓"); });
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-hstep]"), function (b) {
+      b.addEventListener("click", function () { var g = find(b.getAttribute("data-hstep")); if (!g) return; g.actual = (+g.actual || 0) + 1; done(tgCivDone(g) ? "Tavoite saavutettu! 🎉" : null); });
+    });
+    c.querySelector(".tg-hgo").addEventListener("click", function () {
+      state.tab = "tavoitteet"; state.omaTab = "tavoitteet"; tg.tab = "civ"; tg.view = "month"; tg.year = y; tg.month = m; render(); window.scrollTo(0, 0);
+    });
+    return c;
+  }
   function tgSuggestOffers(mk) {
     var p = parseMonthKey(mk), y = p.y, d = tg.data[y] || tgGet(y);
     if (!d) return null;
