@@ -1516,6 +1516,77 @@
   .ku-tbl td:first-child, .ku-tbl th:first-child { text-align: left; color: var(--text-dim); white-space: normal; }
   .ku-tbl tr.sum td { font-weight: 800; color: var(--text); }
   .ku-tbl td.pos { color: var(--bad); } .ku-tbl td.neg { color: var(--good); }
+  /* ---------- Tavoitteet ---------- */
+  main.tg-main { display: flex; flex-direction: column; gap: 12px; }
+  main.tg-main > .card { display: block; }
+  @media (min-width: 900px) { main.tg-main { max-width: 820px; } }
+  .tg-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tg-top h2 { margin: 0; }
+  .tg-year { background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 8px 10px; font: 700 16px var(--font-body); }
+  .tg-seg { margin: 10px 0 0; }
+  .tg-seg .lb-tab { padding: 11px; font-size: 14px; }
+  .tg-mnav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .tg-mnav b { font-family: var(--font-display); font-size: 20px; font-weight: 600; }
+  .tg-mnav button { width: 48px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 22px; cursor: pointer; }
+  .tg-mnav button:disabled { opacity: .35; }
+  .tg-lock { font-size: 12px; color: var(--text-dim); margin: 10px 0 0; }
+  .tg-dim { font-size: 13.5px; color: var(--text-dim); margin: 6px 0 10px; }
+  .tg-m { padding: 12px 0; border-top: 1px solid var(--border); }
+  .tg-m:first-of-type { border-top: none; }
+  .tg-mh { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .tg-mh span { font-size: 15px; font-weight: 700; }
+  .tg-pct { font-style: normal; font-size: 12.5px; font-weight: 800; border-radius: 99px; padding: 2px 9px; }
+  .tg-pct.good { background: var(--good-dim); color: var(--good); } .tg-pct.warn { background: var(--gold-dim); color: var(--gold); } .tg-pct.bad { background: var(--bad-dim); color: var(--bad); }
+  .tg-mv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .tg-mv div { background: var(--surface-2); border-radius: 10px; padding: 7px 8px; min-width: 0; }
+  .tg-mv small { display: block; font-size: 11px; color: var(--text-dim); }
+  .tg-mv b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tg-mv b.pos { color: var(--good); } .tg-mv b.neg { color: var(--bad); }
+  .tg-bar { height: 8px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .tg-bar i { display: block; height: 100%; background: var(--text-faint); border-radius: 99px; }
+  .tg-bar i.good { background: var(--good); } .tg-bar i.warn { background: var(--gold); } .tg-bar i.bad { background: var(--bad); }
+  .tg-note { font-size: 12px; color: var(--text-dim); margin: 6px 0 0; }
+  .tg-note b { color: var(--text); }
+  .tg-edit { margin-top: 10px; width: 100%; }
+  .tg-form { display: flex; flex-direction: column; gap: 10px; }
+  .tg-form label span, .tg-flbl { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 4px; }
+  .tg-form input, .tg-form select { width: 100%; box-sizing: border-box; background: var(--surface-2); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 11px 10px; font: 600 16px var(--font-body); }
+  .tg-form3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex-direction: row; }
+  .tg-calc { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 12px; background: var(--accent-dim); border-radius: 12px; padding: 10px 12px; }
+  .tg-calc span { font-size: 13px; color: var(--text-dim); }
+  .tg-calc b { font-family: var(--font-display); font-size: 24px; font-weight: 600; }
+  .tg-calc small { font-size: 11.5px; color: var(--text-dim); width: 100%; }
+  .tg-tbl { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+  .tg-tbl th { font-size: 11.5px; color: var(--text-dim); text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+  .tg-tbl td { text-align: right; padding: 10px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tg-tbl th:first-child, .tg-tbl td:first-child { text-align: left; width: 22%; }
+  .tg-tbl tbody tr { cursor: pointer; }
+  .tg-tbl tbody tr:hover { background: var(--surface-2); }
+  .tg-tbl tr.cur td:first-child { color: var(--accent); font-weight: 800; }
+  .tg-tbl td i { font-style: normal; color: var(--accent); font-size: 11px; }
+  .tg-tbl tfoot td { font-weight: 800; }
+  .tg-tbl tr.diff td.ok { color: var(--good); } .tg-tbl tr.diff td.bad { color: var(--bad); }
+  .tg-add { width: 100%; margin: 12px 0 4px; }
+  .tg-cat { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-dim); margin: 14px 0 6px; }
+  .tg-civs, .tg-kids { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+  .tg-kids { margin: 8px 0 0 14px; }
+  .tg-civ { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 8px 10px; }
+  .tg-civ.child { background: var(--surface); }
+  .tg-cr { display: flex; align-items: center; gap: 10px; }
+  .tg-chk { flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--good); background: var(--surface); color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; }
+  .tg-chk.on { background: var(--good); }
+  .tg-civ.done .tg-cmain b { text-decoration: line-through; color: var(--text-dim); }
+  .tg-cmain { flex: 1; min-width: 0; background: none; border: none; text-align: left; cursor: pointer; padding: 4px 0; font-family: var(--font-body); color: var(--text); }
+  .tg-cmain b { display: block; font-size: 15px; }
+  .tg-cmain small { font-size: 12px; color: var(--text-dim); }
+  .tg-nrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .tg-nrow button { width: 44px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 20px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+  .tg-nrow input { width: 80px; min-width: 0; box-sizing: border-box; text-align: center; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 10px; padding: 9px 6px; font: 700 16px var(--font-body); }
+  .tg-nrow span { flex: 1; min-width: 0; font-size: 13.5px; color: var(--text-dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tg-chips button { background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim); border-radius: 99px; padding: 9px 13px; font: 600 14px var(--font-body); cursor: pointer; }
+  .tg-chips button.on { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+  .tg-sugg { display: block; font-size: 12px; color: var(--good); margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -1550,9 +1621,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
       Myynti
     </button>
-    <button data-tab="nakki">
+    <button data-tab="omat">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
-      Nakkipiilo
+      Omat
     </button>
     <button data-tab="rahoitus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15.5h.01M12 15.5h.01M16 15.5v2.5"/></svg>
@@ -1831,6 +1902,7 @@
     rf = null; rk.overlay = null; vl.store = null; vl.index = null; T = null; rd.bound = null; rd.idx = 0;
     dcache = {}; dfail = {}; cryptoKeyP = null;
     nk.items = null; nk.src = null; nk.fail = false; nk.guestMem = null;
+    tg.data = {}; tg.loading = {}; tg.fail = {}; tg.guest = {};
     var mk = state.monthKey, months = {};
     months[mk] = { monthKey: mk, workDays: 20, targetOffers: 40, offers: [] };
     state.profile = { nickname: "Vierailija", company: "Kokeilutila", months: months };
@@ -1855,6 +1927,7 @@
     dcache = {}; dfail = {}; cryptoKeyP = null;
     deletedIds = {};
     nk.items = null; nk.src = null; nk.fail = false; nk.guestMem = null;
+    tg.data = {}; tg.loading = {}; tg.fail = {}; tg.guest = {};
     state.authMode = "login";
     state.authError = "";
     state.authStatus = "need-auth";
@@ -1912,8 +1985,8 @@
     var prevDoc = (state.profile.months || {})[state.monthKey];
     monthsObj[state.monthKey] = { monthKey: state.monthKey, workDays: workDays, targetOffers: targetOffers, offers: [] };
     localOffers = [];
-    var keepEsm = prevDoc && prevDoc.esm;
-    var localDoc = {}; localDoc[state.monthKey] = Object.assign({}, monthsObj[state.monthKey], keepEsm ? { esm: keepEsm } : {});
+    // Muut kuukauden kentät (esim. tavoitteet tg, Nakkipiilo nk) säilyvät; palvelin yhdistää vain lähetetyt kentät.
+    var localDoc = {}; localDoc[state.monthKey] = Object.assign({}, prevDoc || {}, monthsObj[state.monthKey]);
     state.profile = Object.assign({}, state.profile, { months: Object.assign({}, state.profile.months, localDoc) });
     render();
     return queueSaveMonths(monthsObj);
@@ -2787,13 +2860,14 @@
     else if (state.tab === "treeni") { renderTreeni(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "rahoitus") { renderRf(main); main.insertBefore(finSwitch(), main.firstChild); }
     else if (state.tab === "kulut") renderKulut(main);
-    else if (state.tab === "nakki") renderNakki(main);
+    else if (state.tab === "nakki") { renderNakki(main); main.insertBefore(omatSwitch(), main.firstChild); }
+    else if (state.tab === "tavoitteet") { renderTavoitteet(main); main.insertBefore(omatSwitch(), main.firstChild); }
     } catch (e) { main.appendChild(errCard(state.tab, e)); }
 
     try { applyDayTint(); } catch (e) { reportErr("tint", e); }
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
       var dt = b.getAttribute("data-tab");
-      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")) || (dt === "rahoitus" && state.tab === "kulut"));
+      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")) || (dt === "rahoitus" && state.tab === "kulut") || (dt === "omat" && (state.tab === "nakki" || state.tab === "tavoitteet")));
     });
     try { nkReady(); nkBadge(); } catch (e) { reportErr("nk", e); }
     // Kapealla puhelimella alavalikko vierii: pidä aktiivinen välilehti näkyvissä.
@@ -3154,6 +3228,395 @@
     paint();
   }
 
+  // ---------- Tavoitteet ----------
+  // Työ- ja siviilitavoitteet vuosi- ja kuukausitasolla. Yksi salattu paketti vuotta kohden (kirjautumis-PIN,
+  // sama salaus kuin tarjousten lisätiedoissa) vuoden tammikuun tietoihin kenttään tg. Tulostaulun kautta muille
+  // näkyy vain lukukelvoton merkkijono.
+  //   tg = { v: 1,
+  //          work: { y: { deals, kate, hr }, m: { "1": { deals?, kate?, hr? } } },   // m: vain käsin muokatut kuukaudet
+  //          kc: { "2027-03": { k: katesumma, n: kaupat joissa kate, d: kaupat } },    // kuukauden katesumma talteen
+  //          civ: [{ id, name, cat, type: "num"|"chk", target, actual, unit, done, month: null|1..12, parent: null|id }] }
+  // Kuukauden tarjoustavoite on sovelluksen olemassa oleva targetOffers (aloitetuilla kuukausilla); muille
+  // kuukausille tarjoukset lasketaan: kaupat / hit rate, ylöspäin.
+  var TG_CATS = ["Perhe", "Terveys", "Talous", "Kehittyminen", "Muu"];
+  var TG_FIRST_YEAR = 2027;
+  var TG_SHORT = ["Tammi", "Helmi", "Maalis", "Huhti", "Touko", "Kesä", "Heinä", "Elo", "Syys", "Loka", "Marras", "Joulu"];
+  var tg = { data: {}, loading: {}, fail: {}, saveT: {}, guest: {}, tab: "work", view: null, year: null, month: null, civOpen: null };
+  function tgCap(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function tgMonthName(m) { return tgCap(MONTH_NAMES[m - 1]); }
+  function tgKey(y) { return y + "-01"; }
+  function tgNum(v) { if (v === null || v === undefined) return null; var s = String(v).replace(/\s|\u00a0/g, "").replace(",", ".").replace("%", "").replace("€", ""); if (s === "") return null; var n = parseFloat(s); return isFinite(n) ? n : null; }
+  function tgFmt(n, dec) { if (n === null || n === undefined || !isFinite(n)) return "–"; return n.toLocaleString("fi-FI", { minimumFractionDigits: dec || 0, maximumFractionDigits: dec || 0 }); }
+  function tgEur(n) { return n === null || n === undefined || !isFinite(n) ? "–" : tgFmt(Math.round(n)) + " €"; }
+  function tgEmpty() { return { v: 1, work: { y: { deals: null, kate: null, hr: null }, m: {} }, kc: {}, civ: [] }; }
+  function tgDefaults() {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1;
+    if (y < TG_FIRST_YEAR) { y = TG_FIRST_YEAR; m = 1; }
+    if (!tg.year) tg.year = y;
+    if (!tg.month) tg.month = tg.year === y ? m : 1;
+    if (!tg.view) tg.view = "month";
+  }
+  // Lataa vuoden paketin (puretaan kerran). Palauttaa datan tai null, jos lataus on kesken / epäonnistui.
+  function tgGet(y) {
+    if (tg.data[y]) return tg.data[y];
+    if (state.guest) { tg.data[y] = tg.guest[y] || tgEmpty(); return tg.data[y]; }
+    var doc = ((state.profile && state.profile.months) || {})[tgKey(y)];
+    if (!doc || !doc.tg) { tg.data[y] = tgEmpty(); return tg.data[y]; }
+    if (!tg.loading[y] && !tg.fail[y]) {
+      tg.loading[y] = true;
+      decObj(doc.tg).then(function (d) {
+        var e = tgEmpty();
+        tg.data[y] = { v: 1, work: { y: Object.assign(e.work.y, d && d.work && d.work.y), m: (d && d.work && d.work.m) || {} }, kc: (d && d.kc) || {}, civ: (d && Array.isArray(d.civ)) ? d.civ : [] };
+        tg.loading[y] = false;
+        if (state.authStatus === "ready" && (state.tab === "tavoitteet" || state.tab === "home")) { var sy = window.scrollY; render(); window.scrollTo(0, sy); }
+      }, function () { tg.loading[y] = false; tg.fail[y] = true; if (state.tab === "tavoitteet") render(); });
+    }
+    return null;
+  }
+  function tgSave(y) {
+    if (tg.fail[y] || !tg.data[y]) return; // ei koskaan kirjoiteta päälle, jos vanhaa ei saatu auki
+    if (state.guest) { tg.guest[y] = tg.data[y]; return; }
+    clearTimeout(tg.saveT[y]);
+    tg.saveT[y] = setTimeout(function () {
+      encObj(tg.data[y]).then(function (blob) {
+        var k = tgKey(y), p = {};
+        setMonthField(k, "tg", blob); p[k] = { tg: blob };
+        return queueSaveMonths(p);
+      }).catch(function () { showToast("Tavoitteiden tallennus epäonnistui"); });
+    }, 350);
+  }
+
+  // ----- Työtavoitteet: laskenta -----
+  // Vuositavoitteen tasajako 12 kuukaudelle niin, että summa täsmää (jakojäännös ensimmäisille kuukausille).
+  function tgSplit(total, m) {
+    if (total === null || total === undefined || !isFinite(total)) return null;
+    var t = Math.round(total), base = Math.floor(t / 12), rem = t - base * 12;
+    return base + (m <= rem ? 1 : 0);
+  }
+  function tgOffersFor(deals, hr) { return deals !== null && hr ? Math.ceil(deals / (hr / 100) - 1e-9) : null; }
+  // Kuukauden tavoitteet: käsin syötetty arvo tai tasajako. offers = kuukauden tarjoustavoite (olemassa oleva, jos asetettu).
+  function tgMonthTarget(y, m, d) {
+    var w = d.work, o = w.m[String(m)] || {};
+    var deals = o.deals !== undefined && o.deals !== null ? o.deals : tgSplit(w.y.deals, m);
+    var kate = o.kate !== undefined && o.kate !== null ? o.kate : tgSplit(w.y.kate, m);
+    var hr = o.hr !== undefined && o.hr !== null ? o.hr : w.y.hr;
+    var calc = tgOffersFor(deals, hr);
+    var mk = y + "-" + String(m).padStart(2, "0"), doc = ((state.profile && state.profile.months) || {})[mk];
+    var set = doc && doc.targetOffers ? doc.targetOffers : null;
+    return { deals: deals, kate: kate, hr: hr, offersCalc: calc, offersSet: set, offers: set !== null ? set : calc,
+      manDeals: o.deals !== undefined && o.deals !== null, manKate: o.kate !== undefined && o.kate !== null, manHr: o.hr !== undefined && o.hr !== null };
+  }
+  // Toteuma kuukaudelle: tarjoukset ja kaupat kuten tulostaulussa, kate kaupoiksi merkittyjen tarjousten
+  // "Arvioitu kate" -kentistä (salatut lisätiedot). Tiivistetyille kuukausille kate tallennetusta summasta, jos sellainen on.
+  function tgActual(y, m) {
+    var mk = y + "-" + String(m).padStart(2, "0"), now = monthKeyOf(new Date());
+    if (mk > now) return { future: true };
+    var doc = ((state.profile && state.profile.months) || {})[mk];
+    var t = monthTotals(doc), res = { offers: t.total, deals: t.closed, hr: t.total ? t.closed / t.total * 100 : null, kate: null, kateN: 0, kateD: 0, kateState: "none" };
+    var d = tg.data[y];
+    if (doc && doc.offers && doc.offers.length) {
+      var closed = doc.offers.filter(function (o) { return o.closed && !o.bk; }), sum = 0, n = 0, pending = false;
+      closed.forEach(function (o) {
+        var x = dcache[o.id];
+        if (o.ex && !x && !dfail[o.id]) pending = true;
+        if (x && x.kate !== undefined && x.kate !== "" && x.kate !== null) { sum += +x.kate || 0; n++; }
+      });
+      res.kateD = closed.length; res.kateN = n;
+      if (pending) res.kateState = "loading";
+      else if (!closed.length) { res.kate = 0; res.kateState = "ok"; }
+      else if (n) { res.kate = sum; res.kateState = n < closed.length ? "partial" : "ok"; }
+      else res.kateState = "none";
+      // Talteen, jotta kate säilyy kuun vaihtuessa (vain kun kaikki lisätiedot on purettu).
+      if (d && !pending && !state.guest) {
+        var prev = d.kc[mk], cur = { k: sum, n: n, d: closed.length };
+        if (!prev || prev.k !== cur.k || prev.n !== cur.n || prev.d !== cur.d) { d.kc[mk] = cur; tgSave(y); }
+      }
+    } else if (d && d.kc[mk]) {
+      var c = d.kc[mk]; res.kate = c.n ? c.k : (c.d ? null : 0); res.kateN = c.n; res.kateD = c.d; res.kateState = c.n ? (c.n < c.d ? "partial" : "ok") : (c.d ? "none" : "ok");
+    } else res.kateState = t.closed ? "none" : (doc ? "ok" : "none"), res.kate = !t.closed && doc ? 0 : null;
+    return res;
+  }
+
+  // ----- Näkymä -----
+  function omatSwitch() {
+    var w = document.createElement("div");
+    w.className = "lb-tabs pr-switch";
+    w.innerHTML = '<button type="button" class="lb-tab' + (state.tab === "nakki" ? " active" : "") + '" data-om="nakki">Nakkipiilo</button>' +
+      '<button type="button" class="lb-tab' + (state.tab === "tavoitteet" ? " active" : "") + '" data-om="tavoitteet">Tavoitteet</button>';
+    Array.prototype.forEach.call(w.querySelectorAll("button"), function (b) {
+      b.addEventListener("click", function () { var t = b.getAttribute("data-om"); if (t === state.tab) return; state.tab = t; state.omaTab = t; render(); window.scrollTo(0, 0); });
+    });
+    return w;
+  }
+  function tgSeg(name, cur, opts) {
+    return '<div class="lb-tabs tg-seg">' + opts.map(function (o) { return '<button type="button" class="lb-tab' + (cur === o[0] ? ' active' : '') + '" data-' + name + '="' + o[0] + '">' + o[1] + '</button>'; }).join("") + '</div>';
+  }
+  function renderTavoitteet(main) {
+    tgDefaults();
+    main.classList.add("tg-main");
+    var y = tg.year, d = tgGet(y);
+    var head = document.createElement("div");
+    head.className = "card tg-head";
+    var years = []; for (var yy = TG_FIRST_YEAR; yy <= Math.max(TG_FIRST_YEAR + 1, new Date().getFullYear() + 1); yy++) years.push(yy);
+    head.innerHTML = '<div class="tg-top"><h2>Tavoitteet</h2><select id="tgYear" class="tg-year" aria-label="Vuosi">' + years.map(function (v) { return '<option value="' + v + '"' + (v === y ? ' selected' : '') + '>' + v + '</option>'; }).join("") + '</select></div>' +
+      tgSeg("tgt", tg.tab, [["work", "Työ"], ["civ", "Siviili"]]) + tgSeg("tgv", tg.view, [["month", "Kuukausi"], ["year", "Vuosi"]]) +
+      (tg.view === "month" ? '<div class="tg-mnav"><button type="button" data-mn="-1" aria-label="Edellinen kuukausi"' + (tg.month <= 1 ? ' disabled' : '') + '>‹</button><b>' + tgMonthName(tg.month) + ' ' + y + '</b><button type="button" data-mn="1" aria-label="Seuraava kuukausi"' + (tg.month >= 12 ? ' disabled' : '') + '>›</button></div>' : '') +
+      '<p class="tg-lock">🔒 Näkyy vain sinulle. Tavoitteet salataan PIN-koodillasi.</p>';
+    main.appendChild(head);
+    head.querySelector("#tgYear").addEventListener("change", function (e) { tg.year = +e.target.value; render(); });
+    Array.prototype.forEach.call(head.querySelectorAll("[data-tgt]"), function (b) { b.addEventListener("click", function () { tg.tab = b.getAttribute("data-tgt"); render(); }); });
+    Array.prototype.forEach.call(head.querySelectorAll("[data-tgv]"), function (b) { b.addEventListener("click", function () { tg.view = b.getAttribute("data-tgv"); render(); }); });
+    Array.prototype.forEach.call(head.querySelectorAll("[data-mn]"), function (b) { b.addEventListener("click", function () { tg.month = Math.max(1, Math.min(12, tg.month + +b.getAttribute("data-mn"))); render(); }); });
+    if (!d) {
+      var c = document.createElement("div"); c.className = "card";
+      c.innerHTML = tg.fail[y] ? '<p class="tg-dim">Tavoitteita ei saatu auki tällä PIN-koodilla. Niitä ei muuteta.</p>' : '<div class="loading-wrap">Avataan tavoitteita&hellip;</div>';
+      main.appendChild(c); return;
+    }
+    if (tg.tab === "work") { if (tg.view === "month") tgWorkMonth(main, y, d); else tgWorkYear(main, y, d); }
+    else tgCiv(main, y, d);
+  }
+
+  // Mittaririvi: tavoite, toteuma, erotus ja prosentti.
+  function tgMetric(label, target, actual, fmt, note, opts) {
+    opts = opts || {};
+    var has = target !== null && target !== undefined && actual !== null && actual !== undefined;
+    var diff = has ? actual - target : null, pct = has && target ? actual / target * 100 : null;
+    var cls = pct === null ? "" : pct >= 100 ? "good" : pct >= 85 ? "warn" : "bad";
+    return '<div class="tg-m"><div class="tg-mh"><span>' + label + '</span>' + (pct !== null ? '<i class="tg-pct ' + cls + '">' + tgFmt(pct) + ' %</i>' : '') + '</div>' +
+      '<div class="tg-mv"><div><small>Tavoite</small><b>' + (target === null || target === undefined ? '–' : fmt(target)) + '</b></div>' +
+      '<div><small>Toteuma</small><b>' + (actual === null || actual === undefined ? (opts.na || '–') : fmt(actual)) + '</b></div>' +
+      '<div><small>Erotus</small><b class="' + (diff === null ? '' : diff >= 0 ? 'pos' : 'neg') + '">' + (diff === null ? '–' : (diff > 0 ? '+' : diff < 0 ? '−' : '') + fmt(Math.abs(diff))) + '</b></div></div>' +
+      (pct !== null ? '<div class="tg-bar"><i class="' + cls + '" style="width:' + Math.min(100, Math.max(0, pct)) + '%"></i></div>' : '') +
+      (note ? '<p class="tg-note">' + note + '</p>' : '') + '</div>';
+  }
+  function tgKateNote(a) {
+    if (a.future) return "";
+    if (a.kateState === "loading") return "Katetta luetaan…";
+    if (a.kateState === "partial") return "Kate kirjattu " + a.kateN + "/" + a.kateD + " kaupasta. Loput kaupat puuttuvat summasta.";
+    if (a.kateState === "none") return a.kateD || a.deals ? "Ei tietoa: kaupoille ei ole kirjattu katetta (tarjouskortin Arvioitu kate €)." : "";
+    return "Kate tarjouskorttien Arvioitu kate € -kentistä.";
+  }
+  function fmtKpl(n) { return tgFmt(n); }
+  function fmtPct(n) { return tgFmt(n, n % 1 ? 1 : 0) + " %"; }
+
+  function tgWorkMonth(main, y, d) {
+    var m = tg.month, t = tgMonthTarget(y, m, d), a = tgActual(y, m);
+    var c = document.createElement("div");
+    c.className = "card tg-work";
+    var noTargets = d.work.y.deals === null && d.work.y.kate === null && d.work.y.hr === null && !Object.keys(d.work.m).length;
+    var offNote = t.offersSet !== null ? (t.offersCalc !== null && t.offersCalc !== t.offersSet ? 'Kuukauden tarjoustavoite (asetettu). Laskennallinen: ' + tgFmt(t.offersCalc) + ' (ero ' + (t.offersSet - t.offersCalc > 0 ? '+' : '−') + tgFmt(Math.abs(t.offersSet - t.offersCalc)) + ').' : 'Kuukauden tarjoustavoite.')
+      : (t.offersCalc !== null ? 'Laskettu: kaupat / hit rate, ylöspäin.' : '');
+    c.innerHTML = '<h2>' + tgMonthName(m) + ' ' + y + '</h2>' +
+      (noTargets ? '<p class="tg-dim">Vuositavoitteita ei ole vielä asetettu. Aseta ne Vuosi-näkymässä.</p>' : '') +
+      (a.future ? '<p class="tg-dim">Kuukausi ei ole vielä alkanut.</p>' : '') +
+      tgMetric("Kaupat", t.deals, a.future ? null : a.deals, fmtKpl) +
+      tgMetric("Kate", t.kate, a.future ? null : a.kate, tgEur, tgKateNote(a), { na: a.kateState === "loading" ? "…" : "Ei tietoa" }) +
+      tgMetric("Tarjoukset", t.offers, a.future ? null : a.offers, fmtKpl, offNote) +
+      tgMetric("Hit rate", t.hr, a.future ? null : a.hr, fmtPct) +
+      '<button type="button" class="btn btn-ghost btn-sm tg-edit" id="tgEditMonth">Muokkaa ' + tgMonthName(m).toLowerCase() + 'n tavoitteita</button>';
+    main.appendChild(c);
+    c.querySelector("#tgEditMonth").addEventListener("click", function () { tgEditMonth(y, m, d); });
+  }
+
+  // Kuukauden käsin muokkaus: tyhjä kenttä = palauta tasajakoon.
+  function tgEditMonth(y, m, d) {
+    var ov = buildOverlay(), t = tgMonthTarget(y, m, d), o = d.work.m[String(m)] || {};
+    var mk = y + "-" + String(m).padStart(2, "0"), started = t.offersSet !== null;
+    ov.card.innerHTML = '<div class="qa-head"><h3>' + tgMonthName(m) + ' ' + y + '</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
+      '<p class="tg-dim">Tyhjä kenttä palauttaa vuositavoitteen tasajaon (' + [["kaupat", tgSplit(d.work.y.deals, m), fmtKpl], ["kate", tgSplit(d.work.y.kate, m), tgEur], ["hit rate", d.work.y.hr, fmtPct]].map(function (x) { return x[0] + ' ' + (x[1] === null ? '–' : x[2](x[1])); }).join(", ") + ').</p>' +
+      '<div class="tg-form">' +
+        '<label><span>Kaupat kpl</span><input type="text" inputmode="numeric" id="tgMd" value="' + (o.deals !== undefined && o.deals !== null ? o.deals : '') + '" placeholder="' + (tgSplit(d.work.y.deals, m) === null ? '' : tgSplit(d.work.y.deals, m)) + '"></label>' +
+        '<label><span>Kate €</span><input type="text" inputmode="numeric" id="tgMk" value="' + (o.kate !== undefined && o.kate !== null ? o.kate : '') + '" placeholder="' + (tgSplit(d.work.y.kate, m) === null ? '' : tgSplit(d.work.y.kate, m)) + '"></label>' +
+        '<label><span>Hit rate %</span><input type="text" inputmode="decimal" id="tgMh" value="' + (o.hr !== undefined && o.hr !== null ? String(o.hr).replace(".", ",") : '') + '" placeholder="' + (d.work.y.hr === null ? '' : String(d.work.y.hr).replace(".", ",")) + '"></label>' +
+        (started ? '<label><span>Kuukauden tarjoustavoite</span><input type="text" inputmode="numeric" id="tgMo" value="' + t.offersSet + '"></label><p class="tg-note">Sama tavoite kuin etusivulla ja asetuksissa.</p>' : '<p class="tg-note">Tarjoustavoite lasketaan kaupoista ja hit ratesta. Laskettu luku tarjotaan valmiiksi, kun aloitat kuukauden.</p>') +
+      '</div><div class="oe-actions"><button type="button" class="btn btn-primary" id="tgMSave">Tallenna</button><button type="button" class="btn btn-ghost" id="tgMCancel">Peru</button></div>';
+    ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
+    ov.card.querySelector("#tgMCancel").addEventListener("click", function () { closeOverlay(ov); });
+    ov.card.querySelector("#tgMSave").addEventListener("click", function () {
+      var dv = tgNum(ov.card.querySelector("#tgMd").value), kv = tgNum(ov.card.querySelector("#tgMk").value), hv = tgNum(ov.card.querySelector("#tgMh").value);
+      if (hv !== null && (hv <= 0 || hv > 100)) { showToast("Hit rate 1–100 %"); return; }
+      var n = {};
+      if (dv !== null) n.deals = Math.max(0, Math.round(dv));
+      if (kv !== null) n.kate = Math.max(0, Math.round(kv));
+      if (hv !== null) n.hr = hv;
+      if (Object.keys(n).length) d.work.m[String(m)] = n; else delete d.work.m[String(m)];
+      tgSave(y);
+      var oi = ov.card.querySelector("#tgMo");
+      if (oi) { var ovv = tgNum(oi.value); if (ovv !== null && ovv > 0 && Math.round(ovv) !== t.offersSet) { var p = {}; p[mk] = { targetOffers: Math.round(ovv) }; setMonthField(mk, "targetOffers", Math.round(ovv)); queueSaveMonths(p); } }
+      closeOverlay(ov); render(); showToast("Tallennettu");
+    });
+  }
+
+  function tgWorkYear(main, y, d) {
+    var w = d.work.y, now = new Date(), cy = now.getFullYear(), cm = now.getMonth() + 1;
+    var targets = [], actuals = [];
+    for (var m = 1; m <= 12; m++) { targets.push(tgMonthTarget(y, m, d)); actuals.push(tgActual(y, m)); }
+    function sum(arr, f) { var s = 0, any = false; arr.forEach(function (x) { var v = f(x); if (v !== null && v !== undefined && isFinite(v)) { s += v; any = true; } }); return any ? s : null; }
+    var yOffers = tgOffersFor(w.deals, w.hr);
+    var sDeals = sum(targets, function (x) { return x.deals; }), sKate = sum(targets, function (x) { return x.kate; }), sOffers = sum(targets, function (x) { return x.offers; });
+    var aDeals = sum(actuals, function (x) { return x.future ? null : x.deals; }), aOffers = sum(actuals, function (x) { return x.future ? null : x.offers; });
+    var kateMissing = actuals.some(function (x) { return !x.future && x.kateState !== "ok"; });
+    var aKate = sum(actuals, function (x) { return x.future ? null : x.kate; });
+    var aHr = aOffers ? aDeals / aOffers * 100 : null;
+    // Jäljellä olevat kuukaudet (sis. kuluva kuukausi).
+    var rem = y > cy ? 12 : y < cy ? 0 : 12 - cm + 1;
+    function need(target, actual) { if (!rem || target === null) return null; return Math.max(0, (target - (actual || 0)) / rem); }
+
+    var set = document.createElement("div");
+    set.className = "card tg-set";
+    set.innerHTML = '<h2>Vuositavoitteet ' + y + '</h2>' +
+      '<div class="tg-form tg-form3">' +
+        '<label><span>Kaupat kpl</span><input type="text" inputmode="numeric" id="tgYd" value="' + (w.deals === null ? '' : w.deals) + '" placeholder="esim. 200"></label>' +
+        '<label><span>Kate €</span><input type="text" inputmode="numeric" id="tgYk" value="' + (w.kate === null ? '' : tgFmt(w.kate)) + '" placeholder="esim. 400 000"></label>' +
+        '<label><span>Hit rate %</span><input type="text" inputmode="decimal" id="tgYh" value="' + (w.hr === null ? '' : String(w.hr).replace(".", ",")) + '" placeholder="esim. 20"></label>' +
+      '</div>' +
+      '<div class="tg-calc"><span>Tarvittavat tarjoukset</span><b id="tgYo">' + (yOffers === null ? '–' : tgFmt(yOffers)) + '</b><small>kaupat / hit rate, ylöspäin</small></div>';
+    main.appendChild(set);
+    function readYear() {
+      var dv = tgNum(set.querySelector("#tgYd").value), kv = tgNum(set.querySelector("#tgYk").value), hv = tgNum(set.querySelector("#tgYh").value);
+      w.deals = dv === null ? null : Math.max(0, Math.round(dv));
+      w.kate = kv === null ? null : Math.max(0, Math.round(kv));
+      w.hr = hv === null || hv <= 0 || hv > 100 ? null : hv;
+      var o = tgOffersFor(w.deals, w.hr); set.querySelector("#tgYo").textContent = o === null ? '–' : tgFmt(o);
+    }
+    Array.prototype.forEach.call(set.querySelectorAll("input"), function (el) {
+      el.addEventListener("input", readYear);
+      el.addEventListener("change", function () { readYear(); tgSave(y); var sy = window.scrollY; render(); window.scrollTo(0, sy); });
+    });
+
+    var sumc = document.createElement("div");
+    sumc.className = "card tg-work";
+    sumc.innerHTML = '<h2>Tilanne ' + y + '</h2>' +
+      (y > cy ? '<p class="tg-dim">Vuosi ei ole vielä alkanut. Toteumat näkyvät, kun kuukaudet alkavat.</p>' : '') +
+      tgMetric("Kaupat", w.deals, y > cy ? null : aDeals, fmtKpl, rem && w.deals !== null && y <= cy ? 'Jäljellä ' + rem + ' kk: keskimäärin <b>' + tgFmt(need(w.deals, aDeals), 1) + '</b> kauppaa / kk.' : '') +
+      tgMetric("Kate", w.kate, y > cy ? null : aKate, tgEur, (kateMissing && y <= cy ? 'Kate puuttuu osalta kuukausista tai kaupoista (Ei tietoa ei lasketa summaan). ' : '') + (rem && w.kate !== null && y <= cy ? 'Jäljellä ' + rem + ' kk: keskimäärin <b>' + tgEur(need(w.kate, aKate)) + '</b> / kk.' : '')) +
+      tgMetric("Tarjoukset", yOffers, y > cy ? null : aOffers, fmtKpl, rem && yOffers !== null && y <= cy ? 'Jäljellä ' + rem + ' kk: keskimäärin <b>' + tgFmt(need(yOffers, aOffers), 1) + '</b> tarjousta / kk.' : '') +
+      tgMetric("Hit rate", w.hr, y > cy ? null : aHr, fmtPct, rem && w.hr !== null && y <= cy && w.deals !== null && yOffers ? 'Jäljellä olevilla kuukausilla tarvittava hit rate: <b>' + (function () { var nd = Math.max(0, w.deals - (aDeals || 0)), no = Math.max(0, yOffers - (aOffers || 0)); return no ? fmtPct(Math.round(nd / no * 1000) / 10) : '–'; })() + '</b>.' : '');
+    main.appendChild(sumc);
+
+    // Kuukausijako
+    var tbl = document.createElement("div");
+    tbl.className = "card tg-split";
+    function diffCell(s, total, fmt) {
+      if (s === null || total === null) return '<td>–</td>';
+      var dd = s - total; return '<td class="' + (Math.abs(dd) < 0.5 ? 'ok' : 'bad') + '">' + (Math.abs(dd) < 0.5 ? '✓' : (dd > 0 ? '+' : '−') + fmt(Math.abs(dd))) + '</td>';
+    }
+    tbl.innerHTML = '<h2>Kuukausijako</h2><p class="tg-dim">Napauta kuukautta muokataksesi. ✎ = käsin muokattu.</p>' +
+      '<table class="tg-tbl"><thead><tr><th>Kk</th><th>Kaupat</th><th>Kate</th><th>Tarj.</th></tr></thead><tbody>' +
+      targets.map(function (t, i) {
+        var mm = i + 1, cur = y === cy && mm === cm;
+        return '<tr class="' + (cur ? 'cur' : '') + '" data-em="' + mm + '"><td>' + TG_SHORT[mm - 1] + '</td>' +
+          '<td>' + (t.deals === null ? '–' : tgFmt(t.deals)) + (t.manDeals ? ' <i>✎</i>' : '') + '</td>' +
+          '<td>' + (t.kate === null ? '–' : tgFmt(t.kate)) + (t.manKate ? ' <i>✎</i>' : '') + '</td>' +
+          '<td>' + (t.offers === null ? '–' : tgFmt(t.offers)) + (t.offersSet !== null ? ' <i title="asetettu kuukauden tarjoustavoite">●</i>' : '') + '</td></tr>';
+      }).join("") +
+      '</tbody><tfoot><tr><td>Yht.</td><td>' + (sDeals === null ? '–' : tgFmt(sDeals)) + '</td><td>' + (sKate === null ? '–' : tgFmt(sKate)) + '</td><td>' + (sOffers === null ? '–' : tgFmt(sOffers)) + '</td></tr>' +
+      '<tr class="diff"><td>Ero</td>' + diffCell(sDeals, w.deals, tgFmt) + diffCell(sKate, w.kate, tgFmt) + diffCell(sOffers, yOffers, tgFmt) + '</tr></tfoot></table>' +
+      '<p class="tg-note">Ero = kuukausien summa − vuositavoite. ● = kuukauden tarjoustavoite on asetettu (sama kuin etusivulla). Kate euroina.</p>';
+    main.appendChild(tbl);
+    Array.prototype.forEach.call(tbl.querySelectorAll("[data-em]"), function (r) { r.addEventListener("click", function () { tgEditMonth(y, +r.getAttribute("data-em"), d); }); });
+  }
+
+  // ----- Siviilitavoitteet -----
+  function tgCivProgress(g) {
+    if (g.type === "chk") return g.done ? 100 : 0;
+    var t = +g.target || 0, a = +g.actual || 0;
+    return t > 0 ? Math.min(100, a / t * 100) : (a > 0 ? 100 : 0);
+  }
+  function tgCivRow(g, d, child) {
+    var p = tgCivProgress(g), kids = child ? [] : d.civ.filter(function (x) { return x.parent === g.id; });
+    return '<li class="tg-civ' + (child ? ' child' : '') + (g.type === "chk" && g.done ? ' done' : '') + '">' +
+      '<div class="tg-cr">' +
+        (g.type === "chk" ? '<button type="button" class="tg-chk' + (g.done ? ' on' : '') + '" data-cdone="' + g.id + '" aria-label="' + (g.done ? 'Merkitse tekemättömäksi' : 'Merkitse tehdyksi') + '">' + (g.done ? '✓' : '') + '</button>' : '') +
+        '<button type="button" class="tg-cmain" data-cedit="' + g.id + '"><b>' + escapeHtml(g.name) + '</b><small>' + escapeHtml(g.cat) + (g.month ? ' · ' + tgMonthName(g.month) : ' · koko vuosi') + (kids.length ? ' · ' + kids.length + ' kk-tavoitetta' : '') + '</small></button>' +
+      '</div>' +
+      (g.type === "num" ? '<div class="tg-num"><div class="tg-bar"><i class="' + (p >= 100 ? 'good' : '') + '" style="width:' + p + '%"></i></div>' +
+        '<div class="tg-nrow"><button type="button" data-cstep="' + g.id + '" data-v="-1" aria-label="Vähennä">−</button>' +
+        '<input type="text" inputmode="decimal" data-cact="' + g.id + '" value="' + (g.actual === null || g.actual === undefined ? '' : String(g.actual).replace(".", ",")) + '" aria-label="Toteuma">' +
+        '<span>/ ' + (g.target === null || g.target === undefined ? '–' : tgFmt(+g.target, g.target % 1 ? 1 : 0)) + ' ' + escapeHtml(g.unit || "") + '</span>' +
+        '<button type="button" data-cstep="' + g.id + '" data-v="1" aria-label="Lisää">+</button></div></div>' : '') +
+      (kids.length ? '<ul class="tg-kids">' + kids.sort(function (a, b) { return (a.month || 0) - (b.month || 0); }).map(function (k) { return tgCivRow(k, d, true); }).join("") + '</ul>' : '') +
+      '</li>';
+  }
+  function tgCiv(main, y, d) {
+    var c = document.createElement("div");
+    c.className = "card tg-civcard";
+    var list;
+    if (tg.view === "year") list = d.civ.filter(function (g) { return !g.month && !g.parent; });
+    else list = d.civ.filter(function (g) { return g.month === tg.month; });
+    // Ryhmittely kategorioittain
+    var groups = TG_CATS.map(function (cat) { return { cat: cat, items: list.filter(function (g) { return g.cat === cat; }) }; }).filter(function (gr) { return gr.items.length; });
+    var standalone = tg.view === "year" ? d.civ.filter(function (g) { return g.month && !g.parent; }) : [];
+    c.innerHTML = '<div class="tg-top"><h2>' + (tg.view === "year" ? 'Vuositavoitteet ' + y : tgMonthName(tg.month) + ' ' + y) + '</h2></div>' +
+      '<button type="button" class="btn btn-primary tg-add" id="tgCivAdd">+ Lisää tavoite</button>' +
+      (groups.length ? groups.map(function (gr) { return '<h3 class="tg-cat">' + gr.cat + '</h3><ul class="tg-civs">' + gr.items.map(function (g) { return tgCivRow(g, d, tg.view === "month" && !!g.parent); }).join("") + '</ul>'; }).join("")
+        : '<p class="tg-dim">' + (tg.view === "year" ? 'Ei vuositavoitteita vielä.' : 'Ei tavoitteita tälle kuukaudelle.') + '</p>') +
+      (standalone.length ? '<h3 class="tg-cat">Itsenäiset kuukausitavoitteet</h3><ul class="tg-civs">' + standalone.sort(function (a, b) { return a.month - b.month; }).map(function (g) { return tgCivRow(g, d, false); }).join("") + '</ul>' : '');
+    main.appendChild(c);
+    c.querySelector("#tgCivAdd").addEventListener("click", function () { tgCivEdit(y, d, null); });
+    function find(id) { return d.civ.filter(function (g) { return g.id === id; })[0]; }
+    Array.prototype.forEach.call(c.querySelectorAll("[data-cedit]"), function (b) { b.addEventListener("click", function () { tgCivEdit(y, d, find(b.getAttribute("data-cedit"))); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-cdone]"), function (b) { b.addEventListener("click", function () { var g = find(b.getAttribute("data-cdone")); g.done = !g.done; tgSave(y); var sy = window.scrollY; render(); window.scrollTo(0, sy); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-cstep]"), function (b) { b.addEventListener("click", function () { var g = find(b.getAttribute("data-cstep")); g.actual = Math.max(0, (+g.actual || 0) + +b.getAttribute("data-v")); tgSave(y); var sy = window.scrollY; render(); window.scrollTo(0, sy); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-cact]"), function (el) { el.addEventListener("change", function () { var g = find(el.getAttribute("data-cact")); var v = tgNum(el.value); g.actual = v === null ? null : Math.max(0, v); tgSave(y); var sy = window.scrollY; render(); window.scrollTo(0, sy); }); });
+  }
+  function tgCivEdit(y, d, g) {
+    var isNew = !g;
+    var e = g ? Object.assign({}, g) : { id: genId(), name: "", cat: "Muu", type: "num", target: null, actual: null, unit: "", done: false, month: tg.view === "month" ? tg.month : null, parent: null };
+    var ov = buildOverlay();
+    function draw() {
+      var yearGoals = d.civ.filter(function (x) { return !x.month && !x.parent && x.id !== e.id; });
+      var hasKids = d.civ.some(function (x) { return x.parent === e.id; });
+      ov.card.innerHTML = '<div class="qa-head"><h3>' + (isNew ? 'Uusi tavoite' : 'Muokkaa tavoitetta') + '</h3><button type="button" class="ov-x" aria-label="Sulje">✕</button></div>' +
+        '<div class="tg-form">' +
+          '<label><span>Nimi</span><input type="text" id="tgCn" maxlength="80" value="' + escapeHtml(e.name) + '" placeholder="esim. Juoksu, Säästö, Lomamatka"></label>' +
+          '<span class="tg-flbl">Kategoria</span><div class="tg-chips">' + TG_CATS.map(function (k) { return '<button type="button" data-ccat="' + k + '" class="' + (e.cat === k ? 'on' : '') + '">' + k + '</button>'; }).join("") + '</div>' +
+          '<span class="tg-flbl">Tyyppi</span><div class="tg-chips">' + [["num", "Numero"], ["chk", "Tehty / ei tehty"]].map(function (k) { return '<button type="button" data-ctype="' + k[0] + '" class="' + (e.type === k[0] ? 'on' : '') + '">' + k[1] + '</button>'; }).join("") + '</div>' +
+          (e.type === "num" ? '<div class="tg-form3"><label><span>Tavoite</span><input type="text" inputmode="decimal" id="tgCt" value="' + (e.target === null || e.target === undefined ? '' : String(e.target).replace(".", ",")) + '"></label>' +
+            '<label><span>Toteuma</span><input type="text" inputmode="decimal" id="tgCa" value="' + (e.actual === null || e.actual === undefined ? '' : String(e.actual).replace(".", ",")) + '"></label>' +
+            '<label><span>Yksikkö</span><input type="text" id="tgCu" maxlength="12" value="' + escapeHtml(e.unit || "") + '" placeholder="km, €, kpl"></label></div>' : '') +
+          '<label><span>Aika</span><select id="tgCm"><option value="">Koko vuosi ' + y + '</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (mm) { return '<option value="' + mm + '"' + (e.month === mm ? ' selected' : '') + '>' + tgMonthName(mm) + ' ' + y + '</option>'; }).join("") + '</select></label>' +
+          (e.month && yearGoals.length ? '<label><span>Vuositavoitteen alle (valinnainen)</span><select id="tgCp"><option value="">Itsenäinen kuukausitavoite</option>' + yearGoals.map(function (x) { return '<option value="' + x.id + '"' + (e.parent === x.id ? ' selected' : '') + '>' + escapeHtml(x.name) + '</option>'; }).join("") + '</select></label>' : '') +
+          (hasKids && e.month ? '<p class="tg-note">Tämän alla on kuukausitavoitteita. Ne muuttuvat itsenäisiksi.</p>' : '') +
+        '</div>' +
+        '<div class="oe-actions"><button type="button" class="btn btn-primary" id="tgCSave">Tallenna</button>' + (isNew ? '<button type="button" class="btn btn-ghost" id="tgCCancel">Peru</button>' : '<button type="button" class="btn btn-ghost" id="tgCDel">Poista</button>') + '</div>';
+      ov.card.querySelector(".ov-x").addEventListener("click", function () { closeOverlay(ov); });
+      function read() {
+        e.name = ov.card.querySelector("#tgCn").value;
+        var t = ov.card.querySelector("#tgCt"); if (t) { e.target = tgNum(t.value); e.actual = tgNum(ov.card.querySelector("#tgCa").value); e.unit = ov.card.querySelector("#tgCu").value.trim(); }
+        var mv = ov.card.querySelector("#tgCm").value; e.month = mv ? +mv : null;
+        var pv = ov.card.querySelector("#tgCp"); e.parent = e.month && pv && pv.value ? pv.value : null;
+        if (!e.month) e.parent = null;
+      }
+      Array.prototype.forEach.call(ov.card.querySelectorAll("[data-ccat]"), function (b) { b.addEventListener("click", function () { read(); e.cat = b.getAttribute("data-ccat"); draw(); }); });
+      Array.prototype.forEach.call(ov.card.querySelectorAll("[data-ctype]"), function (b) { b.addEventListener("click", function () { read(); e.type = b.getAttribute("data-ctype"); draw(); }); });
+      ov.card.querySelector("#tgCm").addEventListener("change", function () { read(); draw(); });
+      ov.card.querySelector("#tgCSave").addEventListener("click", function () {
+        read();
+        if (!e.name.trim()) { showToast("Anna tavoitteelle nimi"); ov.card.querySelector("#tgCn").focus(); return; }
+        e.name = e.name.trim();
+        if (e.month) d.civ.forEach(function (x) { if (x.parent === e.id) x.parent = null; });
+        if (isNew) d.civ.push(e); else d.civ = d.civ.map(function (x) { return x.id === e.id ? e : x; });
+        tgSave(y); closeOverlay(ov); render(); showToast("Tallennettu");
+      });
+      var cc = ov.card.querySelector("#tgCCancel"); if (cc) cc.addEventListener("click", function () { closeOverlay(ov); });
+      var del = ov.card.querySelector("#tgCDel");
+      if (del) del.addEventListener("click", function () {
+        if (!del.classList.contains("confirm")) { del.classList.add("confirm"); del.textContent = "Vahvista poisto"; return; }
+        d.civ = d.civ.filter(function (x) { return x.id !== e.id; }).map(function (x) { return x.parent === e.id ? Object.assign({}, x, { parent: null }) : x; });
+        tgSave(y); closeOverlay(ov); render(); showToast("Poistettu");
+      });
+    }
+    draw();
+  }
+  // Kuukauden aloituskorttiin valmiiksi laskettu tarjoustavoite tavoitteista.
+  function tgSuggestOffers(mk) {
+    var p = parseMonthKey(mk), y = p.y, d = tg.data[y] || tgGet(y);
+    if (!d) return null;
+    var t = tgMonthTarget(y, p.m + 1, d);
+    return t.offersCalc;
+  }
+
   // ---------- Nakkipiilo ----------
   // Myyjän omat hoidettavat asiat (reklamaatiot, lupaukset asiakkaalle, jälkitoimitukset). Lista tallennetaan
   // salattuna (kirjautumis-PIN) kuluvan kuukauden tietoihin kenttään nk; uusin kuukausi, jossa lista on, on voimassa,
@@ -3211,7 +3674,7 @@
   }
   // Valikon laskuri: avoimet, punaisena jos jokin on myöhässä tai tänään.
   function nkBadge() {
-    var btn = document.querySelector('nav.tabbar button[data-tab="nakki"]'); if (!btn) return;
+    var btn = document.querySelector('nav.tabbar button[data-tab="omat"]'); if (!btn) return;
     var bd = btn.querySelector(".nk-badge"); if (!bd) { bd = document.createElement("span"); bd.className = "nk-badge"; btn.appendChild(bd); }
     var open = nk.items ? nkOpenItems() : [], t = todayYmd();
     var urgent = open.some(function (x) { return x.due && x.due <= t; });
@@ -3615,12 +4078,13 @@
   }
 
   function buildSetupCard() {
+    var sugg = null; try { sugg = tgSuggestOffers(state.monthKey); } catch (e) {}
     var wrap = document.createElement("div");
     wrap.className = "card";
     wrap.innerHTML =
       '<h2 style="color:var(--text);font-size:17px;font-weight:600;margin-bottom:10px;">Aseta ' + monthDisplay(state.monthKey) + ' -tavoite</h2>' +
       '<div class="field"><label for="wdInput">Työpäiviä tässä kuussa</label><input id="wdInput" type="number" inputmode="numeric" min="0" placeholder="esim. 20"></div>' +
-      '<div class="field"><label for="tgInput">Tarjoustavoite kuussa</label><input id="tgInput" type="number" inputmode="numeric" min="0" placeholder="esim. 40"></div>' +
+      '<div class="field"><label for="tgInput">Tarjoustavoite kuussa</label><input id="tgInput" type="number" inputmode="numeric" min="0" placeholder="esim. 40"' + (sugg ? ' value="' + sugg + '"' : '') + '>' + (sugg ? '<small class="tg-sugg">Tavoitteista laskettu: ' + sugg + ' tarjousta (kaupat / hit rate). Voit muuttaa.</small>' : '') + '</div>' +
       '<button class="btn btn-primary" id="startMonthBtn">Aloita kuukausi</button>';
     wrap.querySelector("#startMonthBtn").addEventListener("click", function () {
       var wd = parseInt(wrap.querySelector("#wdInput").value, 10);
@@ -6909,7 +7373,7 @@
   Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-tab");
-      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t === "rahoitus" ? (state.finTab || "rahoitus") : t;
+      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t === "rahoitus" ? (state.finTab || "rahoitus") : t === "omat" ? (state.omaTab || "nakki") : t;
       render();
     });
   });
