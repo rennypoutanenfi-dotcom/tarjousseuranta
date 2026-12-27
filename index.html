@@ -1603,6 +1603,12 @@
   .tg-hy { font-size: 13px; color: var(--text-dim); margin: 10px 0 0; }
   .tg-hy b { color: var(--text); }
   .tg-hgo { margin-top: 10px; width: auto; }
+  .tg-prompt { display: flex; align-items: center; gap: 12px; border-left: 4px solid var(--accent-fill); }
+  .tg-pi { font-size: 26px; flex-shrink: 0; }
+  .tg-pt { flex: 1; min-width: 0; }
+  .tg-pt b { display: block; font-family: var(--font-display); font-size: 18px; font-weight: 600; }
+  .tg-pt span { display: block; font-size: 13px; color: var(--text-dim); margin-top: 2px; }
+  .tg-prompt .btn { width: auto; flex-shrink: 0; min-height: 44px; padding: 0 18px; }
 </style>
 </head>
 <body>
@@ -2994,6 +3000,7 @@
       main.appendChild(buildSetupCard());
       safeAdd(main, "Nakkipiilo", nkHomeCard);
       safeAdd(main, "Omat tavoitteet", tgHomeCard);
+      safeAdd(main, "Tavoitteet", tgPromptCard);
       return;
     }
     var doc = curMonthDoc();
@@ -3033,6 +3040,7 @@
       '';
     colA.appendChild(panel);
     safeAdd(colA, "Nakkipiilo", nkHomeCard);
+    safeAdd(colA, "Tavoitteet", tgPromptCard);
     safeAdd(colB, "Omat tavoitteet", tgHomeCard);
     safeAdd(colA, "Kuukauden vauhti", function () { return paceCard(stats, doc); });
     safeAdd(colA, "Avoimet tarjoukset", openOffersCard);
@@ -3666,6 +3674,26 @@
     });
     c.querySelector(".tg-hgo").addEventListener("click", function () {
       state.tab = "tavoitteet"; state.omaTab = "tavoitteet"; tg.tab = "civ"; tg.view = "month"; tg.year = y; tg.month = m; render(); window.scrollTo(0, 0);
+    });
+    return c;
+  }
+  // Etusivun kehote: aseta vuoden tavoitteet. Joulukuussa ensi vuodelle (jos ei vielä asetettu), muulloin
+  // kuluvalle vuodelle (vuodesta 2027 alkaen), jos työtavoitteita ei ole.
+  function tgPromptCard() {
+    var now = new Date(), cy = now.getFullYear(), y = null;
+    if (now.getMonth() === 11 && cy + 1 >= TG_FIRST_YEAR) y = cy + 1;
+    else if (cy >= TG_FIRST_YEAR) y = cy;
+    if (!y) return null;
+    var d = tgGet(y);
+    if (!d) return null;
+    var w = d.work.y, hasWork = w.deals !== null || w.kate !== null || w.hr !== null;
+    if (hasWork) return null;
+    var c = document.createElement("div");
+    c.className = "card tg-prompt";
+    c.innerHTML = '<div class="tg-pi">🎯</div><div class="tg-pt"><b>Tavoitteet ' + y + '</b><span>' + (d.civ.length ? 'Siviilitavoitteita on ' + d.civ.length + '. Aseta vielä työn vuositavoitteet.' : 'Aseta vuoden kaupat, kate ja hit rate sekä omat siviilitavoitteet.') + '</span></div>' +
+      '<button type="button" class="btn btn-primary btn-sm" id="tgPromptGo">Aseta</button>';
+    c.querySelector("#tgPromptGo").addEventListener("click", function () {
+      state.tab = "tavoitteet"; state.omaTab = "tavoitteet"; tg.year = y; tg.tab = "work"; tg.view = "year"; render(); window.scrollTo(0, 0);
     });
     return c;
   }
