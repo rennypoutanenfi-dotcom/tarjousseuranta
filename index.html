@@ -1519,7 +1519,8 @@
   /* ---------- Päivä ---------- */
   main.pv-main { display: flex; flex-direction: column; gap: 12px; }
   main.pv-main > .card, .pv-dayw > .card, .pv-bigw > .card { display: block; }
-  @media (min-width: 900px) { main.pv-main { max-width: 820px; } }
+  @media (min-width: 900px) and (max-width: 1099px) { main.pv-main { max-width: 820px; } }
+  @media (min-width: 1100px) { main.pv-main.pv-glass { max-width: none; width: auto; } }
   .pv-dayw, .pv-bigw { display: flex; flex-direction: column; gap: 12px; }
   .pv-seg .lb-tab { min-height: 46px; }
   .pv-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -1600,20 +1601,188 @@
   .pv-gl button span { font-weight: 700; font-size: 15px; }
   .pv-gl button small { color: var(--text-dim); font-size: 12.5px; grid-column: 1; }
   .pv-gl button em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; color: var(--text-faint); }
-  /* Päivä: tietokoneen kojelauta */
+  /* Päivä: lasimainen bento-näkymä; sävy liukuu punaisesta vihreään päivän valmiuden mukaan (--pvh). */
+  main.pv-glass {
+    --pvh: 0;
+    --surface: hsla(var(--pvh), 40%, 92%, .055); --surface-2: hsla(var(--pvh), 45%, 90%, .085);
+    --border: hsla(var(--pvh), 60%, 75%, .16); --text: #eef5f0; --text-dim: rgba(232, 244, 236, .68); --text-faint: rgba(232, 244, 236, .42);
+    --accent: hsl(var(--pvh), 80%, 62%); --accent-dim: hsla(var(--pvh), 80%, 55%, .2); --good: hsl(var(--pvh), 72%, 52%); --bad: #ff7b7b;
+    background: radial-gradient(1200px 600px at 15% -10%, hsla(var(--pvh), 70%, 35%, .55), transparent 60%),
+      radial-gradient(900px 700px at 100% 110%, hsla(var(--pvh), 70%, 30%, .45), transparent 60%), linear-gradient(160deg, hsl(var(--pvh), 35%, 9%), hsl(var(--pvh), 30%, 5%));
+    color: var(--text); border-radius: 22px; padding: 14px; margin: 8px; transition: background .6s;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  }
+  main.pv-glass .card, main.pv-glass .pv-tile {
+    background: linear-gradient(160deg, hsla(var(--pvh), 50%, 85%, .09), hsla(var(--pvh), 50%, 70%, .035));
+    border: 1px solid var(--border); border-radius: 20px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 8px 30px rgba(0, 0, 0, .25);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); color: var(--text);
+  }
+  main.pv-glass h2 { color: var(--text); }
+  main.pv-glass .text-field, main.pv-glass input, main.pv-glass textarea, main.pv-glass select { background: rgba(0, 0, 0, .28); border: 1px solid var(--border); color: var(--text); }
+  main.pv-glass .text-field::placeholder, main.pv-glass input::placeholder, main.pv-glass textarea::placeholder { color: var(--text-faint); }
+  main.pv-glass .btn-primary { background: hsl(var(--pvh), 70%, 88%); color: hsl(var(--pvh), 60%, 14%); box-shadow: 0 0 22px hsla(var(--pvh), 80%, 60%, .45); border: none; }
+  main.pv-glass .btn-ghost { background: rgba(255, 255, 255, .07); color: var(--text); border: 1px solid var(--border); }
+  main.pv-glass .pv-arr { background: rgba(255, 255, 255, .07); color: var(--text); }
+  main.pv-glass .nk-empty, main.pv-glass .loading-wrap { color: var(--text-dim); }
+  .pv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .pv-pills { display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, .3); border: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .pv-pills::-webkit-scrollbar { display: none; }
+  .pv-pills button { flex: 0 0 auto; border: none; background: none; color: var(--text-dim); font: 700 13px var(--font-body); padding: 9px 13px; border-radius: 999px; cursor: pointer; min-height: 40px; white-space: nowrap; }
+  .pv-pills button.on { background: hsl(var(--pvh), 60%, 90%); color: hsl(var(--pvh), 50%, 14%); box-shadow: 0 0 18px hsla(var(--pvh), 80%, 60%, .5); }
+  .pv-clock { text-align: right; line-height: 1.1; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+  .pv-clock b { display: block; font-size: 15px; color: var(--text); }
+  .pv-clock span { font-size: 11.5px; color: var(--text-dim); }
+  .pv-bento { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pv-tile { padding: 14px 16px; min-width: 0; }
+  .pv-t-big { padding: 0; background: none !important; border: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .pv-th { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .pv-th b { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase; }
+  .pv-ti { width: 26px; height: 26px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: hsla(var(--pvh), 80%, 60%, .22); color: hsl(var(--pvh), 85%, 70%); font-size: 14px; box-shadow: 0 0 14px hsla(var(--pvh), 80%, 60%, .35); }
+  .pv-tx { margin-left: auto; font-size: 12px; color: var(--text-dim); font-family: ui-monospace, Menlo, monospace; text-align: right; }
+  .pv-load { color: var(--text-dim); padding: 20px 0; text-align: center; }
+  .pv-ringw { position: relative; width: 150px; height: 150px; margin: 8px auto 4px; }
+  .pv-ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .pv-ring circle { fill: none; stroke-width: 9; }
+  .pv-ring .bg { stroke: rgba(255, 255, 255, .09); }
+  .pv-ring .fg { stroke-linecap: round; transition: stroke-dasharray .5s; filter: drop-shadow(0 0 6px hsla(var(--pvh), 80%, 60%, .7)); }
+  .pv-ringw .pv-pct { position: absolute; inset: 0; margin: 0; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+  .pv-ringw .pv-big { font-size: 38px; }
+  .pv-ringw .pv-sub { font-size: 12px; }
+  .pv-head .pv-nav b { font-size: 16px; }
+  .pv-cbb { background: none; border: none; padding: 0; cursor: pointer; flex-shrink: 0; }
+  .pv-cbb:disabled { opacity: .4; cursor: default; }
+  .pv-itb { background: none; border: none; text-align: left; color: var(--text); cursor: pointer; padding: 0; font-family: var(--font-body); }
+  .pv-it.chk { cursor: default; }
+  .pv-cb.round { border-radius: 50%; }
+  .pv-time { flex-shrink: 0; min-width: 44px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: rgba(0, 0, 0, .2); color: var(--text-faint); font: 700 12.5px ui-monospace, Menlo, monospace; cursor: pointer; }
+  .pv-time.set { color: hsl(var(--pvh), 85%, 72%); border-color: hsla(var(--pvh), 80%, 60%, .5); }
+  button.pv-del { background: none; border: none; cursor: pointer; }
+  .pv-top3 { display: flex; flex-direction: column; gap: 8px; }
+  .pv-tr { display: flex; align-items: center; gap: 10px; }
+  .pv-tin { flex: 1; min-width: 0; min-height: 46px; border-radius: 12px; padding: 0 12px; font: 600 15px var(--font-body); }
+  .pv-tr.done .pv-tin { text-decoration: line-through; color: var(--text-dim); }
+  .pv-dumpin { width: 100%; box-sizing: border-box; min-height: 86px; resize: vertical; padding: 10px 12px; border-radius: 14px; font: 500 14.5px var(--font-body); line-height: 1.45; }
+  .pv-dumpb { display: flex; justify-content: flex-end; margin-top: 8px; }
+  .pv-dumpb .btn { width: auto; border-radius: 999px; padding: 0 18px; min-height: 40px; }
+  .pv-inbox { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; }
+  .pv-inbox li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; justify-content: space-between; padding: 8px 10px; border-radius: 12px; background: rgba(0, 0, 0, .2); border: 1px solid var(--border); font-size: 14px; position: relative; }
+  .pv-inbox li div { display: flex; gap: 4px; flex-wrap: wrap; }
+  .pv-inbox button { border: 1px solid var(--border); background: rgba(255, 255, 255, .06); color: var(--text); border-radius: 999px; padding: 6px 10px; min-height: 34px; font: 600 12.5px var(--font-body); cursor: pointer; }
+  .pv-hidden-date { position: absolute; right: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; }
+  .pv-ck + .pv-ck { margin-top: 10px; }
+  .pv-ckl { display: block; font-size: 13px; font-weight: 700; color: var(--text-dim); margin-bottom: 6px; }
+  .pv-ckr { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .pv-ckr button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 2px; min-height: 58px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, .05); color: var(--text-dim); font: 600 11px var(--font-body); cursor: pointer; }
+  .pv-ckr button.on { background: hsla(var(--pvh), 70%, 60%, .28); border-color: hsl(var(--pvh), 80%, 62%); color: var(--text); box-shadow: 0 0 14px hsla(var(--pvh), 80%, 60%, .4); }
+  .pv-sig { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+  .pv-sig i { width: 3px; border-radius: 1px; background: rgba(255, 255, 255, .22); }
+  .pv-sig i.on { background: currentColor; }
+  .pv-slr { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pv-slv { font-family: var(--font-display); font-size: 44px; font-weight: 700; line-height: 1; }
+  .pv-slv small { font-size: 18px; color: var(--text-dim); margin-left: 3px; }
+  .pv-slb { display: flex; gap: 6px; }
+  .pv-slb button { width: 48px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: rgba(255, 255, 255, .07); color: var(--text); font-size: 22px; cursor: pointer; }
+  .pv-slg { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; align-items: end; height: 92px; margin-top: 12px; }
+  .pv-slg div { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; height: 100%; }
+  .pv-slg i { width: 70%; max-width: 30px; border-radius: 8px; background: rgba(255, 255, 255, .7); }
+  .pv-slg i.low { background: rgba(255, 255, 255, .38); }
+  .pv-slg i.none { background: rgba(255, 255, 255, .12); }
+  .pv-slg .cur i { box-shadow: 0 0 12px hsla(var(--pvh), 80%, 65%, .8); background: hsl(var(--pvh), 80%, 72%); }
+  .pv-slg span { font-size: 11px; color: var(--text-faint); font-weight: 700; }
+  .pv-lnin { width: 100%; box-sizing: border-box; min-height: 48px; border-radius: 14px; padding: 0 12px; font-size: 15px; }
+  .pv-lns { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; color: var(--text-dim); }
+  .pv-lns small { font-family: ui-monospace, Menlo, monospace; color: var(--text-faint); margin-right: 8px; }
+  .pv-wnav { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .pv-wnav b { flex: 1; text-align: center; font-family: var(--font-display); font-size: 17px; }
+  .pv-wstrip { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+  .pv-wstrip button { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px 0; border-radius: 10px; border: 1px solid transparent; background: none; color: var(--text-dim); font-family: var(--font-body); cursor: pointer; min-height: 52px; }
+  .pv-wstrip button span { font-size: 10.5px; font-weight: 700; }
+  .pv-wstrip button b { font-size: 15px; color: var(--text); }
+  .pv-wstrip button i { width: 6px; height: 6px; border-radius: 50%; }
+  .pv-wstrip button.on { background: rgba(255, 255, 255, .1); border-color: var(--border); }
+  .pv-wstrip button.today b { color: hsl(var(--pvh), 85%, 68%); }
+  .pv-wk-grid { --cols: 7; }
+  .pv-wk-hd, .pv-wk-all { display: grid; grid-template-columns: 42px repeat(var(--cols), minmax(0, 1fr)); gap: 4px; }
+  .pv-wk-dh { display: flex; flex-direction: column; align-items: center; background: none; border: none; color: var(--text-dim); font-family: var(--font-body); cursor: pointer; padding: 4px 0; border-radius: 10px; }
+  .pv-wk-dh span { font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+  .pv-wk-dh b { font-family: var(--font-display); font-size: 22px; color: var(--text); }
+  .pv-wk-dh i { font-style: normal; font-size: 11px; font-weight: 800; }
+  .pv-wk-dh.today b { color: hsl(var(--pvh), 85%, 68%); text-shadow: 0 0 12px hsla(var(--pvh), 80%, 60%, .7); }
+  .pv-wk-dh.sel { background: rgba(255, 255, 255, .08); }
+  .pv-wk-all { padding: 6px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); margin-top: 4px; }
+  .pv-wk-lbl { font-size: 10px; color: var(--text-faint); align-self: center; font-family: ui-monospace, Menlo, monospace; }
+  .pv-wk-ac { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .pv-wchip { display: block; width: 100%; text-align: left; border-radius: 7px; border: 1px solid var(--border); background: rgba(255, 255, 255, .07); color: var(--text); font: 600 11px var(--font-body); padding: 4px 6px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; box-sizing: border-box; }
+  .pv-wchip.done { text-decoration: line-through; color: var(--text-dim); background: hsla(var(--pvh), 70%, 55%, .18); border-color: hsla(var(--pvh), 70%, 60%, .45); }
+  .pv-wchip.auto { cursor: default; }
+  .pv-wk-body { position: relative; display: grid; grid-template-columns: 42px repeat(var(--cols), minmax(0, 1fr)); gap: 4px; margin-top: 4px; overflow: hidden;
+    background-image: repeating-linear-gradient(to bottom, rgba(255, 255, 255, .06) 0, rgba(255, 255, 255, .06) 1px, transparent 1px, transparent var(--pxh, 44px)); }
+  .pv-wk-hours { position: relative; }
+  .pv-wk-hours span { position: absolute; left: 0; font: 600 10.5px ui-monospace, Menlo, monospace; color: var(--text-faint); transform: translateY(-1px); }
+  .pv-wk-col { position: relative; border-radius: 8px; cursor: copy; }
+  .pv-wk-col.today { background: hsla(var(--pvh), 70%, 55%, .08); }
+  .pv-blk { position: absolute; left: 2px; right: 2px; border-radius: 9px; border: 1px solid hsla(var(--pvh), 60%, 80%, .35); background: rgba(20, 24, 20, .72); color: var(--text); text-align: left; padding: 3px 6px; font-family: var(--font-body); cursor: pointer; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; }
+  .pv-blk b { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-blk small { font: 600 10px ui-monospace, Menlo, monospace; color: var(--text-dim); }
+  .pv-blk.done { background: hsla(var(--pvh), 70%, 55%, .32); border-color: hsl(var(--pvh), 75%, 62%); box-shadow: 0 0 14px hsla(var(--pvh), 80%, 60%, .35); }
+  .pv-blk.done b { text-decoration: line-through; }
+  .pv-now { position: absolute; left: 0; right: 0; height: 2px; background: hsl(var(--pvh), 85%, 65%); box-shadow: 0 0 8px hsl(var(--pvh), 85%, 65%); pointer-events: none; }
+  .pv-maptabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .pv-maptabs::-webkit-scrollbar { display: none; }
+  .pv-maptabs button { flex: 0 0 auto; display: flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255, 255, 255, .05); color: var(--text-dim); font: 700 12.5px ui-monospace, Menlo, monospace; text-transform: uppercase; letter-spacing: .06em; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+  .pv-maptabs button i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: rgba(255, 255, 255, .12); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; }
+  .pv-maptabs button.on { color: var(--text); border-color: hsl(var(--pvh), 80%, 62%); box-shadow: 0 0 14px hsla(var(--pvh), 80%, 60%, .4); }
+  .pv-mapw { margin-top: 10px; border-radius: 16px; background: radial-gradient(circle at 50% 50%, hsla(var(--pvh), 70%, 40%, .25), transparent 70%); overflow-x: auto; }
+  .pv-map { width: 100%; min-width: 620px; height: auto; display: block; }
+  .pv-map path { fill: none; stroke: hsla(var(--pvh), 60%, 80%, .55); stroke-width: 2; }
+  .pv-mc circle { fill: hsla(var(--pvh), 60%, 92%, .95); filter: drop-shadow(0 0 18px hsla(var(--pvh), 80%, 60%, .9)); }
+  .pv-mc text { text-anchor: middle; font: 700 17px var(--font-display); fill: hsl(var(--pvh), 40%, 15%); letter-spacing: .04em; }
+  .pv-mc text.s { font: 600 13px ui-monospace, Menlo, monospace; }
+  .pv-mn { cursor: pointer; }
+  .pv-mn rect { fill: rgba(10, 14, 10, .78); stroke: hsla(var(--pvh), 60%, 80%, .55); stroke-width: 1.5; }
+  .pv-mn text { text-anchor: middle; font: 700 13px var(--font-body); fill: #eef5f0; }
+  .pv-mn.sub text { font-size: 12px; font-weight: 600; }
+  .pv-mn.sel rect { stroke: hsl(var(--pvh), 85%, 65%); stroke-width: 2.5; filter: drop-shadow(0 0 10px hsla(var(--pvh), 80%, 60%, .8)); }
+  .pv-mn.done rect { fill: hsla(var(--pvh), 70%, 50%, .5); }
+  .pv-mn.done text { text-decoration: line-through; }
+  .pv-mn:focus { outline: none; }
+  .pv-mn:focus rect { stroke: #fff; }
+  .pv-mapedit { margin-top: 12px; }
+  .pv-subl { list-style: none; padding: 0; margin: 0 0 8px; display: flex; flex-direction: column; gap: 6px; }
+  .pv-subl li { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: rgba(0, 0, 0, .2); border: 1px solid var(--border); }
+  .pv-subl li span:nth-child(2) { flex: 1; font-weight: 600; }
+  .pv-subl li.done span:nth-child(2) { text-decoration: line-through; color: var(--text-dim); }
+  .pv-chkl { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; }
+  .pv-form2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   @media (min-width: 1100px) {
-    main.pv-main.pv-dash { display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(330px, 1fr) minmax(340px, 1.1fr); gap: 16px; align-items: start; max-width: none; }
-    main.pv-dash > .pv-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 8px; }
-    main.pv-dash .pv-dayw, main.pv-dash .pv-bigw { gap: 12px; }
-    main.pv-dash .pv-big { font-size: 40px; }
-    main.pv-dash .pv-it { min-height: 50px; padding: 8px 10px; margin-bottom: 6px; }
-    main.pv-dash .pv-cb { width: 30px; height: 30px; }
-    main.pv-dash .pv-day { aspect-ratio: auto; min-height: 58px; }
-    main.pv-dash .pv-met { padding: 9px 0; }
-    main.pv-dash .pv-mv span { font-size: 20px; }
-    main.pv-dash .pv-mv { margin: 2px 0 6px; }
-    main.pv-dash .pv-area h2 { font-size: 17px; }
-    main.pv-dash .pv-c2 .pv-cal { padding-bottom: 10px; }
+    main.pv-glass { margin: 12px 16px; padding: 18px; }
+    .pv-bento.dash { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; }
+    .pv-bento.dash > .pv-t-head { grid-column: span 3; }
+    .pv-bento.dash > .pv-t-dump { grid-column: span 5; }
+    .pv-bento.dash > .pv-t-top { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-list { grid-column: span 4; grid-row: span 2; }
+    .pv-bento.dash > .pv-t-check { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-sleep { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-week { grid-column: span 8; }
+    .pv-bento.dash > .pv-cal { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-line { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-plan { grid-column: span 4; }
+    .pv-bento.dash > .pv-t-big { grid-column: span 8; }
+    .pv-bento.dash > .err-card { grid-column: span 4; }
+    .pv-bento.dash .pv-bigw { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+    .pv-bento.dash .pv-bigw > .pv-head, .pv-bento.dash .pv-bigw > .pv-goals { grid-column: 1 / -1; }
+    .pv-bento.dash .pv-it { min-height: 48px; padding: 7px 10px; margin-bottom: 6px; }
+    .pv-bento.dash .pv-cb { width: 28px; height: 28px; }
+    .pv-bento.dash .pv-day { aspect-ratio: auto; min-height: 46px; }
+    .pv-bento.dash .pv-day small { display: none; }
+    .pv-bento.dash .pv-met { padding: 9px 0; }
+    .pv-bento.dash .pv-mv span { font-size: 20px; }
+  }
+  @media (max-width: 520px) {
+    main.pv-glass { margin: 6px; padding: 10px; border-radius: 18px; }
+    .pv-clock { display: none; }
+    .pv-pills { width: 100%; }
+    .pv-pills button { flex: 1 0 auto; padding: 9px 10px; }
   }
 </style>
 </head>
@@ -3287,7 +3456,7 @@
         { id: "snap", area: "some", name: "Snapchat-postaus", per: "day", days: PV_ALL.slice() },
         { id: "yt", area: "some", name: "YouTube-video (pitkä)", per: "month", n: 2, days: [] }
       ],
-      kc: {}
+      kc: {}, inbox: [], sub: {}
     };
   }
   var pv = { g: null, gLoading: false, gFail: false, gGuest: null, m: {}, mLoad: {}, mFail: {}, mGuest: {}, saveT: {}, gSaveT: null,
@@ -3306,7 +3475,7 @@
       decObj(blob).then(function (d) {
         pv.gLoading = false;
         var def = pvDefaults();
-        pv.g = d && typeof d === "object" ? { v: 1, work: Object.assign({}, def.work, d.work || {}), goals: Array.isArray(d.goals) ? d.goals : def.goals, kc: d.kc || {} } : def;
+        pv.g = d && typeof d === "object" ? { v: 1, work: Object.assign({}, def.work, d.work || {}), goals: Array.isArray(d.goals) ? d.goals : def.goals, kc: d.kc || {}, inbox: d.inbox || [], sub: d.sub || {} } : def;
         pvRerender();
       }, function () { pv.gLoading = false; pv.gFail = true; pvRerender(); });
     }
@@ -3474,9 +3643,11 @@
       var meta = "";
       if (go.per === "week") { var ws = pvWeekStart(ymdS); meta = pvCountRange(go.id, ws, pvAddDays(ws, 6)) + "/" + go.n + " tällä viikolla"; }
       if (go.per === "month") { meta = pvCountRange(go.id, pvMk(ymdS) + "-01", ymd(new Date(+ymdS.slice(0, 4), +ymdS.slice(5, 7), 0))) + "/" + go.n + " tässä kuussa"; }
-      items.push({ key: go.id, area: go.area, kind: "chk", goal: go, name: go.name, meta: meta, done: done, counted: true });
+      var at = day.at && day.at[go.id] !== undefined ? day.at[go.id] : go.at;
+      items.push({ key: go.id, area: go.area, kind: "chk", goal: go, name: go.name, meta: meta, done: done, counted: true, at: at || null, dur: (day.du && day.du[go.id]) || go.dur || 60 });
     });
-    (day.t || []).forEach(function (t) { items.push({ key: "t-" + t.id, area: "oma", kind: "task", task: t, name: t.t, done: !!t.done, counted: true }); });
+    (day.t || []).forEach(function (t) { items.push({ key: "t-" + t.id, area: "oma", kind: "task", task: t, name: t.t, done: !!t.done, counted: true, at: t.at || null, dur: t.dur || 60 }); });
+    (day.top || []).forEach(function (t, i) { if (t && t.t) items.push({ key: "top-" + i, area: "top", kind: "top", name: t.t, done: !!t.done, counted: true }); });
     return items;
   }
   function pvPct(items) {
@@ -3489,72 +3660,95 @@
   window.addEventListener("resize", function () {
     if (state.tab === "paiva" && state.authStatus === "ready" && pv.g && pvIsDash() !== pv.dash) render();
   });
+  // Teeman sävy: tämän päivän valmiusprosentti 0 % = punainen → 100 % = vihreä.
+  function pvHue(p) { return Math.round(Math.max(0, Math.min(100, p || 0)) * 1.25); }
+  function pvRefresh() { var y = window.scrollY; render(); window.scrollTo(0, y); }
+  function pvTile(cls, title, icon, extra) {
+    var c = document.createElement("div");
+    c.className = "card pv-tile " + cls;
+    if (title) c.innerHTML = '<div class="pv-th"><span class="pv-ti">' + icon + '</span><b>' + title + '</b>' + (extra ? '<span class="pv-tx">' + extra + '</span>' : '') + '</div>';
+    return c;
+  }
   function renderPaiva(main) {
-    main.classList.add("pv-main");
+    main.classList.add("pv-main", "pv-glass");
     var g = pvGoals();
     if (pv.gFail) { main.innerHTML = '<div class="card"><h2>Päivä</h2><p class="nk-empty">Tavoitteita ei saatu auki tällä PIN-koodilla. Mitään ei ole muutettu.</p></div>'; return; }
     if (!g) { main.innerHTML = '<div class="loading-wrap">Avataan tavoitteita&hellip;</div>'; return; }
     if (!pv.date) pv.date = todayYmd();
+    var tp = pvPct(pvItems(todayYmd()));
+    main.style.setProperty("--pvh", pvHue(tp === null ? 0 : tp));
     pv.dash = pvIsDash();
+    var bar = document.createElement("div");
+    bar.className = "pv-topbar";
+    var views = [["day", "Tänään"], ["week", "Viikko"], ["cal", "Kuukausi"], ["big", String(Math.max(new Date().getFullYear(), PV_FIRST_YEAR))], ["map", "Kartta"]];
+    if (pv.dash) views = [["day", "☀ Kojelauta"], ["map", "⟡ Kartta"]];
+    if (pv.dash && pv.view !== "map") pv.view = "day";
+    var now = new Date();
+    bar.innerHTML = '<div class="pv-pills">' + views.map(function (v) { return '<button type="button" class="' + (pv.view === v[0] ? 'on' : '') + '" data-pvv="' + v[0] + '">' + v[1] + '</button>'; }).join("") + '</div>' +
+      '<div class="pv-clock"><b>' + String(now.getHours()).padStart(2, "0") + '.' + String(now.getMinutes()).padStart(2, "0") + '</b><span>' + PV_WD[now.getDay()] + ' ' + now.getDate() + '.' + (now.getMonth() + 1) + '.</span></div>';
+    main.appendChild(bar);
+    Array.prototype.forEach.call(bar.querySelectorAll("[data-pvv]"), function (b) {
+      b.addEventListener("click", function () { var v = b.getAttribute("data-pvv"); if (v === "day" && pv.view === "day") pv.date = todayYmd(); pv.view = v; render(); window.scrollTo(0, 0); });
+    });
+    var grid = document.createElement("div");
+    grid.className = "pv-bento" + (pv.dash ? " dash" : "");
+    main.appendChild(grid);
+    var add = function (where, fn) { safeAdd(grid, where, fn); };
+    if (pv.view === "map") { add("Kartta", pvTileMap); return; }
     if (pv.dash) {
-      // Tietokone: kaikki yhdessä näkymässä – päivä, kalenteri ja iso kuva vierekkäin.
-      main.classList.add("pv-dash");
-      var cols = [["pv-c1", "Päivä", pvDayView], ["pv-c2", "Kalenteri", pvCalendar], ["pv-c3", "Iso kuva", pvBig]];
-      cols.forEach(function (c) { var col = document.createElement("div"); col.className = "pv-col " + c[0]; safeAdd(col, c[1], c[2]); main.appendChild(col); });
+      [["Päivä", pvTileHead], ["Tyhjennä pää", pvTileDump], ["Top 3", pvTileTop3], ["Lista", pvTileList], ["Fiilis", pvTileCheck], ["Uni", pvTileSleep],
+        ["Viikko", pvTileWeek], ["Kalenteri", pvCalendar], ["Päiväkirja", pvTileLine], ["Iso kuva", pvBigTile], ["Tavoitteet", pvTilePlan]].forEach(function (x) { add(x[0], x[1]); });
       return;
     }
-    var seg = document.createElement("div");
-    seg.className = "lb-tabs pv-seg";
-    seg.innerHTML = [["day", "Tänään"], ["cal", "Kalenteri"], ["big", "Iso kuva"]].map(function (v) {
-      return '<button type="button" class="lb-tab' + (pv.view === v[0] ? " active" : "") + '" data-pvv="' + v[0] + '">' + v[1] + '</button>';
-    }).join("");
-    main.appendChild(seg);
-    Array.prototype.forEach.call(seg.querySelectorAll("[data-pvv]"), function (b) {
-      b.addEventListener("click", function () { pv.view = b.getAttribute("data-pvv"); if (pv.view === "day" && b.classList.contains("active")) pv.date = todayYmd(); render(); window.scrollTo(0, 0); });
-    });
-    if (pv.view === "cal") safeAdd(main, "Kalenteri", pvCalendar);
-    else if (pv.view === "big") safeAdd(main, "Iso kuva", pvBig);
-    else safeAdd(main, "Päivä", pvDayView);
+    if (pv.view === "week") { add("Päivä", pvTileHead); add("Viikko", pvTileWeek); return; }
+    if (pv.view === "cal") { add("Kalenteri", pvCalendar); return; }
+    if (pv.view === "big") { add("Iso kuva", pvBigTile); return; }
+    [["Päivä", pvTileHead], ["Top 3", pvTileTop3], ["Lista", pvTileList], ["Tyhjennä pää", pvTileDump], ["Fiilis", pvTileCheck], ["Uni", pvTileSleep], ["Päiväkirja", pvTileLine], ["Tavoitteet", pvTilePlan]].forEach(function (x) { add(x[0], x[1]); });
   }
+  function pvLoadingTile(cls) { var c = pvTile(cls); var mk = pvMk(pv.date); c.innerHTML = pv.mFail[mk] ? '<p class="nk-empty">Kuukauden kirjauksia ei saatu auki. Mitään ei ole muutettu.</p>' : '<div class="pv-load">Avataan&hellip;</div>'; return c; }
 
-  // ----- Päivänäkymä -----
-  function pvDayView() {
-    var ymdS = pv.date, mk = pvMk(ymdS), wrap = document.createElement("div");
-    wrap.className = "pv-dayw";
-    if (pv.mFail[mk]) { wrap.innerHTML = '<div class="card"><p class="nk-empty">Kuukauden kirjauksia ei saatu auki. Mitään ei ole muutettu.</p></div>'; return wrap; }
-    var items = pvItems(ymdS);
-    if (!items) { wrap.innerHTML = '<div class="loading-wrap">Avataan päivää&hellip;</div>'; return wrap; }
-    var g = pvGoals(), day = pvDay(ymdS, false), pct = pvPct(items), work = pvIsWork(ymdS), t = todayYmd();
-    var doneN = items.filter(function (x) { return x.done; }).length;
-    var head = document.createElement("div");
-    head.className = "card pv-head";
-    head.innerHTML = '<div class="pv-nav"><button type="button" class="pv-arr" data-dd="-1" aria-label="Edellinen päivä">‹</button>' +
+  // ----- Päivän otsikko: prosenttirengas, päivän vaihto, vapaapäivä -----
+  function pvTileHead() {
+    var ymdS = pv.date, mk = pvMk(ymdS), items = pvItems(ymdS);
+    if (!items) return pvLoadingTile("pv-t-head");
+    var pct = pvPct(items), work = pvIsWork(ymdS), t = todayYmd(), doneN = items.filter(function (x) { return x.done; }).length;
+    var c = pvTile("pv-t-head pv-head"), r = 44, circ = 2 * Math.PI * r, p = pct || 0;
+    c.innerHTML = '<div class="pv-nav"><button type="button" class="pv-arr" data-dd="-1" aria-label="Edellinen päivä">‹</button>' +
       '<b>' + escapeHtml(pvDateLabel(ymdS)) + '</b><button type="button" class="pv-arr" data-dd="1" aria-label="Seuraava päivä">›</button></div>' +
-      '<div class="pv-pct"><span class="pv-big" style="color:' + (pct === null ? 'var(--text-faint)' : pvPctColor(pct)) + '">' + (pct === null ? '–' : pct + ' %') + '</span>' +
-      '<span class="pv-sub">' + (items.length ? doneN + ' / ' + items.length + ' tehty' : 'Ei tehtäviä tälle päivälle') + '</span></div>' +
-      '<div class="pv-bar"><i style="width:' + (pct || 0) + '%;background:' + pvPctColor(pct || 0) + '"></i></div>' +
+      '<div class="pv-ringw"><svg class="pv-ring" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="' + r + '" class="bg"/><circle cx="55" cy="55" r="' + r + '" class="fg" style="stroke:hsl(' + pvHue(p) + ' 80% 55%);stroke-dasharray:' + (circ * p / 100).toFixed(1) + ' ' + circ.toFixed(1) + '"/></svg>' +
+      '<div class="pv-pct"><span class="pv-big" style="color:hsl(' + pvHue(p) + ' 85% 62%)">' + (pct === null ? '–' : pct + '%') + '</span><span class="pv-sub">' + (items.length ? doneN + ' / ' + items.length + ' tehty' : 'Ei tehtäviä') + '</span></div></div>' +
       '<div class="pv-hb">' + (ymdS !== t ? '<button type="button" class="btn btn-ghost btn-sm" data-today>Tänään</button>' : '') +
       '<button type="button" class="btn btn-ghost btn-sm pv-off' + (work ? '' : ' on') + '" data-off>' + (work ? 'Työpäivä · merkitse vapaaksi' : 'Vapaapäivä · merkitse työpäiväksi') + '</button></div>';
-    wrap.appendChild(head);
-    head.querySelector("[data-off]").addEventListener("click", function () {
+    c.querySelector("[data-off]").addEventListener("click", function () {
       var d = pvDay(ymdS, true); if (!d) return;
       var def = ymdToDate(ymdS).getDay() !== 0;
-      var nowWork = pvIsWork(ymdS);
-      if (nowWork === def) d.off = def ? 1 : 0; else delete d.off;
+      if (pvIsWork(ymdS) === def) d.off = def ? 1 : 0; else delete d.off;
       pvSaveMonth(mk); render();
       showToast(pvIsWork(ymdS) ? "Merkitty työpäiväksi" : "Merkitty vapaapäiväksi – tarjoustahti laskettu uudelleen");
     });
-    Array.prototype.forEach.call(head.querySelectorAll("[data-dd]"), function (b) {
-      b.addEventListener("click", function () { pv.date = pvAddDays(ymdS, +b.getAttribute("data-dd")); render(); });
-    });
-    var tb = head.querySelector("[data-today]"); if (tb) tb.addEventListener("click", function () { pv.date = t; render(); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-dd]"), function (b) { b.addEventListener("click", function () { pv.date = pvAddDays(ymdS, +b.getAttribute("data-dd")); render(); }); });
+    var tb = c.querySelector("[data-today]"); if (tb) tb.addEventListener("click", function () { pv.date = t; render(); });
+    return c;
+  }
+  function pvToggle(ymdS, key) {
+    var d = pvDay(ymdS, true); if (!d) return;
+    if (key.indexOf("t-") === 0) { var tk = (d.t || []).filter(function (x) { return "t-" + x.id === key; })[0]; if (tk) tk.done = !tk.done; }
+    else if (key.indexOf("top-") === 0) { var ti = (d.top || [])[+key.slice(4)]; if (ti) ti.done = !ti.done; }
+    else { d.c = d.c || {}; if (d.c[key]) delete d.c[key]; else d.c[key] = 1; }
+    pvSaveMonth(pvMk(ymdS)); pvRefresh();
+    if (pvPct(pvItems(ymdS)) === 100) showToast("Päivä 100 % – huippua! 🎉");
+  }
+  function pvTimeTxt(x) { return x.at ? x.at.replace(":", ".") : ""; }
 
-    var list = document.createElement("div");
-    list.className = "card pv-list";
-    var groups = PV_AREAS.concat([{ k: "oma", t: "Omat tehtävät", i: "✅" }]);
+  // ----- Päivän lista -----
+  function pvTileList() {
+    var ymdS = pv.date, mk = pvMk(ymdS), items = pvItems(ymdS);
+    if (!items) return pvLoadingTile("pv-t-list");
+    var list = items.filter(function (x) { return x.area !== "top"; });
+    var c = pvTile("pv-t-list pv-list", "Lista", "✓", list.filter(function (x) { return x.done; }).length + "/" + list.length + " tehty");
     var html = "";
-    groups.forEach(function (a) {
-      var its = items.filter(function (x) { return x.area === a.k; });
+    PV_AREAS.concat([{ k: "oma", t: "Omat tehtävät", i: "✅" }]).forEach(function (a) {
+      var its = list.filter(function (x) { return x.area === a.k; });
       if (!its.length) return;
       html += '<div class="pv-grp"><div class="pv-gh">' + a.i + ' ' + a.t + '</div>';
       its.forEach(function (x) {
@@ -3566,81 +3760,384 @@
           html += '<div class="pv-it val' + (x.done ? ' done' : '') + '"><span class="pv-cb' + (x.done ? ' on' : '') + '">' + (x.done ? '✓' : '') + '</span><div class="pv-it-m"><b>' + escapeHtml(x.name) + '</b>' +
             '<div class="pv-vin"><input type="text" inputmode="decimal" autocomplete="off" class="text-field" data-val="' + x.key + '" placeholder="' + escapeHtml(x.goal.unit || '') + '" value="' + (x.val === null ? '' : String(x.val).replace('.', ',')) + '"><span>' + escapeHtml(x.goal.unit || '') + '</span></div></div></div>';
         } else {
-          html += '<button type="button" class="pv-it chk' + (x.done ? ' done' : '') + '" data-chk="' + escapeHtml(x.key) + '"><span class="pv-cb' + (x.done ? ' on' : '') + '">' + (x.done ? '✓' : '') + '</span>' +
-            '<span class="pv-it-m"><b>' + escapeHtml(x.name) + '</b>' + (x.meta ? '<small>' + escapeHtml(x.meta) + '</small>' : '') + '</span>' +
-            (x.kind === "task" ? '<span class="pv-del" data-tdel="' + x.task.id + '" role="button" aria-label="Poista tehtävä">×</span>' : '') + '</button>';
+          html += '<div class="pv-it chk' + (x.done ? ' done' : '') + '"><button type="button" class="pv-cbb" data-chk="' + escapeHtml(x.key) + '" aria-label="' + (x.done ? 'Merkitse tekemättömäksi' : 'Merkitse tehdyksi') + '"><span class="pv-cb' + (x.done ? ' on' : '') + '">' + (x.done ? '✓' : '') + '</span></button>' +
+            '<button type="button" class="pv-it-m pv-itb" data-chk="' + escapeHtml(x.key) + '"><b>' + escapeHtml(x.name) + '</b>' + (x.meta ? '<small>' + escapeHtml(x.meta) + '</small>' : '') + '</button>' +
+            '<button type="button" class="pv-time' + (x.at ? ' set' : '') + '" data-time="' + escapeHtml(x.key) + '" aria-label="Aseta kellonaika">' + (x.at ? pvTimeTxt(x) : '⏰') + '</button>' +
+            (x.kind === "task" ? '<button type="button" class="pv-del" data-tdel="' + x.task.id + '" aria-label="Poista tehtävä">×</button>' : '') + '</div>';
         }
       });
       html += '</div>';
     });
-    if (!items.length) html += '<p class="nk-empty">Ei tehtäviä. Lisää oma tehtävä tai valitse tavoitteita alta.</p>';
-    html += '<div class="pv-add"><input type="text" class="text-field" id="pvTask" maxlength="120" placeholder="Lisää oma tehtävä tälle päivälle"><button type="button" class="btn btn-primary btn-sm" id="pvTaskAdd">Lisää</button></div>';
-    list.innerHTML = html;
-    wrap.appendChild(list);
-    Array.prototype.forEach.call(list.querySelectorAll("[data-chk]"), function (b) {
-      b.addEventListener("click", function (e) {
-        var del = e.target.closest("[data-tdel]");
-        var d = pvDay(ymdS, true); if (!d) return;
-        var key = b.getAttribute("data-chk");
-        if (del) { d.t = (d.t || []).filter(function (x) { return x.id !== del.getAttribute("data-tdel"); }); pvSaveMonth(mk); render(); return; }
-        if (key.indexOf("t-") === 0) { var tk = (d.t || []).filter(function (x) { return "t-" + x.id === key; })[0]; if (tk) tk.done = !tk.done; }
-        else { d.c = d.c || {}; if (d.c[key]) delete d.c[key]; else d.c[key] = 1; }
-        pvSaveMonth(mk);
-        var y = window.scrollY; render(); window.scrollTo(0, y);
-        var p2 = pvPct(pvItems(ymdS)); if (p2 === 100) showToast("Päivä 100 % – huippua! 🎉");
-      });
+    if (!list.length) html += '<p class="nk-empty">Ei tehtäviä. Lisää oma tehtävä alta.</p>';
+    html += '<div class="pv-add"><input type="text" class="text-field" id="pvTask" maxlength="120" placeholder="Lisää tehtävä (esim. sali klo 7)"><button type="button" class="btn btn-primary btn-sm" id="pvTaskAdd">Lisää</button></div>';
+    c.insertAdjacentHTML("beforeend", html);
+    Array.prototype.forEach.call(c.querySelectorAll("[data-chk]"), function (b) { b.addEventListener("click", function () { pvToggle(ymdS, b.getAttribute("data-chk")); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-tdel]"), function (b) {
+      b.addEventListener("click", function () { var d = pvDay(ymdS, true); if (!d) return; d.t = (d.t || []).filter(function (x) { return x.id !== b.getAttribute("data-tdel"); }); pvSaveMonth(mk); pvRefresh(); });
     });
-    Array.prototype.forEach.call(list.querySelectorAll("[data-val]"), function (inp) {
+    Array.prototype.forEach.call(c.querySelectorAll("[data-time]"), function (b) { b.addEventListener("click", function () { pvEditTime(ymdS, b.getAttribute("data-time")); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-val]"), function (inp) {
       inp.addEventListener("change", function () {
         var d = pvDay(ymdS, true); if (!d) return;
         var gid = inp.getAttribute("data-val"), v = inp.value.replace(",", ".").trim();
         d.v = d.v || {};
         if (v === "" || isNaN(+v)) delete d.v[gid]; else d.v[gid] = +v;
-        pvSaveMonth(mk); var y = window.scrollY; render(); window.scrollTo(0, y); showToast(v === "" ? "Kirjaus poistettu" : "Kirjattu");
+        pvSaveMonth(mk); pvRefresh(); showToast(v === "" ? "Kirjaus poistettu" : "Kirjattu");
       });
     });
-    var ti = list.querySelector("#pvTask");
+    var ti = c.querySelector("#pvTask");
     function addTask() {
       var v = ti.value.trim(); if (!v) return;
-      var d = pvDay(ymdS, true); if (!d) return;
-      d.t = d.t || []; d.t.push({ id: genId(), t: v, done: false });
-      pvSaveMonth(mk); render();
+      pvAddTask(ymdS, v); pvRefresh();
       var n = document.getElementById("pvTask"); if (n) n.focus();
     }
-    list.querySelector("#pvTaskAdd").addEventListener("click", addTask);
+    c.querySelector("#pvTaskAdd").addEventListener("click", addTask);
     ti.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addTask(); } });
-
-    // Päivän listan muokkaus: tavoitteet tälle päivälle (poikkeus oletusrytmiin).
-    var plan = document.createElement("div");
-    plan.className = "card pv-plan";
-    var monthGoals = g.goals.filter(function (go) { return go.per === "month"; });
-    var ph = '<h2>Tämän päivän tavoitteet</h2><p class="pv-hint">Napauta lisätäksesi tai poistaaksesi tavoitteen tältä päivältä.</p><div class="pv-chips pv-chips">';
-    g.goals.forEach(function (go) {
-      var on = pvGoalPlanned(go, ymdS, day);
-      ph += '<button type="button" class="' + (on ? 'on' : '') + '" data-plan="' + go.id + '">' + escapeHtml(go.name) + '</button>';
-    });
-    ph += '</div>';
-    if (monthGoals.length) {
-      ph += monthGoals.map(function (go) {
-        var n = pvCountRange(go.id, mk + "-01", ymd(new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0)));
-        return '<p class="pv-hint">' + escapeHtml(go.name) + ': <b>' + n + ' / ' + go.n + '</b> tässä kuussa. Ajoita päivä kalenterista tai lisää yllä.</p>';
-      }).join("");
+    return c;
+  }
+  // Tehtävä tekstistä; "klo 7", "klo 7.30", "7:30" tai "18" tunnistetaan kellonajaksi.
+  function pvParseTime(txt) {
+    var m = /(?:\bklo\s*)(\d{1,2})(?:[.:](\d{2}))?\b/i.exec(txt) || /\b(\d{1,2})[.:](\d{2})\b/.exec(txt);
+    if (!m) return { t: txt, at: null };
+    var h = +m[1], mi = m[2] ? +m[2] : 0;
+    if (h > 23 || mi > 59) return { t: txt, at: null };
+    var rest = (txt.slice(0, m.index) + txt.slice(m.index + m[0].length)).replace(/\s{2,}/g, " ").trim();
+    return { t: rest || txt, at: String(h).padStart(2, "0") + ":" + String(mi).padStart(2, "0") };
+  }
+  function pvAddTask(ymdS, txt, at) {
+    var d = pvDay(ymdS, true); if (!d) return false;
+    var p = pvParseTime(txt);
+    d.t = d.t || []; d.t.push({ id: genId(), t: p.t, done: false, at: at || p.at || null, dur: 60 });
+    pvSaveMonth(pvMk(ymdS));
+    return true;
+  }
+  // Kellonaika tehtävälle tai tavoitteelle (päiväkohtainen; tavoitteelle voi asettaa myös oletusajan).
+  function pvEditTime(ymdS, key) {
+    var g = pvGoals(), d = pvDay(ymdS, true); if (!g || !d) return;
+    var task = key.indexOf("t-") === 0 ? (d.t || []).filter(function (x) { return "t-" + x.id === key; })[0] : null;
+    var go = task ? null : g.goals.filter(function (x) { return x.id === key; })[0];
+    if (!task && !go) return;
+    var cur = task ? task.at : ((d.at && d.at[key]) || go.at || ""), dur = task ? (task.dur || 60) : ((d.du && d.du[key]) || go.dur || 60);
+    var ov = buildOverlay();
+    ov.card.innerHTML = '<h2>Kellonaika</h2><p class="pv-hint">' + escapeHtml(task ? task.t : go.name) + ' · ' + escapeHtml(pvDateLabel(ymdS)) + '</p>' +
+      '<div class="pv-form pv-form2"><label><span>Alkaa</span><input type="time" class="text-field" id="pvTa" value="' + escapeHtml(cur || "") + '"></label>' +
+      '<label><span>Kesto</span><select class="text-field" id="pvTd">' + [15, 30, 45, 60, 90, 120, 180].map(function (m) { return '<option value="' + m + '"' + (m === dur ? ' selected' : '') + '>' + (m < 60 ? m + ' min' : (m / 60).toString().replace(".", ",") + ' h') + '</option>'; }).join("") + '</select></label></div>' +
+      (go ? '<label class="pv-chkl"><input type="checkbox" id="pvTall"' + (go.at && !(d.at && d.at[key]) ? ' checked' : '') + '> Aina tähän aikaan</label>' : '') +
+      '<div style="display:flex;gap:8px;margin-top:14px"><button type="button" class="btn btn-primary" id="pvTs">Tallenna</button><button type="button" class="btn btn-ghost" id="pvTr">Poista aika</button><button type="button" class="btn btn-ghost" id="pvTc">Peruuta</button></div>';
+    var q = function (s) { return ov.card.querySelector(s); };
+    function save(at) {
+      var du = +q("#pvTd").value || 60;
+      if (task) { task.at = at || null; task.dur = du; }
+      else if (q("#pvTall") && q("#pvTall").checked) { go.at = at || null; go.dur = du; if (d.at) delete d.at[key]; if (d.du) delete d.du[key]; pvSaveGoals(); }
+      else { d.at = d.at || {}; d.du = d.du || {}; if (at) { d.at[key] = at; d.du[key] = du; } else { d.at[key] = ""; delete d.du[key]; } }
+      pvSaveMonth(pvMk(ymdS)); closeOverlay(ov); pvRefresh();
     }
-    plan.innerHTML = ph;
-    wrap.appendChild(plan);
-    Array.prototype.forEach.call(plan.querySelectorAll("[data-plan]"), function (b) {
+    q("#pvTs").addEventListener("click", function () { save(q("#pvTa").value); });
+    q("#pvTr").addEventListener("click", function () { save(""); });
+    q("#pvTc").addEventListener("click", function () { closeOverlay(ov); });
+  }
+
+  // ----- Top 3 -----
+  function pvTileTop3() {
+    var ymdS = pv.date, mk = pvMk(ymdS), day = pvDay(ymdS, false);
+    if (!day) return pvLoadingTile("pv-t-top");
+    var top = (day.top || []).slice(); while (top.length < 3) top.push({ t: "", done: false });
+    var c = pvTile("pv-t-top", "Top 3", "◉", "tärkeimmät tänään");
+    var ph = ["Se yksi tärkein", "Sitten tämä", "Ja tämä"];
+    c.insertAdjacentHTML("beforeend", '<div class="pv-top3">' + top.slice(0, 3).map(function (x, i) {
+      return '<div class="pv-tr' + (x.done ? ' done' : '') + '"><button type="button" class="pv-cbb" data-tchk="' + i + '"' + (x.t ? '' : ' disabled') + ' aria-label="Merkitse tehdyksi"><span class="pv-cb round' + (x.done ? ' on' : '') + '">' + (x.done ? '✓' : '') + '</span></button>' +
+        '<input type="text" class="pv-tin" data-tin="' + i + '" maxlength="90" placeholder="' + ph[i] + '" value="' + escapeHtml(x.t) + '"></div>';
+    }).join("") + '</div>');
+    Array.prototype.forEach.call(c.querySelectorAll("[data-tin]"), function (inp) {
+      inp.addEventListener("change", function () {
+        var d = pvDay(ymdS, true); if (!d) return;
+        var arr = (d.top || []).slice(); while (arr.length < 3) arr.push({ t: "", done: false });
+        var i = +inp.getAttribute("data-tin"); arr[i] = { t: inp.value.trim(), done: inp.value.trim() ? arr[i].done : false };
+        d.top = arr; pvSaveMonth(mk); pvRefresh();
+      });
+      inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-tchk]"), function (b) { b.addEventListener("click", function () { pvToggle(ymdS, "top-" + b.getAttribute("data-tchk")); }); });
+    return c;
+  }
+
+  // ----- Tyhjennä pää: nopeat ajatukset, jotka siirretään päivälle tai Top 3:een -----
+  function pvTileDump() {
+    var g = pvGoals(), c = pvTile("pv-t-dump", "Tyhjennä pää", "✦", "yksi ajatus per rivi");
+    g.inbox = g.inbox || [];
+    c.insertAdjacentHTML("beforeend", '<textarea class="text-field pv-dumpin" id="pvDump" rows="3" placeholder="hammaslääkäri ti klo 16&#10;soita äidille la klo 10&#10;osta kukat"></textarea>' +
+      '<div class="pv-dumpb"><button type="button" class="btn btn-primary btn-sm" id="pvDumpGo">Lajittele →</button></div>' +
+      (g.inbox.length ? '<ul class="pv-inbox">' + g.inbox.map(function (x) {
+        return '<li><span>' + escapeHtml(x.t) + '</span><div><button type="button" data-ib="t" data-id="' + x.id + '">Tänään</button><button type="button" data-ib="h" data-id="' + x.id + '">Huomenna</button><button type="button" data-ib="d" data-id="' + x.id + '">Päivä…</button><button type="button" data-ib="x" data-id="' + x.id + '" aria-label="Poista">×</button></div></li>';
+      }).join("") + '</ul>' : ''));
+    c.querySelector("#pvDumpGo").addEventListener("click", function () {
+      var lines = c.querySelector("#pvDump").value.split(/\n+/).map(function (s) { return s.trim(); }).filter(Boolean);
+      if (!lines.length) return;
+      lines.forEach(function (l) {
+        // Viikonpäivä tekstissä (ma, ti, …) → seuraava sellainen päivä suoraan listalle.
+        var m = /\b(ma|ti|ke|to|pe|la|su)\b/i.exec(l);
+        if (m) {
+          var target = ["su", "ma", "ti", "ke", "to", "pe", "la"].indexOf(m[1].toLowerCase()), dd = todayYmd();
+          for (var k = 0; k < 7 && ymdToDate(dd).getDay() !== target; k++) dd = pvAddDays(dd, 1);
+          var txt = (l.slice(0, m.index) + l.slice(m.index + m[0].length)).replace(/\s{2,}/g, " ").trim();
+          if (pvMonth(pvMk(dd)) && pvAddTask(dd, txt || l)) return;
+        }
+        g.inbox.push({ id: genId(), t: l });
+      });
+      pvSaveGoals(); pvRefresh(); showToast("Lajiteltu");
+    });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ib]"), function (b) {
+      b.addEventListener("click", function () {
+        var x = g.inbox.filter(function (y) { return y.id === b.getAttribute("data-id"); })[0]; if (!x) return;
+        var a = b.getAttribute("data-ib"), target = a === "t" ? todayYmd() : a === "h" ? addDaysYmd(1) : null;
+        if (a === "d") {
+          var inp = document.createElement("input"); inp.type = "date"; inp.className = "pv-hidden-date"; inp.value = addDaysYmd(1);
+          b.parentNode.appendChild(inp);
+          inp.addEventListener("change", function () { if (inp.value && pvMonth(pvMk(inp.value)) && pvAddTask(inp.value, x.t)) { g.inbox = g.inbox.filter(function (y) { return y !== x; }); pvSaveGoals(); pvRefresh(); showToast("Siirretty " + fmtYmdShort(inp.value)); } });
+          try { inp.showPicker(); } catch (e) { inp.focus(); }
+          return;
+        }
+        if (target && !(pvMonth(pvMk(target)) && pvAddTask(target, x.t))) return;
+        g.inbox = g.inbox.filter(function (y) { return y !== x; });
+        pvSaveGoals(); pvRefresh(); if (target) showToast(a === "t" ? "Lisätty tälle päivälle" : "Lisätty huomiselle");
+      });
+    });
+    return c;
+  }
+
+  // ----- Fiilis ja energia -----
+  var PV_MOOD = ["Huono", "Heikko", "Ok", "Hyvä", "Loistava"], PV_EN = ["Tyhjä", "Matala", "Tasainen", "Korkea", "Täysi"];
+  function pvBars(n) { var h = ""; for (var i = 1; i <= 5; i++) h += '<i class="' + (i <= n ? 'on' : '') + '" style="height:' + (3 + i * 3) + 'px"></i>'; return '<span class="pv-sig">' + h + '</span>'; }
+  function pvTileCheck() {
+    var ymdS = pv.date, mk = pvMk(ymdS), day = pvDay(ymdS, false);
+    if (!day) return pvLoadingTile("pv-t-check");
+    var c = pvTile("pv-t-check", "Check-in", "♡", ymdS === todayYmd() ? "tänään" : fmtYmdShort(ymdS));
+    var row = function (lbl, key, names) {
+      return '<div class="pv-ck"><span class="pv-ckl">' + lbl + '</span><div class="pv-ckr">' + names.map(function (n, i) {
+        return '<button type="button" class="' + (day[key] === i + 1 ? 'on' : '') + '" data-ck="' + key + '" data-v="' + (i + 1) + '">' + pvBars(i + 1) + '<span>' + n + '</span></button>';
+      }).join("") + '</div></div>';
+    };
+    c.insertAdjacentHTML("beforeend", row("Mieliala", "mood", PV_MOOD) + row("Energia", "en", PV_EN));
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ck]"), function (b) {
+      b.addEventListener("click", function () {
+        var d = pvDay(ymdS, true); if (!d) return;
+        var k = b.getAttribute("data-ck"), v = +b.getAttribute("data-v");
+        if (d[k] === v) delete d[k]; else d[k] = v;
+        pvSaveMonth(mk); pvRefresh();
+      });
+    });
+    return c;
+  }
+  // ----- Uni -----
+  function pvTileSleep() {
+    var ymdS = pv.date, mk = pvMk(ymdS), day = pvDay(ymdS, false);
+    if (!day) return pvLoadingTile("pv-t-sleep");
+    var days = [], sum = 0, n = 0;
+    for (var i = 6; i >= 0; i--) {
+      var s = pvAddDays(ymdS, -i), m = pvMonth(pvMk(s)), x = m && m[pvDayKey(s)], v = x && x.sl !== undefined ? x.sl : null;
+      days.push({ s: s, v: v }); if (v !== null) { sum += v; n++; }
+    }
+    var avg = n ? sum / n : null, cur = day.sl !== undefined ? day.sl : null;
+    var c = pvTile("pv-t-sleep", "Uni", "☾", avg !== null ? '7 yön ka ' + pvFmt(avg, 1) + ' h' : '');
+    var mx = 10;
+    c.insertAdjacentHTML("beforeend", '<div class="pv-slr"><span class="pv-slv">' + (cur === null ? '–' : pvFmt(cur, cur % 1 ? 1 : 0)) + '<small>h</small></span>' +
+      '<div class="pv-slb"><button type="button" data-sl="-0.5" aria-label="Vähemmän unta">−</button><button type="button" data-sl="0.5" aria-label="Enemmän unta">+</button></div></div>' +
+      '<div class="pv-slg">' + days.map(function (d) {
+        var h = d.v === null ? 4 : Math.max(6, Math.min(d.v / mx, 1) * 64);
+        return '<div class="' + (d.s === ymdS ? 'cur' : '') + '"><i style="height:' + h + 'px" class="' + (d.v === null ? 'none' : d.v >= 7 ? 'ok' : 'low') + '"></i><span>' + PV_WD[ymdToDate(d.s).getDay()].charAt(0) + '</span></div>';
+      }).join("") + '</div>');
+    Array.prototype.forEach.call(c.querySelectorAll("[data-sl]"), function (b) {
+      b.addEventListener("click", function () {
+        var d = pvDay(ymdS, true); if (!d) return;
+        var base = d.sl !== undefined ? d.sl : 7.5;
+        d.sl = Math.max(0, Math.min(14, base + +b.getAttribute("data-sl")));
+        pvSaveMonth(mk); pvRefresh();
+      });
+    });
+    return c;
+  }
+  // ----- Yksi rivi päivässä -----
+  function pvTileLine() {
+    var ymdS = pv.date, mk = pvMk(ymdS), day = pvDay(ymdS, false);
+    if (!day) return pvLoadingTile("pv-t-line");
+    var c = pvTile("pv-t-line", "Yksi rivi päivässä", "✎");
+    var past = [];
+    for (var i = 1; i <= 30 && past.length < 4; i++) {
+      var s = pvAddDays(ymdS, -i), m = pv.m[pvMk(s)], x = m && m[pvDayKey(s)];
+      if (!m && i <= 7) pvMonth(pvMk(s));
+      if (x && x.ln) past.push({ s: s, t: x.ln });
+    }
+    c.insertAdjacentHTML("beforeend", '<input type="text" class="text-field pv-lnin" id="pvLn" maxlength="200" placeholder="Mitä tänään jäi mieleen?" value="' + escapeHtml(day.ln || "") + '">' +
+      (past.length ? '<ul class="pv-lns">' + past.map(function (p) { return '<li><small>' + fmtYmdShort(p.s) + '</small>' + escapeHtml(p.t) + '</li>'; }).join("") + '</ul>' : ''));
+    var inp = c.querySelector("#pvLn");
+    inp.addEventListener("change", function () { var d = pvDay(ymdS, true); if (!d) return; var v = inp.value.trim(); if (v) d.ln = v; else delete d.ln; pvSaveMonth(mk); showToast("Tallennettu"); });
+    inp.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } });
+    return c;
+  }
+  // ----- Päivän tavoitteet (lisää / poista tältä päivältä) -----
+  function pvTilePlan() {
+    var ymdS = pv.date, mk = pvMk(ymdS), day = pvDay(ymdS, false), g = pvGoals();
+    if (!day) return pvLoadingTile("pv-t-plan");
+    var c = pvTile("pv-t-plan pv-plan", "Tämän päivän tavoitteet", "◈", "napauta lisätäksesi / poistaaksesi");
+    var monthGoals = g.goals.filter(function (go) { return go.per === "month"; });
+    var ph = '<div class="pv-chips">';
+    g.goals.forEach(function (go) { ph += '<button type="button" class="' + (pvGoalPlanned(go, ymdS, day) ? 'on' : '') + '" data-plan="' + go.id + '">' + escapeHtml(go.name) + '</button>'; });
+    ph += '</div>';
+    ph += monthGoals.map(function (go) {
+      var n = pvCountRange(go.id, mk + "-01", ymd(new Date(+mk.slice(0, 4), +mk.slice(5, 7), 0)));
+      return '<p class="pv-hint">' + escapeHtml(go.name) + ': <b>' + n + ' / ' + go.n + '</b> tässä kuussa.</p>';
+    }).join("");
+    c.insertAdjacentHTML("beforeend", ph);
+    Array.prototype.forEach.call(c.querySelectorAll("[data-plan]"), function (b) {
       b.addEventListener("click", function () {
         var d = pvDay(ymdS, true); if (!d) return;
         var go = g.goals.filter(function (x) { return x.id === b.getAttribute("data-plan"); })[0]; if (!go) return;
         var on = pvGoalPlanned(go, ymdS, d);
-        d.x = d.x || {};
-        delete d.x[go.id];
+        d.x = d.x || {}; delete d.x[go.id];
         if (pvGoalPlanned(go, ymdS, d) === on) d.x[go.id] = on ? 0 : 1;
         if (on && d.c) delete d.c[go.id];
-        pvSaveMonth(mk); var y = window.scrollY; render(); window.scrollTo(0, y);
+        pvSaveMonth(mk); pvRefresh();
       });
     });
-    return wrap;
+    return c;
+  }
+
+  // ----- Viikko kellonajoin -----
+  var PV_H0 = 6, PV_H1 = 23, PV_PXH = 44;
+  function pvTileWeek() {
+    PV_PXH = pv.dash ? 30 : 44;
+    var ymdS = pv.date, ws = pvWeekStart(ymdS), t = todayYmd(), days = [];
+    for (var i = 0; i < 7; i++) days.push(pvAddDays(ws, i));
+    var narrow = !pv.dash && window.innerWidth < 700;
+    var shown = narrow ? [ymdS] : days;
+    var c = pvTile("pv-t-week", "Viikko", "▦", 'vko ' + pvWeekNo(ws));
+    var all = shown.map(function (s) { return { s: s, items: pvItems(s) }; });
+    if (all.some(function (x) { return !x.items; })) { c.insertAdjacentHTML("beforeend", '<div class="pv-load">Avataan&hellip;</div>'); return c; }
+    var H = (PV_H1 - PV_H0) * PV_PXH;
+    var h = '<div class="pv-wnav"><button type="button" class="pv-arr" data-wk="' + (narrow ? -1 : -7) + '" aria-label="Edellinen">‹</button>' +
+      (narrow ? '<div class="pv-wstrip">' + days.map(function (s) { var p = pvPct(pvItems(s) || []); return '<button type="button" class="' + (s === ymdS ? 'on' : '') + (s === t ? ' today' : '') + '" data-wd="' + s + '"><span>' + PV_WD[ymdToDate(s).getDay()] + '</span><b>' + ymdToDate(s).getDate() + '</b><i style="background:' + (p === null ? 'transparent' : 'hsl(' + pvHue(p) + ' 80% 55%)') + '"></i></button>'; }).join("") + '</div>' : '<b>' + fmtYmdShort(days[0]) + '–' + fmtYmdShort(days[6]) + '</b>') +
+      '<button type="button" class="pv-arr" data-wk="' + (narrow ? 1 : 7) + '" aria-label="Seuraava">›</button></div>';
+    h += '<div class="pv-wk-grid" style="--cols:' + shown.length + ';--pxh:' + PV_PXH + 'px">';
+    if (!narrow) h += '<div class="pv-wk-hd"><span></span>' + all.map(function (x) {
+      var d = ymdToDate(x.s), p = pvPct(x.items);
+      return '<button type="button" class="pv-wk-dh' + (x.s === t ? ' today' : '') + (x.s === ymdS ? ' sel' : '') + '" data-wd="' + x.s + '"><span>' + PV_WD[d.getDay()] + '</span><b>' + d.getDate() + '</b>' + (p !== null && x.s <= t ? '<i style="color:hsl(' + pvHue(p) + ' 85% 62%)">' + p + '%</i>' : '') + '</button>';
+    }).join("") + '</div>';
+    // Koko päivän (ilman kellonaikaa) kohteet
+    h += '<div class="pv-wk-all"><span class="pv-wk-lbl">koko pv</span>' + all.map(function (x) {
+      var un = x.items.filter(function (it) { return !it.at && it.kind !== "value" && it.area !== "top"; });
+      return '<div class="pv-wk-ac">' + un.map(function (it) { return pvChipHtml(x.s, it); }).join("") + '</div>';
+    }).join("") + '</div>';
+    h += '<div class="pv-wk-body" style="height:' + H + 'px"><div class="pv-wk-hours">';
+    for (var hh = PV_H0; hh < PV_H1; hh++) h += '<span style="top:' + ((hh - PV_H0) * PV_PXH) + 'px">' + String(hh).padStart(2, "0") + '</span>';
+    h += '</div>';
+    all.forEach(function (x) {
+      h += '<div class="pv-wk-col' + (x.s === t ? ' today' : '') + '" data-col="' + x.s + '">';
+      var timed = x.items.filter(function (it) { return it.at; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+      timed.forEach(function (it) {
+        var p = it.at.split(":"), mins = (+p[0] - PV_H0) * 60 + +p[1], top = Math.max(0, mins / 60 * PV_PXH), hgt = Math.max(22, (it.dur || 60) / 60 * PV_PXH - 3);
+        h += '<button type="button" class="pv-blk' + (it.done ? ' done' : '') + '" style="top:' + top + 'px;height:' + hgt + 'px" data-bchk="' + escapeHtml(it.key) + '" data-bday="' + x.s + '"><b>' + escapeHtml(it.name) + '</b><small>' + pvTimeTxt(it) + '</small></button>';
+      });
+      if (x.s === t) { var n = new Date(), nm = (n.getHours() - PV_H0) * 60 + n.getMinutes(); if (nm > 0 && nm < (PV_H1 - PV_H0) * 60) h += '<i class="pv-now" style="top:' + (nm / 60 * PV_PXH) + 'px"></i>'; }
+      h += '</div>';
+    });
+    h += '</div></div><p class="pv-hint">Napauta tyhjää kohtaa lisätäksesi tehtävän siihen aikaan. Napauta lohkoa kuitataksesi sen. Kellonajan saat listan ⏰-napista.</p>';
+    c.insertAdjacentHTML("beforeend", h);
+    Array.prototype.forEach.call(c.querySelectorAll("[data-wk]"), function (b) { b.addEventListener("click", function () { pv.date = pvAddDays(ymdS, +b.getAttribute("data-wk")); render(); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-wd]"), function (b) { b.addEventListener("click", function () { pv.date = b.getAttribute("data-wd"); render(); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-bchk]"), function (b) { b.addEventListener("click", function (e) { e.stopPropagation(); pvToggle(b.getAttribute("data-bday"), b.getAttribute("data-bchk")); }); });
+    Array.prototype.forEach.call(c.querySelectorAll("[data-col]"), function (col) {
+      col.addEventListener("click", function (e) {
+        if (e.target !== col) return;
+        var y = e.offsetY, mins = Math.round(y / PV_PXH * 60 / 15) * 15, hh2 = PV_H0 + Math.floor(mins / 60), mm = mins % 60;
+        var at = String(hh2).padStart(2, "0") + ":" + String(mm).padStart(2, "0"), s = col.getAttribute("data-col");
+        var txt = prompt("Uusi tehtävä " + fmtYmdShort(s) + " klo " + at.replace(":", "."));
+        if (txt && txt.trim() && pvAddTask(s, txt.trim(), at)) { pv.date = s; pvRefresh(); }
+      });
+    });
+    return c;
+  }
+  function pvChipHtml(s, it) {
+    if (it.kind === "work") return '<span class="pv-wchip auto' + (it.done ? ' done' : '') + '">Tarjoukset ' + it.got + '/' + it.need + '</span>';
+    return '<button type="button" class="pv-wchip' + (it.done ? ' done' : '') + '" data-bchk="' + escapeHtml(it.key) + '" data-bday="' + s + '">' + escapeHtml(it.name) + '</button>';
+  }
+  function pvWeekNo(ymdS) {
+    var d = ymdToDate(ymdS); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7));
+    var w1 = new Date(d.getFullYear(), 0, 4);
+    return 1 + Math.round(((d - w1) / 86400000 - 3 + ((w1.getDay() + 6) % 7)) / 7);
+  }
+
+  // ----- Iso kuva ruutuna -----
+  function pvBigTile() {
+    var c = document.createElement("div");
+    c.className = "pv-tile pv-t-big";
+    c.appendChild(pvBig());
+    return c;
+  }
+
+  // ----- Tavoitekartta: alue → tavoite → alakohdat -----
+  function pvTileMap() {
+    var g = pvGoals(); g.sub = g.sub || {};
+    if (!pv.mapArea) pv.mapArea = "terveys";
+    var area = PV_AREAS.filter(function (a) { return a.k === pv.mapArea; })[0] || PV_AREAS[0];
+    var c = pvTile("pv-t-map", "Tavoitekartta", "⟡", "pilko iso tavoite pieniksi");
+    var goals = g.goals.filter(function (go) { return go.area === area.k; });
+    if (area.k === "tyo") goals = [{ id: "w-deals", name: g.work.deals + " kauppaa" }, { id: "w-kate", name: pvFmt(g.work.kate) + " € kate" }, { id: "w-offers", name: pvFmt(pvYearOfferTarget(g.work)) + " tarjousta" }, { id: "w-hr", name: "Hit rate " + g.work.hr + " %" }].concat(goals);
+    if (!pv.mapGoal || !goals.some(function (x) { return x.id === pv.mapGoal; })) pv.mapGoal = goals.length ? goals[0].id : null;
+    var tabs = '<div class="pv-maptabs">' + PV_AREAS.map(function (a, i) { return '<button type="button" class="' + (a.k === area.k ? 'on' : '') + '" data-ma="' + a.k + '"><i>' + (i + 1) + '</i>' + a.i + ' ' + a.t + '</button>'; }).join("") + '</div>';
+    // Asettelu: tavoitteet vuorotellen vasemmalle ja oikealle, alakohdat ulommaksi.
+    var W = 1000, cx = 500, nodes = [], links = [];
+    var sides = [[], []];
+    goals.forEach(function (go, i) { sides[i % 2 === 0 ? 1 : 0].push(go); });
+    var rowsH = function (list) { return list.reduce(function (a, go) { return a + Math.max(1, (g.sub[go.id] || []).length) * 40 + 16; }, 0); };
+    var H = Math.max(320, rowsH(sides[0]) + 40, rowsH(sides[1]) + 40), cy = H / 2;
+    var tw = function (s, f) { return Math.min(260, Math.max(60, s.length * (f || 7.4) + 26)); };
+    sides.forEach(function (list, si) {
+      var dir = si === 0 ? -1 : 1, total = rowsH(list), y0 = cy - total / 2;
+      list.forEach(function (go) {
+        var subs = g.sub[go.id] || [], blockH = Math.max(1, subs.length) * 40 + 16, gy = y0 + blockH / 2, gx = cx + dir * 210;
+        nodes.push({ x: gx, y: gy, t: go.name, cls: "goal" + (pv.mapGoal === go.id ? " sel" : ""), id: go.id, kind: "goal" });
+        links.push([cx + dir * 78, cy, gx - dir * tw(go.name) / 2, gy]);
+        subs.forEach(function (s, k) {
+          var sy = y0 + 8 + 20 + k * 40, sx = cx + dir * 400;
+          nodes.push({ x: sx, y: sy, t: s.t, cls: "sub" + (s.done ? " done" : ""), id: s.id, gid: go.id, kind: "sub" });
+          links.push([gx + dir * tw(go.name) / 2, gy, sx - dir * tw(s.t, 6.8) / 2, sy]);
+        });
+        y0 += blockH;
+      });
+    });
+    var svg = '<svg class="pv-map" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Tavoitekartta: ' + escapeHtml(area.t) + '">' +
+      links.map(function (l) { var mx = (l[0] + l[2]) / 2; return '<path d="M' + l[0] + ',' + l[1] + ' C' + mx + ',' + l[1] + ' ' + mx + ',' + l[3] + ' ' + l[2] + ',' + l[3] + '"/>'; }).join("") +
+      '<g class="pv-mc"><circle cx="' + cx + '" cy="' + cy + '" r="78"/><text x="' + cx + '" y="' + (cy - 6) + '">' + escapeHtml(area.t.toUpperCase()) + '</text><text x="' + cx + '" y="' + (cy + 18) + '" class="s">2027</text></g>' +
+      nodes.map(function (n) {
+        var w = tw(n.t, n.kind === "sub" ? 6.8 : 7.4), hh = n.kind === "sub" ? 30 : 36;
+        return '<g class="pv-mn ' + n.cls + '" data-mn="' + n.kind + '" data-id="' + n.id + '"' + (n.gid ? ' data-gid="' + n.gid + '"' : '') + ' tabindex="0" role="button"><rect x="' + (n.x - w / 2) + '" y="' + (n.y - hh / 2) + '" width="' + w + '" height="' + hh + '" rx="' + hh / 2 + '"/><text x="' + n.x + '" y="' + (n.y + 5) + '">' + escapeHtml(n.t.length > 32 ? n.t.slice(0, 31) + '…' : n.t) + '</text></g>';
+      }).join("") + '</svg>';
+    var sel = goals.filter(function (x) { return x.id === pv.mapGoal; })[0];
+    var subs = sel ? (g.sub[sel.id] || []) : [];
+    var ed = sel ? '<div class="pv-mapedit"><div class="pv-gh">' + escapeHtml(sel.name) + ' · alakohdat</div>' +
+      (subs.length ? '<ul class="pv-subl">' + subs.map(function (s) { return '<li class="' + (s.done ? 'done' : '') + '"><button type="button" class="pv-cbb" data-sd="' + s.id + '"><span class="pv-cb' + (s.done ? ' on' : '') + '">' + (s.done ? '✓' : '') + '</span></button><span>' + escapeHtml(s.t) + '</span><button type="button" class="pv-del" data-sx="' + s.id + '" aria-label="Poista">×</button></li>'; }).join("") + '</ul>' : '<p class="pv-hint">Pilko tavoite pienempiin osiin, esim. "Jalat", "Selkä" tai "Säästötili auki".</p>') +
+      '<div class="pv-add"><input type="text" class="text-field" id="pvSub" maxlength="60" placeholder="Lisää alakohta (Enter)"><button type="button" class="btn btn-primary btn-sm" id="pvSubAdd">Lisää</button></div></div>' : '<p class="pv-hint">Ei tavoitteita tällä alueella. Lisää tavoite Iso kuva -näkymästä.</p>';
+    requestAnimationFrame(function () { var mw = c.querySelector(".pv-mapw"); if (mw) mw.scrollLeft = (mw.scrollWidth - mw.clientWidth) / 2; });
+    c.insertAdjacentHTML("beforeend", tabs + '<div class="pv-mapw">' + svg + '</div>' + ed + '<p class="pv-hint">Napauta tavoitetta valitaksesi sen ja lisätäksesi alakohtia. Napauta alakohtaa kuitataksesi sen.</p>');
+    Array.prototype.forEach.call(c.querySelectorAll("[data-ma]"), function (b) { b.addEventListener("click", function () { pv.mapArea = b.getAttribute("data-ma"); pv.mapGoal = null; render(); }); });
+    function subToggle(gid, id) { var s = (g.sub[gid] || []).filter(function (x) { return x.id === id; })[0]; if (s) { s.done = !s.done; pvSaveGoals(); pvRefresh(); } }
+    Array.prototype.forEach.call(c.querySelectorAll("[data-mn]"), function (n) {
+      var act = function () {
+        if (n.getAttribute("data-mn") === "goal") { pv.mapGoal = n.getAttribute("data-id"); pvRefresh(); var i = document.getElementById("pvSub"); if (i) i.focus(); }
+        else subToggle(n.getAttribute("data-gid"), n.getAttribute("data-id"));
+      };
+      n.addEventListener("click", act);
+      n.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); act(); } });
+    });
+    if (sel) {
+      Array.prototype.forEach.call(c.querySelectorAll("[data-sd]"), function (b) { b.addEventListener("click", function () { subToggle(sel.id, b.getAttribute("data-sd")); }); });
+      Array.prototype.forEach.call(c.querySelectorAll("[data-sx]"), function (b) { b.addEventListener("click", function () { g.sub[sel.id] = (g.sub[sel.id] || []).filter(function (x) { return x.id !== b.getAttribute("data-sx"); }); pvSaveGoals(); pvRefresh(); }); });
+      var si = c.querySelector("#pvSub");
+      var addSub = function () { var v = si.value.trim(); if (!v) return; g.sub[sel.id] = (g.sub[sel.id] || []).concat([{ id: genId(), t: v, done: false }]); pvSaveGoals(); pvRefresh(); var n2 = document.getElementById("pvSub"); if (n2) n2.focus(); };
+      c.querySelector("#pvSubAdd").addEventListener("click", addSub);
+      si.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addSub(); } });
+    }
+    return c;
   }
 
   // ----- Kalenteri -----
