@@ -3441,7 +3441,11 @@
   var PV_WD = ["Su", "Ma", "Ti", "Ke", "To", "Pe", "La"];
   var PV_WD_ORDER = [1, 2, 3, 4, 5, 6, 0];
   var PV_ALL = [0, 1, 2, 3, 4, 5, 6];
-  function pvDefaults() {
+  // Uuden käyttäjän pohja: ei valmiita lukuja eikä tavoitteita, jokainen täyttää omansa.
+  function pvDefaults() { return { v: 1, work: { deals: 0, kate: 0, hr: 0, planHr: 25 }, goals: [], kc: {}, inbox: [], sub: {} }; }
+  // Aiempi oletuspohja. Annetaan vain käyttäjälle, joka on jo käyttänyt Päivä-sivua (kirjauksia on)
+  // mutta ei ole koskaan tallentanut tavoitteitaan, jotta hänen näkymänsä ei tyhjene.
+  function pvLegacyDefaults() {
     return {
       v: 1,
       work: { deals: 320, kate: 1000000, hr: 30, planHr: 25 },
@@ -3469,7 +3473,12 @@
     if (pv.g) return pv.g;
     if (state.guest) { pv.g = pv.gGuest || pvDefaults(); return pv.g; }
     var src = pvMonths()[PV_KEY], blob = src && src.pv;
-    if (!blob) { pv.g = pvDefaults(); return pv.g; }
+    if (!blob) {
+      var months = pvMonths(), used = Object.keys(months).some(function (k) { return months[k] && months[k].pvd; });
+      pv.g = used ? pvLegacyDefaults() : pvDefaults();
+      if (used) pvSaveGoals();
+      return pv.g;
+    }
     if (!pv.gLoading && !pv.gFail) {
       pv.gLoading = true;
       decObj(blob).then(function (d) {
@@ -4240,7 +4249,7 @@
       pvMetric("Hit rate", hr === null ? 0 : hr, w.hr, function (v) { return pvFmt(v, 1) + ' %'; }, hr === null ? 'Ei vielä tarjouksia tänä vuonna.' : (hr >= w.hr ? '<b class="pv-ok">Tavoitteessa.</b>' : hr >= w.planHr ? 'Mitoituksen (' + w.planHr + ' %) yläpuolella.' : '<b class="pv-bad">Alle mitoituksen ' + w.planHr + ' % – tarvitset enemmän tarjouksia.</b>')) +
       '<div class="pv-wedit"><div class="pv-gh">Työn vuositavoitteet</div><div class="pv-form pv-form4">' +
         [["deals", "Kaupat"], ["kate", "Kate €"], ["hr", "Hit rate %"], ["planHr", "Mitoitus %"]].map(function (f) {
-          return '<label><span>' + f[1] + '</span><input type="number" inputmode="numeric" class="text-field" data-w="' + f[0] + '" value="' + (w[f[0]] === null || w[f[0]] === undefined ? '' : w[f[0]]) + '"></label>';
+          return '<label><span>' + f[1] + '</span><input type="number" inputmode="numeric" class="text-field" data-w="' + f[0] + '" placeholder="–" value="' + (w[f[0]] === null || w[f[0]] === undefined || (w[f[0]] === 0 && f[0] !== "planHr") ? '' : w[f[0]]) + '"></label>';
         }).join("") + '</div><p class="pv-hint">Tarjoustavoite ' + pvFmt(yo) + ' / v (kaupat / mitoitus). Tämän kuun tarjoustavoite ' + pvFmt(pvMonthOfferTarget(pvMk(t))) + ' lasketaan jäljellä olevista kuukausista.</p></div>';
     wrap.appendChild(cw);
     Array.prototype.forEach.call(cw.querySelectorAll("[data-w]"), function (inp) {
