@@ -1600,6 +1600,21 @@
   .pv-gl button span { font-weight: 700; font-size: 15px; }
   .pv-gl button small { color: var(--text-dim); font-size: 12.5px; grid-column: 1; }
   .pv-gl button em { grid-row: 1 / 3; grid-column: 2; align-self: center; font-style: normal; color: var(--text-faint); }
+  /* Päivä: tietokoneen kojelauta */
+  @media (min-width: 1100px) {
+    main.pv-main.pv-dash { display: grid; grid-template-columns: minmax(340px, 1.05fr) minmax(330px, 1fr) minmax(340px, 1.1fr); gap: 16px; align-items: start; max-width: none; }
+    main.pv-dash > .pv-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; scrollbar-width: thin; padding-bottom: 8px; }
+    main.pv-dash .pv-dayw, main.pv-dash .pv-bigw { gap: 12px; }
+    main.pv-dash .pv-big { font-size: 40px; }
+    main.pv-dash .pv-it { min-height: 50px; padding: 8px 10px; margin-bottom: 6px; }
+    main.pv-dash .pv-cb { width: 30px; height: 30px; }
+    main.pv-dash .pv-day { aspect-ratio: auto; min-height: 58px; }
+    main.pv-dash .pv-met { padding: 9px 0; }
+    main.pv-dash .pv-mv span { font-size: 20px; }
+    main.pv-dash .pv-mv { margin: 2px 0 6px; }
+    main.pv-dash .pv-area h2 { font-size: 17px; }
+    main.pv-dash .pv-c2 .pv-cal { padding-bottom: 10px; }
+  }
 </style>
 </head>
 <body>
@@ -1634,9 +1649,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
       Myynti
     </button>
-    <button data-tab="omat">
+    <button data-tab="paiva">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m8.5 15 2.3 2.3 4.7-4.6"/></svg>
+      Päivä
+    </button>
+    <button data-tab="nakki">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/></svg>
-      Omat
+      Nakkipiilo
     </button>
     <button data-tab="rahoitus">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 11.5h.01M12 11.5h.01M16 11.5h.01M8 15.5h.01M12 15.5h.01M16 15.5v2.5"/></svg>
@@ -2873,14 +2892,14 @@
     else if (state.tab === "treeni") { renderTreeni(main); main.insertBefore(practiceSwitch(), main.firstChild); }
     else if (state.tab === "rahoitus") { renderRf(main); main.insertBefore(finSwitch(), main.firstChild); }
     else if (state.tab === "kulut") renderKulut(main);
-    else if (state.tab === "nakki") { renderNakki(main); main.insertBefore(pvSwitch(), main.firstChild); }
-    else if (state.tab === "paiva" || state.tab === "tavoitteet") { state.tab = "paiva"; renderPaiva(main); main.insertBefore(pvSwitch(), main.firstChild); }
+    else if (state.tab === "nakki") renderNakki(main);
+    else if (state.tab === "paiva" || state.tab === "tavoitteet") { state.tab = "paiva"; renderPaiva(main); }
     } catch (e) { main.appendChild(errCard(state.tab, e)); }
 
     try { applyDayTint(); } catch (e) { reportErr("tint", e); }
     Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
       var dt = b.getAttribute("data-tab");
-      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")) || (dt === "rahoitus" && state.tab === "kulut") || (dt === "omat" && (state.tab === "nakki" || state.tab === "paiva")));
+      b.classList.toggle("active", dt === state.tab || (dt === "harjoitus" && (state.tab === "vl" || state.tab === "treeni" || state.tab === "runko")) || (dt === "rahoitus" && state.tab === "kulut"));
     });
     try { nkReady(); nkBadge(); } catch (e) { reportErr("nk", e); }
     // Kapealla puhelimella alavalikko vierii: pidä aktiivinen välilehti näkyvissä.
@@ -3466,23 +3485,24 @@
   }
   function pvPctColor(p) { return "hsl(" + Math.round(Math.max(0, Math.min(100, p)) * 1.2) + ", 62%, 46%)"; }
 
-  function pvSwitch() {
-    var w = document.createElement("div");
-    w.className = "lb-tabs pr-switch";
-    w.innerHTML = '<button type="button" class="lb-tab' + (state.tab === "paiva" ? " active" : "") + '" data-om="paiva">Päivä</button>' +
-      '<button type="button" class="lb-tab' + (state.tab === "nakki" ? " active" : "") + '" data-om="nakki">Nakkipiilo</button>';
-    Array.prototype.forEach.call(w.querySelectorAll("button"), function (b) {
-      b.addEventListener("click", function () { var t = b.getAttribute("data-om"); if (t === state.tab) return; state.tab = t; state.omaTab = t; render(); window.scrollTo(0, 0); });
-    });
-    return w;
-  }
-
+  function pvIsDash() { return window.innerWidth >= 1100; }
+  window.addEventListener("resize", function () {
+    if (state.tab === "paiva" && state.authStatus === "ready" && pv.g && pvIsDash() !== pv.dash) render();
+  });
   function renderPaiva(main) {
     main.classList.add("pv-main");
     var g = pvGoals();
     if (pv.gFail) { main.innerHTML = '<div class="card"><h2>Päivä</h2><p class="nk-empty">Tavoitteita ei saatu auki tällä PIN-koodilla. Mitään ei ole muutettu.</p></div>'; return; }
     if (!g) { main.innerHTML = '<div class="loading-wrap">Avataan tavoitteita&hellip;</div>'; return; }
     if (!pv.date) pv.date = todayYmd();
+    pv.dash = pvIsDash();
+    if (pv.dash) {
+      // Tietokone: kaikki yhdessä näkymässä – päivä, kalenteri ja iso kuva vierekkäin.
+      main.classList.add("pv-dash");
+      var cols = [["pv-c1", "Päivä", pvDayView], ["pv-c2", "Kalenteri", pvCalendar], ["pv-c3", "Iso kuva", pvBig]];
+      cols.forEach(function (c) { var col = document.createElement("div"); col.className = "pv-col " + c[0]; safeAdd(col, c[1], c[2]); main.appendChild(col); });
+      return;
+    }
     var seg = document.createElement("div");
     seg.className = "lb-tabs pv-seg";
     seg.innerHTML = [["day", "Tänään"], ["cal", "Kalenteri"], ["big", "Iso kuva"]].map(function (v) {
@@ -3653,7 +3673,7 @@
       b.addEventListener("click", function () { var d = new Date(y, m - 1 + (+b.getAttribute("data-cm")), 1); pv.calMk = monthKeyOf(d); render(); });
     });
     Array.prototype.forEach.call(c.querySelectorAll("[data-day]"), function (b) {
-      b.addEventListener("click", function () { pv.date = b.getAttribute("data-day"); pv.view = "day"; render(); window.scrollTo(0, 0); });
+      b.addEventListener("click", function () { pv.date = b.getAttribute("data-day"); if (!pv.dash) { pv.view = "day"; render(); window.scrollTo(0, 0); } else render(); });
     });
     // Viikon kiintiöt
     var g = pvGoals(), ws = pvWeekStart(pv.date || t), wk = g.goals.filter(function (x) { return x.per === "week" || x.per === "month"; });
@@ -3919,7 +3939,7 @@
   }
   // Valikon laskuri: avoimet, punaisena jos jokin on myöhässä tai tänään.
   function nkBadge() {
-    var btn = document.querySelector('nav.tabbar button[data-tab="omat"]'); if (!btn) return;
+    var btn = document.querySelector('nav.tabbar button[data-tab="nakki"]'); if (!btn) return;
     var bd = btn.querySelector(".nk-badge"); if (!bd) { bd = document.createElement("span"); bd.className = "nk-badge"; btn.appendChild(bd); }
     var open = nk.items ? nkOpenItems() : [], t = todayYmd();
     var urgent = open.some(function (x) { return x.due && x.due <= t; });
@@ -7613,7 +7633,7 @@
   Array.prototype.forEach.call(document.querySelectorAll("nav.tabbar button"), function (b) {
     b.addEventListener("click", function () {
       var t = b.getAttribute("data-tab");
-      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t === "rahoitus" ? (state.finTab || "rahoitus") : t === "omat" ? (state.omaTab || "paiva") : t;
+      state.tab = t === "harjoitus" ? (state.practiceTab || "runko") : t === "rahoitus" ? (state.finTab || "rahoitus") : t;
       render();
     });
   });
