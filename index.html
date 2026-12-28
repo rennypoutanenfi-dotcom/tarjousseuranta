@@ -4912,6 +4912,9 @@
   // ---------- Myyntirunko ----------
   // Tiimin pohja. Item kinds: q = kohta, h = väliotsikko, tip = korostettu ohje,
   // say = sanottava repliikki, kv = tarjouksen rivi (t = otsikko, v = arvo).
+  // Myyntirunko SAKA-mallin mukaan (Puhelu 1: Tarve → Tuote → SAKA → Vahvista, välissä klousaus;
+  // Puhelu 2: Esittele → Hiljaisuus → Kertaa → Periaate). Vanhat tunnisteet säilytetty, kun sisältö vastaa,
+  // jotta tarjouksille tallennetut sijainnit ja vastaukset pysyvät.
   var RUNKO_TEMPLATE = [
     { id: "p1", title: "Puhelu 1", steps: [
       { id: "p1-valm", title: "Valmistautuminen", items: [
@@ -4920,31 +4923,23 @@
       ]},
       { id: "p1-ensi", title: "Ensivaikutelma ja asiakkaan kohtaaminen", items: [
         { id: "p1-ensi-1", k: "tip", t: "Aloita puhelu positiivisella ja energisellä asenteella." },
-        { id: "p1-ensi-2", k: "q", t: "Selvitä, mistä päin Suomea asiakas on. Onko kyseessä toimitus vai nouto?" },
-        { id: "p1-ensi-3", k: "q", t: "Mitä huomioita asiakkaan asuinpaikkakunnasta? Onko se sinulle tuttu paikka? (small talk)" },
-        { id: "p1-ensi-4", k: "q", t: "Kerro, miten kaupanteko etenee tästä eteenpäin. Kerro asiakkaalle yrityksesi tapa tehdä kauppaa!" }
+        { id: "p1-ensi-2", k: "q", t: "Mistä päin Suomea olette? Onko kyseessä toimitus vai nouto?" }
       ]},
-      { id: "p1-tarve", title: "Tarvekartoitus", items: [
-        { id: "p1-tarve-h1", k: "h", t: "Asiakkaan nykytila" },
-        { id: "p1-tarve-1", k: "q", t: "Millä autolla ajatte nyt? Annatteko sen vaihdossa?" },
-        { id: "p1-tarve-2", k: "q", t: "Kuinka kauan auto on ollut teillä?" },
-        { id: "p1-tarve-3", k: "q", t: "Mitä ominaisuuksia ja varusteita nykyisessä autossa arvostat?" },
-        { id: "p1-tarve-4", k: "q", t: "Mitä nykyisestä autosta puuttuu?" },
-        { id: "p1-tarve-5", k: "q", t: "Mikä on ollut nykyisen auton kuukausierä?" },
-        { id: "p1-tarve-h2", k: "h", t: "Asiakkaan tavoitetila" },
-        { id: "p1-tarve-6", k: "q", t: "Kuinka kauan olette etsineet teille sopivaa autoa, ja onko niin, että voitte tehdä ostopäätöksen heti, kun tarpeisiin ja budjettiin sopiva auto löytyy? Mikä on teille sopiva kuukausierä uudessa autossa?" },
-        { id: "p1-tarve-7", k: "q", t: "Mitä varusteita ja ominaisuuksia kaipaatte uudelta autolta? Mikä juuri tässä yksilössä herätti mielenkiintonne erityisesti?" },
-        { id: "p1-tarve-8", k: "tip", t: "Sinun pitää tietää tärkeimmät asiat, joiden pitää täyttyä, jotta asiakas pystyy tekemään ostopäätöksen." }
+      { id: "p1-tarve", title: "Tarve", sub: "Selvitä, mitä asiakas oikeasti tarvitsee", items: [
+        { id: "p1-tarve-p", k: "q", t: "Ketkä ovat mukana päätöksessä? (päättäjät)" },
+        { id: "p1-tarve-k", k: "q", t: "Mihin käyttöön auto tulee?" },
+        { id: "p1-tarve-1", k: "q", t: "Millä autolla ajatte nyt? Onko se tulossa vaihtoon?" },
+        { id: "p1-tarve-4", k: "q", t: "Mitä ominaisuuksia jäätte nykyisessä kaipaamaan?" },
+        { id: "p1-tarve-7", k: "q", t: "Mitä toivotte uudelta autolta? Mikä tässä autossa kiinnosti?" },
+        { id: "p1-tarve-6", k: "q", t: "Mikä on teille sopiva kuukausierä?" },
+        { id: "p1-tarve-ka", k: "q", t: "Käsiraha: tililtä vai rahoituksena?" },
+        { id: "p1-tarve-kl", k: "say", t: "Klousaa: \u201dEli tärkeintä teille on … – pitääkö paikkansa?\u201d" }
       ]},
-      { id: "p1-esit", title: "Myytävän tuotteen esittely ja hyväksyntä", items: [
-        { id: "p1-esit-1", k: "tip", t: "Painota läpikäynnin yhteydessä asiakkaalle tärkeitä asioita, varusteita ja pointteja." },
-        { id: "p1-esit-2", k: "q", t: "Asiakkaan ostopäätöksen helpottaminen ja tukeminen → Onko auto vapaana?" },
-        { id: "p1-esit-3", k: "q", t: "Auton vanteiden ja renkaiden läpikäynti → tärkeimmät huomiot + hyväksytykset." },
-        { id: "p1-esit-4", k: "q", t: "Auton korin kunnon läpikäynti: yleisilme + tärkeimmät huomiot + hyväksytykset → Miltä kuulostaa? Eikö vaikuta hyvältä?" },
-        { id: "p1-esit-5", k: "q", t: "Auton sisustan läpikäynti + tärkeimmät huomiot + hyväksytykset → Miltä vaikuttaa, eikö kuulosta hyvältä?" },
-        { id: "p1-esit-6", k: "q", t: "Auton huoltohistoria: menneet + tulevat huollot + jakopää. Tärkeimmät huomiot ja hyväksyntä + kehut." },
-        { id: "p1-esit-7", k: "tip", t: "Auton varusteet ja myyntivaltit nostoina → fiilis ylös! Ole aidosti innoissasi autosta (yksilöstä)." },
-        { id: "p1-esit-8", k: "q", t: "Auton hyväksyntä: kysy, onko asiakkaalla jotain kysyttävää tai mielen päällä?" }
+      { id: "p1-esit", title: "Tuote", sub: "Myy auto. Ole automyyjä.", items: [
+        { id: "p1-esit-1", k: "q", t: "Varmista, että auto vastaa tarvetta: käy ensin läpi ominaisuudet, joita asiakas toivoi." },
+        { id: "p1-esit-4", k: "q", t: "Käy läpi kunto (kori, sisusta, renkaat, huollot), mutta painota ominaisuuksia." },
+        { id: "p1-esit-7", k: "tip", t: "Myy auto. Ole automyyjä – ole aidosti innoissasi tästä yksilöstä." },
+        { id: "p1-esit-8", k: "say", t: "Klousaa: \u201dVastaako auto sitä, mitä etsitte?\u201d" }
       ]},
       { id: "p1-vaihto", title: "Vaihtoauton selvitys ja arviointi", items: [
         { id: "p1-vaihto-1", k: "tip", t: "Kerro asiakkaalle, että auto otetaan mielellään vaihdossa → positiivisuus." },
@@ -4963,35 +4958,54 @@
         { id: "p1-vaihto-13", k: "q", t: "Tuleeko vielä jotain auton jälleenmyyntiin vaikuttavaa mieleen? Onko auto siinä kunnossa, että se voidaan sellaisenaan myydä seuraavalle asiakkaalle?" },
         { id: "p1-vaihto-14", k: "say", t: "Kuulostaa siltä, että tuosta autosta saadaan hyvää myytävää meille, ja otetaan se kyllä mielellään vaihdossa!" }
       ]},
-      { id: "p1-paketti", title: "Asiakkaalle sopivan tarjouspaketin selvittäminen", sub: "Sopiva kk-erä, toimitus/nouto", items: [
-        { id: "p1-paketti-1", k: "q", t: "Miten toimitus sopii asiakkaalle parhaiten?" },
-        { id: "p1-paketti-2", k: "q", t: "Mikä on sopiva kk-erä? (jos ei ole tullut jo aiemmin selville)" },
+      { id: "p1-saka", title: "SAKA – meidän tapa tehdä kauppaa", items: [
+        { id: "p1-saka-1", k: "say", t: "Hinnoittelemme autot aina kilpailukykyisesti markkinaan." },
+        { id: "p1-saka-2", k: "say", t: "Autoillamme on nopea kierto, ja iso osa kaupoista tehdään etänä." },
+        { id: "p1-saka-3", k: "say", t: "Kun kaikki on koeajoa vailla valmista, kaupat voidaan sopia 200 € etumaksulla." },
+        { id: "p1-saka-4", k: "say", t: "Haluamme olla läpinäkyvin: kuntotarkastamme autot kolmannella osapuolella." },
+        { id: "p1-saka-5", k: "say", t: "Klousaa: \u201dKuulostaako tämä tapa teille hyvältä?\u201d" }
+      ]},
+      { id: "p1-vahv", title: "Vahvista ostopäätös", items: [
+        { id: "p1-vahv-1", k: "say", t: "Autoillamme on nyt kova kysyntä. Jos auto on teille sopiva, kannattaa olla valmis tekemään päätös nopeasti." },
+        { id: "p1-vahv-2", k: "q", t: "Varmista: ymmärtääkö asiakas kilpailutilanteen ja onko valmis nopeaankin päätökseen?" },
+        { id: "p1-vahv-3", k: "say", t: "Klousaa: \u201dJos saan sopivan paketin kasaan, tehdäänkö kaupat?\u201d" }
+      ]},
+      { id: "p1-paketti", title: "Puhelun lopetus", items: [
+        { id: "p1-paketti-1", k: "q", t: "Miten toimitus sopii parhaiten: toimitus vai nouto?" },
         { id: "p1-paketti-3", k: "q", t: "Onko tässä vaiheessa kaikki selvää? Onko tullut jotain kysyttävää?" },
-        { id: "p1-paketti-h1", k: "h", t: "Päätä puhelu 1 positiivisesti ja hymyillen" },
-        { id: "p1-paketti-4", k: "say", t: "Palaan teille asiaan 15 minuutin kuluttua ratkaisun kanssa." },
+        { id: "p1-paketti-4", k: "say", t: "\u201dHei, sopiiko että olen teihin yhteydessä 15–30 minuutin sisällä. Katson mahdollisimman nopeasti kerrasta sellaisen paketin, että päästään kaupoille. Pyrin olemaan nopea, että auto ei mene odotellessa alta.\u201d" },
         { id: "p1-paketti-5", k: "tip", t: "Sovi tarkka takaisinsoittoaika!" }
       ]}
     ]},
     { id: "p2", title: "Puhelu 2", steps: [
-      { id: "p2-avaus", title: "Puhelun avaus ja alustus", items: [
-        { id: "p2-avaus-1", k: "tip", t: "Aloita puhelu positiivisesti, luontevana jatkumona edellisen puhelun päättämiselle." },
-        { id: "p2-avaus-2", k: "q", t: "Luo tarjoukselle positiivinen alustus: oliko jotain selvitettäviä asioita, joihin kannattaa palata heti? (esim. onko meidän autossa jakopää tms. tehty)" }
+      { id: "p2-avaus", title: "Puhelun avaus", items: [
+        { id: "p2-avaus-1", k: "tip", t: "Aloita positiivisesti, luontevana jatkumona edelliselle puhelulle." },
+        { id: "p2-avaus-2", k: "q", t: "Onko auki asioita, joihin kannattaa palata heti? (esim. onko jakopää tehty)" }
       ]},
-      { id: "p2-tarjous", title: "Tarjouksen ja ratkaisun esittäminen", items: [
-        { id: "p2-tarjous-1", k: "q", t: "Kertaus myytävästä autosta, välihyväksytys että tämä auto sopii asiakkaalle + yrityksesi tapa tehdä kauppaa -kertaus (jos tarve)." },
-        { id: "p2-tarjous-2", k: "kv", t: "Kuukausierä", v: "250–300 €/kk" },
-        { id: "p2-tarjous-3", k: "kv", t: "Väliraha", v: "" },
+      { id: "p2-tarjous", title: "Esittele paketti", sub: "Käy kerrasta koko paketti läpi, millä kauppa tehdään", items: [
+        { id: "p2-tarjous-0", k: "tip", t: "Käy kerrasta koko paketti läpi, millä kauppa tehdään." },
+        { id: "p2-tarjous-2", k: "kv", t: "Kuukausierä", v: "" },
+        { id: "p2-tarjous-3", k: "kv", t: "Käsiraha / väliraha", v: "" },
         { id: "p2-tarjous-4", k: "kv", t: "Toimitusaikataulu", v: "" },
-        { id: "p2-tarjous-5", k: "q", t: "Kaupan sisältö: ratkaistavat asiat + integroidut palvelut." },
-        { id: "p2-tarjous-6", k: "say", t: "Miltä vaikuttaa? Tehdään tästä kaupat?" },
-        { id: "p2-tarjous-7", k: "say", t: "Saatte tästä unelmienne auton suoraan ajoon!" }
+        { id: "p2-tarjous-5", k: "q", t: "Kaupan sisältö: vaihtoauto, rahoitus ja palvelut." },
+        { id: "p2-tarjous-6", k: "say", t: "\u201dMiltä vaikuttaa? Tehdään tästä kaupat?\u201d" }
       ]},
-      { id: "p2-vasta", title: "Vastaväitteiden kumoaminen", items: [
-        { id: "p2-vasta-1", k: "q", t: "Tarve – tuote – hinta" },
-        { id: "p2-vasta-2", k: "q", t: "Ymmärrä – oikaise – hyväksytä" },
+      { id: "p2-hilj", title: "Hiljaisuus", items: [
+        { id: "p2-hilj-1", k: "tip", t: "Ole hiljaa. Odota, että asiakas vastaa – anna hänen sanoa ei." },
+        { id: "p2-hilj-2", k: "tip", t: "Oleta vastaväitteitä: ne kuuluvat kauppaan. Kuuntele, älä keskeytä." }
+      ]},
+      { id: "p2-vasta", title: "Kertaa", sub: "Käy vastaväitteen jälkeen asiat läpi järjestyksessä", items: [
+        { id: "p2-vasta-1", k: "say", t: "1. Tarve → \u201dSehän oli tämä.\u201d" },
+        { id: "p2-vasta-2", k: "say", t: "2. Tuote → \u201dSehän oli ok.\u201d" },
+        { id: "p2-vasta-6", k: "say", t: "3. Kuukausierä → \u201dPäästiin tavoitteeseen.\u201d" },
+        { id: "p2-vasta-7", k: "say", t: "4. Hinta → Avataan yhdessä myytävän auton markkina." },
+        { id: "p2-vasta-8", k: "say", t: "5. Hinta → Avataan yhdessä vaihtoauton markkina." },
         { id: "p2-vasta-3", k: "tip", t: "Kysy kauppaa vähintään VIISI (5) kertaa!" },
-        { id: "p2-vasta-4", k: "q", t: "Selvitä aktiivisesti kysymällä: mistä kaupanteko on kiinni? Miten päästään kaupoille?" },
-        { id: "p2-vasta-5", k: "q", t: "Jos kauppaa ei tule suoraan, sovi uusi aika, milloin asiaan palataan. Kysy, onko jotain, mitä voit tehdä, jotta päätöksen tekeminen on helpompaa." }
+        { id: "p2-vasta-4", k: "q", t: "Mistä kaupanteko on kiinni? Miten päästään kaupoille?" }
+      ]},
+      { id: "p2-peri", title: "Periaate", items: [
+        { id: "p2-peri-1", k: "say", t: "\u201dArvostan sun kaupankäyntitaitoja. Meillä molemmilla on selvästi periaatteet. Oon kerrasta katsonut paketin, millä pääsen tekemään kaupat. Jos päästäis kahdestaan jonkinlaiseen kompromissiin, voisin vielä yrittää neuvotella myyntipäälliköltä meille tästä kaupan.\u201d" },
+        { id: "p2-vasta-5", k: "q", t: "Jos kauppaa ei tule nyt, sovi tarkka uusi aika. Mitä voin tehdä, jotta päätös on helpompi?" }
       ]}
     ]}
   ];
@@ -5111,25 +5125,33 @@
   // tallentuvat tarjoukselle (rp, selväkielinen), asiakkaan vastaukset ja tarpeet salattuina lisätietoihin (rd).
   //   rp = { s: kohdan id, l: kierrokset, a: kysytty kauppaa, o: [vastaväitteet], kd: [kumottujen indeksit], acc: [hyväksytyt kohdat], ok: [hyväksytetyt tarpeet] }
   //   rd = { n: { kohdan id: vastaus }, nd: [tarpeet], nt: vapaa teksti, ot: [{ k, t, r }] }  (ot on samassa järjestyksessä kuin rp.o)
-  var RD_SHORT = { "p1-valm": "Valmistelu", "p1-ensi": "Kohtaaminen", "p1-tarve": "Tarvekartoitus", "p1-esit": "Esittely", "p1-vaihto": "Vaihtoauto",
-    "p1-paketti": "Tarjouspaketti", "p2-avaus": "Avaus", "p2-tarjous": "Tarjous", "p2-vasta": "Klousaus", "rd-loppu": "Kauppa / ei kauppaa" };
+  var RD_SHORT = { "p1-valm": "Valmistelu", "p1-ensi": "Kohtaaminen", "p1-tarve": "Tarve", "p1-esit": "Tuote", "p1-vaihto": "Vaihtoauto",
+    "p1-saka": "SAKA", "p1-vahv": "Vahvista", "p1-paketti": "Lopetus", "p2-avaus": "Avaus", "p2-tarjous": "Esittele", "p2-hilj": "Hiljaisuus",
+    "p2-vasta": "Kertaa", "p2-peri": "Periaate", "rd-loppu": "Kauppa / ei kauppaa" };
   // Muistilistamuoto: lyhyt avainsana jokaiselle rungon kohdalle. Koko teksti saa näkyviin valinnalla.
   var RD_MEMO = {
+    "p1-tarve-p": "Päättäjät?", "p1-tarve-k": "Mihin käyttöön?", "p1-tarve-ka": "Käsiraha: tililtä vai rahoitus?", "p1-tarve-kl": "Klousaa tarve",
+        "p1-saka-1": "Hinnat kilpailukykyiset", "p1-saka-2": "Nopea kierto, kaupat etänä", "p1-saka-3": "200 € etumaksu", "p1-saka-4": "Kuntotarkastus 3. osapuoli", "p1-saka-5": "Klousaa: kuulostaako hyvältä?",
+    "p1-vahv-1": "Kova kysyntä – päätä nopeasti", "p1-vahv-2": "Ymmärtääkö kilpailutilanteen?", "p1-vahv-3": "Klousaa: tehdäänkö kaupat?",
+    "p2-tarjous-0": "Koko paketti kerralla",
+    "p2-hilj-1": "Ole hiljaa – odota vastausta", "p2-hilj-2": "Oleta vastaväitteitä",
+    "p2-vasta-6": "KK-erä → päästiin tavoitteeseen", "p2-vasta-7": "Hinta → myytävän auton markkina", "p2-vasta-8": "Hinta → vaihtoauton markkina",
+    "p2-peri-1": "Periaate-repliikki",
     "p1-valm-1": "Tunne myytävä auto", "p1-valm-2": "Miksi itse ostaisin tämän?",
     "p1-ensi-1": "Energia ja positiivisuus", "p1-ensi-2": "Paikkakunta? Toimitus vai nouto?", "p1-ensi-3": "Small talk paikkakunnasta", "p1-ensi-4": "Kerro kaupanteon kulku",
-    "p1-tarve-1": "Nykyinen auto? Vaihtoon?", "p1-tarve-2": "Kauanko ollut?", "p1-tarve-3": "Mitä arvostaa nykyisessä?", "p1-tarve-4": "Mitä puuttuu?",
-    "p1-tarve-5": "Nykyinen kk-erä?", "p1-tarve-6": "Etsinyt kauan? Valmis päättämään? Sopiva kk-erä?", "p1-tarve-7": "Toivotut varusteet? Mikä tässä kiinnosti?",
+    "p1-tarve-1": "Nykyinen auto? Vaihtoon?", "p1-tarve-2": "Kauanko ollut?", "p1-tarve-3": "Mitä arvostaa nykyisessä?", "p1-tarve-4": "Mitä jää kaipaamaan?",
+    "p1-tarve-5": "Nykyinen kk-erä?", "p1-tarve-6": "Sopiva kk-erä?", "p1-tarve-7": "Mitä toivoo uudelta?",
     "p1-tarve-8": "Tiedä ostopäätöksen ehdot",
-    "p1-esit-1": "Painota asiakkaalle tärkeitä", "p1-esit-2": "Onko auto vapaana?", "p1-esit-3": "Vanteet ja renkaat → hyväksytä", "p1-esit-4": "Kori ja yleisilme → hyväksytä",
-    "p1-esit-5": "Sisusta → hyväksytä", "p1-esit-6": "Huollot ja jakopää → hyväksytä", "p1-esit-7": "Myyntivaltit, fiilis ylös!", "p1-esit-8": "Auto hyväksytty? Kysyttävää?",
+    "p1-esit-1": "Vastaako tarvetta?", "p1-esit-2": "Onko auto vapaana?", "p1-esit-3": "Vanteet ja renkaat → hyväksytä", "p1-esit-4": "Kunto, painota ominaisuuksia",
+    "p1-esit-5": "Sisusta → hyväksytä", "p1-esit-6": "Huollot ja jakopää → hyväksytä", "p1-esit-7": "Myy auto – ole automyyjä!", "p1-esit-8": "Klousaa: vastaako auto?",
     "p1-vaihto-1": "Vaihtoauto mielellään!", "p1-vaihto-2": "Kori: moitittavaa?", "p1-vaihto-3": "Lasit ja tuulilasi?", "p1-vaihto-4": "Renkaat ja vanteet (kesä/talvi)?",
     "p1-vaihto-5": "Sisusta: ehjä, siisti, hajuton?", "p1-vaihto-6": "Tekniikka toimii?", "p1-vaihto-7": "Edellinen huolto?", "p1-vaihto-8": "Seuraava huolto?",
     "p1-vaihto-9": "Jakopää tehty?", "p1-vaihto-10": "Katsastus? (Trafi)", "p1-vaihto-11": "Myyntikunnossa?", "p1-vaihto-12": "Ajettavuus: poikkeamia?",
     "p1-vaihto-13": "Muuta jälleenmyyntiin vaikuttavaa?", "p1-vaihto-14": "Hyvää myytävää, otetaan mielellään!",
-    "p1-paketti-1": "Toimitus vai nouto?", "p1-paketti-2": "Sopiva kk-erä?", "p1-paketti-3": "Kaikki selvää? Kysyttävää?", "p1-paketti-4": "Palaan 15 min päästä ratkaisun kanssa", "p1-paketti-5": "Sovi tarkka soittoaika!",
+    "p1-paketti-1": "Toimitus vai nouto?", "p1-paketti-2": "Sopiva kk-erä?", "p1-paketti-3": "Kaikki selvää? Kysyttävää?", "p1-paketti-4": "15–30 min, paketti kerralla, auto ei mene alta", "p1-paketti-5": "Sovi tarkka soittoaika!",
     "p2-avaus-1": "Positiivinen jatkumo", "p2-avaus-2": "Avoimet asiat heti alkuun",
-    "p2-tarjous-1": "Auton kertaus + välihyväksytys", "p2-tarjous-5": "Kaupan sisältö + palvelut", "p2-tarjous-6": "Miltä vaikuttaa? Tehdäänkö kaupat?", "p2-tarjous-7": "Unelmien auto suoraan ajoon!",
-    "p2-vasta-1": "Tarve – tuote – hinta", "p2-vasta-2": "Ymmärrä – oikaise – hyväksytä", "p2-vasta-3": "Kysy kauppaa 5 kertaa!", "p2-vasta-4": "Mistä kauppa on kiinni?", "p2-vasta-5": "Ei kauppaa → sovi uusi aika"
+    "p2-tarjous-1": "Auton kertaus + välihyväksytys", "p2-tarjous-5": "Kaupan sisältö + palvelut", "p2-tarjous-6": "Tehdäänkö kaupat?", "p2-tarjous-7": "Unelmien auto suoraan ajoon!",
+    "p2-vasta-1": "Tarve → sehän oli tämä", "p2-vasta-2": "Tuote → sehän oli ok", "p2-vasta-3": "Kysy kauppaa 5 kertaa!", "p2-vasta-4": "Mistä kauppa on kiinni?", "p2-vasta-5": "Ei kauppaa → sovi uusi aika"
   };
   var RD_NEEDS = [
     { k: "kk", t: "Kuukausierä" }, { k: "kasi", t: "Käsiraha / väliraha" }, { k: "vaihto", t: "Vaihtoauton hyvitys" },
@@ -5152,7 +5174,7 @@
 
   function rdStageKind(st) {
     if (st.id === "rd-loppu") return "end";
-    return st.id === "p2-vasta" ? "close" : (st.id === "p1-esit" || st.id === "p2-tarjous") ? "acc" : "ask";
+    return (st.id === "p2-vasta" || st.id === "p2-peri") ? "close" : (st.id === "p1-esit" || st.id === "p1-saka" || st.id === "p1-vahv" || st.id === "p2-tarjous") ? "acc" : "ask";
   }
   function rdStageName(st) { return RD_SHORT[st.id] || st.title; }
   var RD_END = { id: "rd-loppu", title: "Kauppa vai ei kauppaa", items: [] };
@@ -5171,7 +5193,13 @@
     out.push({ call: "p2", stage: RD_END, item: { id: "rd-loppu-1", k: "end", t: "Kauppa vai ei kauppaa?", s: "Kauppa vai ei kauppaa?" }, hdr: null });
     return out;
   }
+  // Rungon päivityksessä poistettujen kohtien tunnisteet → lähin uusi kohta (tarjouksille tallennettu sijainti säilyy).
+  var RD_IDMAP = { "p1-ensi-3": "p1-ensi-2", "p1-ensi-4": "p1-ensi-2", "p1-tarve-2": "p1-tarve-1", "p1-tarve-3": "p1-tarve-4",
+    "p1-tarve-5": "p1-tarve-6", "p1-tarve-8": "p1-tarve-kl", "p1-esit-2": "p1-esit-1", "p1-esit-3": "p1-esit-4", "p1-esit-5": "p1-esit-4",
+    "p1-esit-6": "p1-esit-4", "p1-paketti-2": "p1-paketti-1", "p2-tarjous-1": "p2-tarjous-0", "p2-tarjous-7": "p2-tarjous-6" };
+  function rdId(id) { return RD_IDMAP[id] || id; }
   function rdStageOfItem(itemId) {
+    itemId = rdId(itemId);
     if (itemId === "rd-loppu-1") return RD_END;
     var st = rdSteps().filter(function (x) { return x.item.id === itemId; })[0];
     return st ? st.stage : null;
@@ -5250,7 +5278,7 @@
     top.querySelector("#rkEditBtn").addEventListener("click", function () { rk.editing = true; rk.editStep = null; rk.resetArmed = false; render(); window.scrollTo(0, 0); });
 
     var rp = rdRp(r), det = rdDet(r);
-    var pos = r ? Math.max(steps.findIndex(function (x) { return x.item.id === rp.s; }), 0) : Math.min(rd.idx, N - 1);
+    var pos = r ? Math.max(steps.findIndex(function (x) { return x.item.id === rdId(rp.s); }), 0) : Math.min(rd.idx, N - 1);
     var done = r && r.o.closed;
 
     // Tie
