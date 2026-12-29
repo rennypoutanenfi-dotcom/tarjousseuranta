@@ -1,0 +1,3 @@
+import viestibotti
+
+viestibotti.main()
