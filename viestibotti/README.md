@@ -11,20 +11,27 @@ Sinä hyväksyt jokaisen viestin, ja se lähtee omasta WhatsApp Businessistasi t
   netin yli, kuten itse kirjoittamasi viestinkin.
 - Levylle jää vain puhelinnumero tai sähköposti ja aika, jottei sama asiakas saa viestiä kahdesti. Merkintä poistuu
   90 päivän jälkeen. Estolista säilyy. Raporttia ei tallenneta.
-- **Laita Windowsin leikepöydän synkronointi pois päältä** (Asetukset > Järjestelmä > Leikepöytä).
-  Muuten Windows voi kopioida raportin Microsoft-tilillesi. Poista myös leikepöydän historia käytöstä.
+- **Laita Macin Handoff pois päältä** (Järjestelmäasetukset > Yleiset > AirDrop ja Handoff). Muuten kopioitu
+  raportti voi näkyä myös muilla Apple-laitteillasi. Jos käytät leikepöydän historiaa tai
+  leikepöytäsovellusta, poista sekin käytöstä.
 
-## Käyttöönotto (Windows)
+## Käyttöönotto (Mac)
 
-1. Asenna Python 3.11 tai uudempi (python.org) ja WhatsApp Microsoft Storesta. Yhdistä WhatsApp
-   puhelimesi WhatsApp Businessiin: puhelimessa Yhdistetyt laitteet > Yhdistä laite.
-2. Kopioi tämä kansio koneelle ja kaksoisnapsauta `Viestibotti.pyw`.
-3. Paina **Asetukset ja viestit**. Kirjoita nimesi tiedostoon `asetukset.toml` ja muokkaa viestit
-   (`whatsapp.txt`, `sahkoposti.txt`). Kentät: `{ etunimi}`, `{nimi}`, `{auto}`.
+1. Asenna uusin Python osoitteesta python.org. Macin oma Python on liian vanha.
+2. Asenna WhatsApp App Storesta. Yhdistä se puhelimesi WhatsApp Businessiin: puhelimessa
+   Yhdistetyt laitteet > Yhdistä laite.
+3. Pura zip ja kaksoisnapsauta `Viestibotti.command`. Ensimmäisellä kerralla Mac todennäköisesti estää
+   avaamisen: valitse Järjestelmäasetukset > Tietosuoja ja suojaus > Avaa silti.
+4. Paina **Asetukset ja viestit**. Kolme tiedostoa avautuu TextEditiin: kirjoita nimesi tiedostoon
+   `asetukset.toml` (kohta `myyja`) ja muokkaa viestit (`whatsapp.txt`, `sahkoposti.txt`). Tallenna Cmd+S.
+   Kentät: `{ etunimi}`, `{nimi}`, `{auto}`.
+5. Sähköposti aukeaa Macin oletusohjelmaan. Sen voi vaihtaa Mail-sovelluksen asetuksista.
+
+Windowsissa käynnistys on `Viestibotti.pyw`. Laita siellä leikepöydän synkronointi ja historia pois päältä.
 
 ## Joka päivä
 
-1. Avaa Alkalissa Tilaussopimukset > Päiväraportti ja paina Ctrl+A, Ctrl+C.
+1. Avaa Alkalissa Tilaussopimukset > Päiväraportti ja paina Cmd+A, Cmd+C.
 2. Viestibotissa **Hae kopioitu raportti**. Vertaa asiakasmäärää raporttiin.
 3. Lue viesti, muokkaa tarvittaessa ja paina **Hyväksy ja avaa WhatsAppissa**. Viesti on valmiina oikeassa
    keskustelussa: paina Enter. Seuraava asiakas on jo valittuna.

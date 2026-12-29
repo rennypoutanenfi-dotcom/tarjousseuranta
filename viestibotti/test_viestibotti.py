@@ -88,6 +88,23 @@ def test_ikkuna_hyvaksynta_ei_tuplia_ja_esto(koti, monkeypatch):
     juuri.destroy()
 
 
+def test_kaarevat_lainausmerkit(koti):
+    f = koti / "asetukset.toml"
+    f.write_text(f.read_text(encoding="utf-8").replace('"Testi Myyjä"', "”Testi Myyjä”"), encoding="utf-8")
+    assert v.lue_asetukset()["myyja"] == "Testi Myyjä"
+
+
+def test_mac_komennot(koti, monkeypatch):
+    ajetut = []
+    monkeypatch.setattr(v, "MAC", True)
+    monkeypatch.setattr(v.sys, "platform", "darwin")
+    monkeypatch.setattr(v.subprocess, "run", lambda k, **_: ajetut.append(k))
+    v.avaa_ohjelma("whatsapp://send?phone=1&text=a")
+    v.Ikkuna.kansio(None)
+    assert ajetut[0] == ["open", "whatsapp://send?phone=1&text=a"]
+    assert ajetut[1][:2] == ["open", "-e"] and len(ajetut[1]) == 5
+
+
 def test_ei_verkkokirjastoja():
     sallitut = {"csv", "dataclasses", "datetime", "io", "os", "pathlib", "re", "shutil", "sqlite3",
                 "subprocess", "sys", "tkinter", "tomllib", "urllib.parse"}

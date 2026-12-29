@@ -20,6 +20,8 @@ from urllib.parse import quote
 
 KOTI = Path.home() / ".viestibotti"
 MALLIT = Path(__file__).parent / "mallit"
+MAC = sys.platform == "darwin"
+KOPIOINTI = "Cmd+A ja Cmd+C" if MAC else "Ctrl+A ja Ctrl+C"
 
 
 class Virhe(Exception):
@@ -123,7 +125,9 @@ def alusta():
 
 def lue_asetukset():
     try:
-        c = tomllib.loads((KOTI / "asetukset.toml").read_text(encoding="utf-8-sig"))
+        teksti = (KOTI / "asetukset.toml").read_text(encoding="utf-8-sig")
+        # Macin TextEdit voi vaihtaa suorat lainausmerkit kaareviksi.
+        c = tomllib.loads(re.sub("[“”„]", '"', teksti))
     except tomllib.TOMLDecodeError as e:
         raise Virhe(f"asetukset.toml on rikki: {e}")
     if c["myyja"] == "TÄYTÄ":
@@ -192,7 +196,7 @@ def poimi(teksti, c):
             break
     else:
         raise Virhe("Päiväraportin otsikkoriviä ei löytynyt. Kopioi koko raportti otsikoineen "
-                    "(Ctrl+A, Ctrl+C) tai lisää raportin otsikot asetusten kohtaan [sarakkeet].")
+                    f"({KOPIOINTI}) tai lisää raportin otsikot asetusten kohtaan [sarakkeet].")
     for kentta, i in s.items():
         if len(i) > 1 and kentta != "auto":
             raise Virhe(f"Kentälle '{kentta}' sopii monta saraketta: {[otsikot[x] for x in i]}. "
@@ -264,7 +268,7 @@ def avaa_ohjelma(osoite):
         if sys.platform == "win32":
             os.startfile(osoite)
         else:
-            subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", osoite], check=True)
+            subprocess.run(["open" if MAC else "xdg-open", osoite], check=True)
     except (OSError, subprocess.CalledProcessError):
         raise Virhe("Ohjelma ei auennut. Onko WhatsApp / sähköpostiohjelma asennettu ja oletuksena?")
 
@@ -285,7 +289,7 @@ class Ikkuna:
         ttk.Button(yla, text="Hae kopioitu raportti", command=self.leikepoyta).pack(side="left")
         ttk.Button(yla, text="Avaa CSV-tiedosto", command=self.tiedosto).pack(side="left", padx=6)
         ttk.Button(yla, text="Asetukset ja viestit", command=self.kansio).pack(side="left")
-        self.tilanne = ttk.Label(yla, text="Avaa Alkalin päiväraportti, paina Ctrl+A ja Ctrl+C, ja hae se tähän.")
+        self.tilanne = ttk.Label(yla, text=f"Avaa Alkalin päiväraportti, paina {KOPIOINTI}, ja hae se tähän.")
         self.tilanne.pack(side="left", padx=12)
 
         ala = ttk.Frame(juuri, padding=(10, 0, 10, 10))
@@ -325,6 +329,8 @@ class Ikkuna:
             return self.virhe("Leikepöydällä ei ole tekstiä.")
         if self.lataa(teksti):
             self.juuri.clipboard_clear()  # asiakastiedot eivät jää leikepöydälle
+            if MAC:
+                subprocess.run(["pbcopy"], input=b"")
 
     def tiedosto(self):
         from tkinter import filedialog
@@ -340,8 +346,10 @@ class Ikkuna:
     def kansio(self):
         if sys.platform == "win32":
             os.startfile(KOTI)
+        elif MAC:  # .toml-tiedostolla ei ole Macissa oletusohjelmaa, ja kansio on piilossa
+            subprocess.run(["open", "-e", *(str(KOTI / f.name) for f in MALLIT.iterdir())])
         else:
-            subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", str(KOTI)])
+            subprocess.run(["xdg-open", str(KOTI)])
 
     def lataa(self, teksti):
         try:
