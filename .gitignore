@@ -1,0 +1,6 @@
+# Videot ja editorin työkansiot eivät kuulu julkiseen repoon
+*.mov
+*.mp4
+*.MOV
+*.MP4
+__pycache__/
