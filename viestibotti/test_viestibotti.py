@@ -24,19 +24,19 @@ def koti(tmp_path, monkeypatch):
     monkeypatch.setattr(v, "KOTI", tmp_path)
     v.alusta()
     f = tmp_path / "asetukset.toml"
-    f.write_text(f.read_text(encoding="utf-8").replace("TÄYTÄ\"", "Testi Myyjä\"", 1), encoding="utf-8")
+    f.write_text(f.read_text(encoding="utf-8").replace('myyja = "*"', 'myyja = "Testi Myyjä"'), encoding="utf-8")
     return tmp_path
 
 
 def test_raportista_viesteiksi(koti):
     c = v.lue_asetukset()
     asiakkaat, _ = v.poimi(RAPORTTI, c)
-    viestit, huomiot = v.suunnittele(asiakkaat, c, v.Loki(koti / "l.db"))
-    assert [(x.kanava, x.kenelle) for x in viestit] == [
-        ("whatsapp", "358401234567"), ("sahkoposti", "maija@example.com"), ("sahkoposti", "firma@example.com")]
+    viestit, _ = v.suunnittele(asiakkaat, c, v.Loki(koti / "l.db"))
+    assert [(x.kanava, x.kenelle, x.tila) for x in viestit] == [
+        ("whatsapp", "358401234567", "odottaa"), ("sahkoposti", "maija@example.com", "odottaa"),
+        ("whatsapp", "", "puuttuu"), ("sahkoposti", "firma@example.com", "odottaa")]
     assert "Moikka Maija!" in viestit[0].teksti and "Skoda Octavia (ABC-123)" in viestit[0].teksti
-    assert viestit[2].teksti.startswith("Moikka!") and viestit[2].otsikko == "Kiitos kaupoista!"
-    assert any("Firma Oy" in h for h in huomiot)
+    assert viestit[3].teksti.startswith("Moikka!") and viestit[3].otsikko == "Kiitos kaupoista!"
     q = parse_qs(urlparse(v.linkki(viestit[0])).query)
     assert q == {"phone": ["358401234567"], "text": [viestit[0].teksti]}
     q = parse_qs(urlparse(v.linkki(viestit[1])).query)
@@ -76,7 +76,7 @@ def test_ikkuna_hyvaksynta_ei_tuplia_ja_esto(koti, monkeypatch):
     assert ikkuna.valittu == 1
     ikkuna.lataa(RAPORTTI)  # sama raportti uudelleen
     juuri.update()
-    assert [x.kanava for x in ikkuna.viestit] == ["sahkoposti", "sahkoposti"]
+    assert [x.kanava for x in ikkuna.viestit] == ["sahkoposti", "whatsapp", "sahkoposti"]
     ikkuna.hyvaksy()
     ikkuna.lista.selection_set("0")
     ikkuna.nayta()
@@ -84,7 +84,7 @@ def test_ikkuna_hyvaksynta_ei_tuplia_ja_esto(koti, monkeypatch):
     assert ikkuna.viestit[0].tila == "odottaa"
     ikkuna.esta()
     ikkuna.lataa(RAPORTTI)
-    assert [x.kenelle for x in ikkuna.viestit] == ["firma@example.com"]
+    assert [x.kenelle for x in ikkuna.viestit] == ["", "firma@example.com"]
     juuri.destroy()
 
 
@@ -103,6 +103,72 @@ def test_mac_komennot(koti, monkeypatch):
     v.Ikkuna.kansio(None)
     assert ajetut[0] == ["open", "whatsapp://send?phone=1&text=a"]
     assert ajetut[1][:2] == ["open", "-e"] and len(ajetut[1]) == 5
+
+
+LISTA = "Asiakas\tRekisterinumero\nEsimerkki Maija\tABC-123\nVieras Ville\tGHI-789\n"
+SOPIMUS = """Tilaussopimus 0012345 29.12.2026
+Myyjä: Testi Myyjä, 040 999 8888, testi@liike.example
+Ostaja: Maija Esimerkki   Puh. 040 123 4567   maija@example.com
+Tilinumero FI21 1234 5600 0007 85  Hinta 23 900,00
+Ajoneuvo abc123, vaihtoauto XYZ-1
+"""
+OMAT = ["0409998888", "@liike.example"]
+
+
+def sopimusviestit(koti):
+    c = v.lue_asetukset() | {"myyja": "*"}
+    loki = v.Loki(koti / "l.db")
+    return v.suunnittele(v.poimi(LISTA, c)[0], c, loki)[0], loki
+
+
+def test_sopimus_oikealle_asiakkaalle(koti):
+    viestit, loki = sopimusviestit(koti)
+    assert {x.tila for x in viestit} == {"puuttuu"}
+    assert v.liita_sopimus("jotain ihan muuta", viestit, OMAT, loki) is None
+    v.liita_sopimus(SOPIMUS, viestit, OMAT, loki)
+    assert [(x.kenelle, x.tila) for x in viestit] == [
+        ("358401234567", "odottaa"), ("maija@example.com", "odottaa"), ("", "puuttuu"), ("", "puuttuu")]
+
+
+def test_monesta_numerosta_ei_arvata(koti):
+    viestit, loki = sopimusviestit(koti)
+    v.liita_sopimus(SOPIMUS, viestit, [], loki)
+    assert [(x.kenelle, x.tila, len(x.ehdokkaat)) for x in viestit[:2]] == [("", "valitse", 2)] * 2
+
+
+def test_vaara_nimi_ei_kelpaa(koti):
+    viestit, loki = sopimusviestit(koti)
+    with pytest.raises(v.Virhe, match="ei täsmää"):
+        v.liita_sopimus(SOPIMUS.replace("Maija", "Minna"), viestit, OMAT, loki)
+    assert {x.tila for x in viestit} == {"puuttuu"}
+
+
+def test_ikkuna_poimii_kopioidun_sopimuksen(koti, monkeypatch):
+    import tkinter as tk
+    avatut, virheet = [], []
+    monkeypatch.setattr(v, "avaa_ohjelma", avatut.append)
+    monkeypatch.setattr(v.Ikkuna, "virhe", lambda self, e: virheet.append(str(e)))
+    f = koti / "asetukset.toml"
+    f.write_text(f.read_text(encoding="utf-8").replace('myyja = "Testi Myyjä"', 'myyja = "*"'), encoding="utf-8")
+    juuri = tk.Tk()
+    ikkuna = v.Ikkuna(juuri, v.Loki(koti / "l.db"))
+    ikkuna.lataa(LISTA)
+    ikkuna.lista.selection_set("0")
+    ikkuna.nayta()
+    ikkuna.hyvaksy()
+    assert virheet and not avatut  # ilman vastaanottajaa ei avata
+    juuri.clipboard_clear()
+    juuri.clipboard_append(SOPIMUS)
+    juuri.after(1200, juuri.quit)
+    juuri.mainloop()
+    assert ikkuna.viestit[0].tila == "valitse"
+    assert ikkuna.lue_leikepoyta() == ""
+    ikkuna.kenelle.set("358401234567")
+    ikkuna.hyvaksy()
+    assert len(avatut) == 1 and "phone=358401234567&" in avatut[0]
+    ikkuna.lataa(LISTA)  # hoidettua kauppaa ei kysytä uudelleen
+    assert [(x.asiakas.rek, x.kanava) for x in ikkuna.viestit][0] == ("ABC-123", "sahkoposti")
+    juuri.destroy()
 
 
 def test_ei_verkkokirjastoja():

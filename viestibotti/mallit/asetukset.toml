@@ -1,7 +1,10 @@
-# Viestibotin asetukset. Kohta, jossa lukee TÄYTÄ, pitää täyttää.
+# Viestibotin asetukset.
 
-# Nimesi täsmälleen kuten raportin myyjäsarakkeessa. "*" = kaikki raportin kaupat.
-myyja = "TÄYTÄ"
+# Jos raportissa on myyjäsarake, kirjoita tähän nimesi samalla tavalla kuin siinä. "*" = kaikki raportin kaupat.
+myyja = "*"
+# Omat ja liikkeen yhteystiedot, jotka näkyvät sopimuksissa. Näitä ei koskaan tulkita asiakkaan tiedoiksi.
+# Esim. ["040 1234567", "@liike.fi"]
+omat_tiedot = []
 # "etunimi_ensin" (Matti Meikäläinen) tai "sukunimi_ensin" (Meikäläinen Matti)
 nimen_jarjestys = "etunimi_ensin"
 

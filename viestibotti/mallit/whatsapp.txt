@@ -1,5 +1,5 @@
 Moikka{ etunimi}! Renny tässä autokaupoilta 😄
 
-Kiitos vielä kaupoista – hieno homma, että {auto} löysi uuden omistajan. Tallenna tämä numero talteen, niin tavoitat mut helposti, jos autosta tulee jotain kysyttävää.
+Kiitos vielä kaupoista – hieno homma, että auto {auto} löysi uuden omistajan. Tallenna tämä numero talteen, niin tavoitat mut helposti, jos autosta tulee jotain kysyttävää.
 
 Jäikö jotain mietityttämään jo nyt?
