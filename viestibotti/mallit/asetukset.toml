@@ -1,0 +1,23 @@
+# Viestibotin asetukset. Kohta, jossa lukee TÄYTÄ, pitää täyttää.
+
+# Nimesi täsmälleen kuten raportin myyjäsarakkeessa. "*" = kaikki raportin kaupat.
+myyja = "TÄYTÄ"
+# "etunimi_ensin" (Matti Meikäläinen) tai "sukunimi_ensin" (Meikäläinen Matti)
+nimen_jarjestys = "etunimi_ensin"
+
+whatsapp = true
+sahkoposti = true
+# Sama vastaanottaja saa korkeintaan yhden viestin tässä ajassa.
+karenssi_paivat = 90
+
+otsikko = "Kiitos kaupoista, {etunimi}!"
+otsikko_ilman_nimea = "Kiitos kaupoista!"
+
+[sarakkeet]
+# Raportin otsikot kokonaisina (kirjainkoolla ja pisteillä ei väliä).
+nimi = ["Asiakas", "Asiakkaan nimi", "Ostaja", "Nimi"]
+puhelin = ["Puhelin", "Puhelinnumero", "Puh", "Matkapuhelin", "GSM"]
+sahkoposti = ["Sähköposti", "Sähköpostiosoite", "Email", "E-mail"]
+rekisterinumero = ["Rekisterinumero", "Rek.nro", "Reknro", "Rek", "Rekisteritunnus"]
+auto = ["Auto", "Ajoneuvo", "Merkki", "Malli", "Merkki ja malli"]
+myyja = ["Myyjä", "Myyjän nimi"]
