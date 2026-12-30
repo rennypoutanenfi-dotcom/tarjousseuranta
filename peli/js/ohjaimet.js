@@ -9,17 +9,19 @@ export class Ohjaimet {
     addEventListener('keydown', e => { if (/INPUT|TEXTAREA/.test(e.target.tagName)) return; const n = NAP[e.code]; if (n && p.ajossa()) { this.nap[n] = 1; e.preventDefault(); } });
     addEventListener('keyup', e => { const n = NAP[e.code]; if (n) this.nap[n] = 0; }); for (const t of ['blur', 'pagehide']) addEventListener(t, () => this.vapauta()); document.addEventListener('visibilitychange', () => { if (document.hidden) this.vapauta(); });
   }
-  vapauta() { for (const k in this.nap) this.nap[k] = 0; for (const k in this.kos) this.kos[k] = 0; document.querySelectorAll('#kosketus .p').forEach(b => b.classList.remove('p')); }
+  vapauta() { for (const k in this.nap) this.nap[k] = 0; for (const k in this.kos) this.kos[k] = 0; document.querySelectorAll('#kosketus .p').forEach(b => b.classList.remove('p')); this.naytaKaasu(); }
+  naytaKaasu() { $('#kaa i').style.transform = `scaleY(${this.kos.k})`; }
   lue() {
-    const { nap: n, kos: k, sy: s } = this; s.kaasu = n.k || k.k ? 1 : 0; s.jarru = n.j || k.j ? 1 : 0; s.ohj = (n.o || k.o ? 1 : 0) - (n.v || k.v ? 1 : 0); s.kasi = !!(n.h || k.h); s.anaOhj = s.anaPol = false; if (!s.ohj && this.kallPaalla() && this.kall.u) { s.ohj = this.kall.u; s.anaOhj = true; }
+    const { nap: n, kos: k, sy: s } = this; s.kaasu = n.k ? 1 : k.k; s.jarru = n.j || k.j ? 1 : 0; s.ohj = (n.o || k.o ? 1 : 0) - (n.v || k.v ? 1 : 0); s.kasi = !!(n.h || k.h); s.anaOhj = false; s.anaPol = !n.k && k.k > 0 && k.k < 1; if (!s.ohj && this.kallPaalla() && this.kall.u) { s.ohj = this.kall.u; s.anaOhj = true; }
     const g = navigator.getGamepads?.()[0]; if (g) { const x = g.axes[0] || 0, a = g.buttons[7]?.value || 0, b = g.buttons[6]?.value || 0; if (Math.abs(x) > .08 && !s.ohj) { s.ohj = Math.sign(x) * (Math.abs(x) - .08) / .92; s.anaOhj = true; } if (a > .02 || b > .02) { s.anaPol = !s.kaasu && !s.jarru; s.kaasu = Math.max(s.kaasu, a); s.jarru = Math.max(s.jarru, b); } s.kasi ||= !!g.buttons[0]?.pressed; }
     return s;
   }
   // --- kosketus: jokaisella sormella oma osoittimensa, joten kaikkea voi painaa yhtä aikaa ---
   kosketus() {
     for (const [id, k] of [['vas', 'v'], ['oik', 'o'], ['kas', 'h'], ['kaa', 'k'], ['jar', 'j']]) {
-      const b = $('#' + id); let sormi = null; b.addEventListener('pointerdown', e => { e.preventDefault(); if (sormi !== null) return; sormi = e.pointerId; try { b.setPointerCapture(sormi); } catch { } b.classList.add('p'); this.kos[k] = 1; });
-      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (e.pointerId !== sormi) return; sormi = null; b.classList.remove('p'); this.kos[k] = 0; });
+      const b = $('#' + id); let sormi = null, y0 = 0; b.addEventListener('pointerdown', e => { e.preventDefault(); if (sormi !== null) return; sormi = e.pointerId; try { b.setPointerCapture(sormi); } catch { } b.classList.add('p'); this.kos[k] = 1; y0 = e.clientY; if (k === 'k') this.naytaKaasu(); });
+      if (k === 'k') b.addEventListener('pointermove', e => { if (e.pointerId !== sormi) return; if (e.clientY < y0) y0 = e.clientY; this.kos.k = 1 - rajaa((e.clientY - y0 - 10) / 80, 0, .8); this.naytaKaasu(); }); // painallus on täysi kaasu, sormen liu'utus alaspäin keventää sitä
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (e.pointerId !== sormi) return; sormi = null; b.classList.remove('p'); this.kos[k] = 0; if (k === 'k') this.naytaKaasu(); });
     }
     for (const t of ['gesturestart', 'dblclick', 'selectstart']) document.addEventListener(t, e => { if (this.p.ajossa()) e.preventDefault(); }); $('#hud').addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   }

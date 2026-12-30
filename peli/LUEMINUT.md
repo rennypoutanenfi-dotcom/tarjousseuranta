@@ -18,7 +18,9 @@ Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain
 - `js/kamerat.js`: kuusi kameraa.
 - Testit: `testit/kaikki.sh` (rinnakkain, noin 10 s) tai `node testit/ajotesti.mjs 5 15` (valitut). Vaatii Node 22:n.
 
-Ajomalli: auto liikkuu nopeusvektorinsa suuntaan, ja keula osoittaa luisukulman verran sivuun. Ohjaus muuttaa pyydettyä luisukulmaa (`drifti`): sisäänpäin syventää, lyhyt vastaohjaus loiventaa ja pidetty vastaohjaus vie auton toiselle puolelle. Ohjaus keskellä ja kaasu pohjassa luisu pysyy 28 asteessa. Kaasu ylhäällä auto suoristuu. Luisukulma ja ohjaus määräävät kaarteen jyrkkyyden, luisukulma ja kaasu vauhdin. Säädöt ovat taulukossa `DR`. Kyse on pelimallista, ei rengassimulaatiosta: auto ei pyörähdä itsestään.
+Ajomalli: auto liikkuu nopeusvektorinsa suuntaan, ja keula osoittaa luisukulman verran sivuun. Perä irtoaa kaasulla ja pidetyllä ohjauksella tai käsijarrulla (`drifti`). Luisussa `kiertyma` laskee, kuinka nopeasti kulma muuttuu: täysi kaasu kasvattaa sitä jatkuvasti, kaasun nosto ja vastaohjaus pienentävät, ohjaus luisun suuntaan ja käsijarru kasvattavat. Kulma ei siis pysy paikallaan ilman pelaajaa. Yli 80 asteessa (`DR.pyora`) auto pyörähtää, ja drifti-ketjun pisteistä menee puolet. Hitaassa vauhdissa (alle noin 40 km/h) kulma rajoittuu, jotta donitsit onnistuvat. Luisukulma ja ohjaus määräävät kaarteen jyrkkyyden, luisukulma ja kaasu vauhdin. Säädöt ovat taulukossa `DR`. Kyse on pelimallista, ei rengassimulaatiosta.
+
+Kosketusohjaus: kaasupainike antaa heti täyden kaasun, ja sormen liu'utus alaspäin keventää sitä 20 prosenttiin asti.
 
 Driftikisa: kaksi minuuttia Nummelan lentokentän pisimmällä kiitoradalla (`kentta()` ja `KISA` tiedostossa `js/peli.js`), portit vuorotellen radan reunoilla. Kisassa ei ole muuta liikennettä.
 

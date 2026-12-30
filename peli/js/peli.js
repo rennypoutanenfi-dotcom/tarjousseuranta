@@ -69,12 +69,12 @@ function lopetaKisa(valmis) {
 }
 function tapahtuma(e, hiljaa) {
   if (!e) return; if (e.t !== 'vaihto' && e.p > muisti.hae('driftiparas', 0)) muisti.pane('driftiparas', e.p); if (e.t === 'pankki') { if (!hiljaa && e.p >= 200) { viesti(arvio(e.p), '+' + luku(e.p) + ' pistettä', 1800); aani.piippi(e.p >= 4000 ? 1320 : 880, .22); } }
-  else if (e.t === 'katkesi') { if (e.p >= 200) viesti('Osuma', 'Puolet pisteistä jäi: +' + luku(e.p), 1800); } else if (e.t === 'vaihto') aani.piippi(660, .08);
+  else if (e.t === 'katkesi') { if (e.p >= 200) viesti(e.pyora ? 'Pyörähdys' : 'Osuma', 'Puolet pisteistä jäi: +' + luku(e.p), 1800); } else if (e.t === 'vaihto') aani.piippi(660, .08);
 }
 
 // --- tilat ---
 function halliin() { tila = 'halli'; aani.hiljaa(); tapahtuma(pisteet.pankkiin(), true); lopetaKisa(false); $('#hud').hidden = $('#tauko').hidden = true; $('#halli').hidden = false; ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); ennatykset(); vihjeet = 0; }
-function ajoon(k) { tila = 'ajo'; aani.alusta(); $('#halli').hidden = true; $('#hud').hidden = false; siirry(paikka); pisteet.alusta(); naytos = 0; if (k) aloitaKisa(); else { lopetaKisa(false); viesti(nimi(valittu), 'Drifta missä haluat. Pisteet alkavat, kun perä lähtee'); } document.activeElement?.blur(); }
+function ajoon(k) { tila = 'ajo'; aani.alusta(); $('#halli').hidden = true; $('#hud').hidden = false; siirry(paikka); pisteet.alusta(); naytos = 0; if (k) aloitaKisa(); else { lopetaKisa(false); viesti(nimi(valittu), kosk ? 'Vastaohjaa ajoissa. Liu\'uta kaasusormea alas, niin kaasu kevenee' : 'Hallitse luisua kaasulla ja vastaohjauksella', 4000); } document.activeElement?.blur(); }
 function tauko(p) { if (p && tila === 'ajo') { tila = 'tauko'; aani.hiljaa(); const kaukana = kisa || Math.hypot(ajo.x - kentta().x, ajo.z - kentta().z) > 1500; $('#tPaikka').textContent = kisa || !kaukana ? 'Siirry kaupunkiin' : 'Siirry lentokentälle'; $('#tauko').hidden = false; $('#tJatka').focus(); } else if (!p && tila === 'tauko') { tila = 'ajo'; $('#tauko').hidden = true; document.activeElement?.blur(); } }
 function isoKartta() {
   const e = $('#iso'); if (!e.hidden) { e.hidden = true; return; } e.hidden = false; const c = e.firstElementChild, g = c.getContext('2d'), s = c.width / (maailma.x1 - maailma.x0), X = x => (x - maailma.x0) * s, Z = z => (z - maailma.z0) * s; g.drawImage(maailma.kartta, 0, 0, c.width, c.height);
@@ -149,7 +149,7 @@ function tehosteet(dt) { // savu ja jäljet syntyvät renkaan luistotehosta, eiv
 let ed = 0, kert = 0, katuT = 0, hidas = 0;
 // Pistenäyttö: ketjun pisteet, kerroin, luisukulma ja palkki, joka näyttää, kuinka kauan ketju odottaa seuraavaa luisua
 const pn = { kerroin: 0, vaihde: '' }; function pistenaytto(dt) {
-  const p = pisteet, on = p.ketju > 20, e = $('#drifti'); if (e.hidden === on) e.hidden = !on; if (on) { $('#ketju').textContent = luku(Math.round(p.ketju)); $('#kulma').textContent = p.paalla ? Math.round(Math.abs(ajo.kulma)) + '°' : ''; $('#vara i').style.transform = `scaleX(${p.vara.toFixed(3)})`; }
+  const p = pisteet, on = p.ketju > 20, e = $('#drifti'); if (e.hidden === on) e.hidden = !on; if (on) { $('#ketju').textContent = luku(Math.round(p.ketju)); const k = Math.round(Math.abs(ajo.kulma)); $('#kulma').textContent = p.paalla ? k + '°' : ''; $('#kulma').classList.toggle('vaara', k > 50); $('#vara i').style.transform = `scaleX(${p.vara.toFixed(3)})`; }
   if (p.kerroin !== pn.kerroin) { const b = $('#kerroin'); b.textContent = '×' + p.kerroin; if (p.kerroin > pn.kerroin) { b.classList.remove('pomppu'); void b.offsetWidth; b.classList.add('pomppu'); } pn.kerroin = p.kerroin; }
   naytos += (p.yht - naytos) * Math.min(1, dt * 6); if (p.yht - naytos < 1) naytos = p.yht; const t = kisa ? `${aika(Math.max(0, kisa.t))} · ${luku(Math.round(naytos))} p` : luku(Math.round(naytos)) + ' p'; if ($('#summa').textContent !== t) $('#summa').textContent = t; $('#summa').classList.toggle('kiire', !!kisa && kisa.t < 10);
 }
@@ -157,7 +157,7 @@ function hud(dt) {
   const v = Math.hypot(ajo.vf, ajo.vl) * 3.6; $('#mittari b').textContent = Math.round(v); const ki = $('#kierros i'); ki.style.width = Math.min(100, ajo.w / AUTO.puna * 100) + '%'; ki.style.background = ajo.w > AUTO.puna * .93 ? '#ff5340' : ''; const vm = ajo.vaihde < 0 ? 'R' : String(ajo.vaihde); if (vm !== pn.vaihde) $('#vaihde').textContent = pn.vaihde = vm; pistenaytto(dt); ohjain.paivita(); katuT -= dt; if (katuT > 0) return; katuT = .2;
   const t = ajo.a.et < 3 ? ajo.a.tie : null, r = $('#raj'); $('#katu').hidden = !t?.n; if (t?.n) $('#katu').textContent = t.n; r.hidden = !t || t.c > 5; if (t) { r.textContent = t.v; r.style.transform = v > t.v + 5 ? 'scale(1.18)' : ''; }
   for (const k of maailma.kyltit) if (!loydetyt.has(k.t) && Math.hypot(k.x - ajo.x, k.z - ajo.z) < 55) { loydetyt.add(k.t); muisti.pane('paikat', [...loydetyt]); if (!kisa) { viesti(k.t, `Paikka löytyi, ${loydetyt.size} / ${maailma.kyltit.length}`); aani.piippi(880, .25); } }
-  const n = !kisa && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'Pidä kaasu pohjassa ja käännä, niin perä lähtee. Välilyönti (käsijarru) lähettää sen heti. Vastakkainen suunta vie toiselle puolelle.' : '');
+  const n = !kisa && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'Kaasu ja ohjaus tai käsijarru (välilyönti) irrottavat perän. Täysi kaasu kasvattaa kulmaa: nosta kaasua tai vastaohjaa, ennen kuin auto pyörähtää.' : '');
 }
 // heijastustaso: lähellä oleva järvi tai märkä tie auton alla
 function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : null; }
@@ -171,7 +171,7 @@ function askella(dt) {
   if (tila === 'ajo') {
     ohjain.lue();
     if (kisa && kisa.laht > 0) { const a = Math.ceil(kisa.laht); kisa.laht -= dt; if (Math.ceil(kisa.laht) !== a) aani.piippi(kisa.laht > 0 ? 520 : 1040, kisa.laht > 0 ? .15 : .5); sy.kaasu = sy.jarru = 0; } else if (kisa) kisa.t -= dt;
-    kert += dt; while (kert > 1 / 120) { talteen(); ajo.askel(1 / 120, sy); kert -= 1 / 120; } if (!kisa) liikenne.paivita(dt, ajo); tapahtuma(pisteet.paivita(dt, ajo));
+    kert += dt; while (kert > 1 / 120) { talteen(); ajo.askel(1 / 120, sy); kert -= 1 / 120; } if (!kisa) liikenne.paivita(dt, ajo); tapahtuma(pisteet.paivita(dt, ajo)); ajo.pyorahti = false;
     if (ajo.isku > 1) { aani.pamaus(ajo.isku); kamera.tarina = Math.min(1.2, ajo.isku * .09); } ajo.isku = 0; if (ajo.tarina) { kamera.tarina = Math.max(kamera.tarina, ajo.tarina * .6); aani.pamaus(ajo.tarina * 6); ajo.tarina = 0; } if (ajo.raja) { ajo.raja = false; viesti('Kartan raja', 'Nummela jää tälle puolelle'); }
     if (kisa) { // portti lasketaan, kun auto on sen kohdalla luisussa; ohi ajettu portti jää väliin
       const p = kisa.p, k = kentta(), e = ((ajo.x - p.x) * Math.sin(k.yaw) + (ajo.z - p.z) * Math.cos(k.yaw)) * kisa.d; if (Math.hypot(ajo.x - p.x, ajo.z - p.z) < KISA.sade && pisteet.paalla) { kisa.osuma++; const n = pisteet.portti(); viesti('Portti', '+' + luku(n), 900); aani.piippi(1180, .15); ohita(); } else if (e > KISA.sade) ohita(); if (kisa.t <= 0) lopetaKisa(true); }
