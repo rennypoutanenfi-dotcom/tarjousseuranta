@@ -143,7 +143,7 @@ function hud(dt) {
   const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. V vaihtaa ajotilaa, C kameraa, M avaa kartan.' : '');
 }
 // heijastustaso: lähellä oleva järvi tai märkä tie auton alla
-function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : ajo.y + .07; }
+function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : U.marka.value > 1 ? ajo.y + .07 : null; }
 function piirra(dt) { putki.piilo = [pm, jm]; putki.render(S, K, { dt, taso: heijastustaso(), auto: pelaaja, valot: valoS, yo, valotus, suunta }); }
 function kuva(t) {
   requestAnimationFrame(kuva); const dt = Math.min(.05, (t - ed) / 1000 || .016); ed = t; askella(dt); piirra(dt);

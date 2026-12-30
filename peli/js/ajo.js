@@ -16,7 +16,7 @@ const apuKayra = d => { for (let i = 1; i < APU.length; i++) if (d <= APU[i][0])
 // Normaaliajon kääntökulma nopeuden mukaan (km/h, astetta)
 const KULMA = [[0, 38], [20, 35], [50, 25], [80, 14], [120, 6.5], [160, 4], [200, 3], [250, 2.4]];
 const kulma = kmh => { for (let i = 1; i < KULMA.length; i++) if (kmh <= KULMA[i][0]) { const [a, b] = KULMA[i - 1], [c, d] = KULMA[i]; return b + (d - b) * (kmh - a) / (c - a); } return 2.4; };
-export const KOE = { en: .3, va: .5, si: .33, w: 60, kp: 1.33, ff: 1, ta: .65, rd: .5 }; // ohjauksen ominaistaajuus ja avustuksen kertoimet, rd = kiertoliikkeen vaimennus luisussa (1/s)
+export const KOE = { en: .3, va: .5, si: .33, w: 60, kp: 1.33, ff: 1, ta: .65, rd: .5, kt: .85, xd: 12 }; // ohjauksen ominaistaajuus ja avustuksen kertoimet, rd = kiertoliikkeen vaimennus luisussa (1/s), kt = ohjauksen kulma kovassa vauhdissa, xd = pidon ylittävän kiertymisen vaimennus (1/s)
 // Renkaan voimakäyrä: huippu kohdassa s = 1, sen jälkeen pito laskee vähitellen liukukitkaan
 const kayra = (s, l) => { if (s <= 1) return 2 * s / (1 + s * s); const q = 1 + (s - 1) * .45; return l + (1 - l) * 2 * q / (1 + q * q); };
 const pyora = () => ({ w: 0, k: 0, al: 0, S: 0, N: 0, Fx: 0, Fy: 0, mu: 1, T: 65, kul: 0, komp: 0, g: null, abs: 1, teho: 0, maassa: true, pinta: 'asfaltti', et: -1, jT: 80, esc: 0, ux: 0, uy: 0, Fr: 0 });
@@ -59,7 +59,7 @@ export class Ajo {
     const vasta = L > .05 && s.ohj * b > 0, lukko = o.lukko + (A.lisalukko || 0) * AS, nop = J.ohjnop * (A.ratti || 1) * (s.anaOhj ? 3 : 1), suu = s.ohj, kaan = suu * this.u < -.01;
     const Tn = (L > .05 && (kaan || vasta) ? .13 + .13 * Math.min(1, L * 1.5) : kaan ? .15 : !suu ? .17 / J.palautus : .22 + .1 * peh(15, 45, v)) / nop, vm = 1 / Tn, uvt = rajaa((suu - this.u) * 24, -vm, vm); this.uv += rajaa(uvt - this.uv, -vm * dt / .04, vm * dt / .04); this.u = rajaa(this.u + this.uv * dt, -1, 1); if (!suu && Math.abs(this.u) < .004) this.u = this.uv = 0;
     // pelaajan pyyntö: nopeuden mukaan rajattu kulma, luisussa täysi kääntövara palautuu vastaohjaukseen
-    const taulu = Math.min(kulma(v * 3.6) * AS, lukko, eteen ? 9 : Math.atan(.55 * G * o.WB / Math.max(v * v, 1))) * this.asetus.herkkyys * J.ohjherk, su = Math.sign(this.u), huippu = o.ap[0] * 1.12 + Math.max(0, bf * su), norm = v > 6 ? Math.min(taulu, huippu) : taulu; let raja = norm;
+    const taulu = Math.min(kulma(v * 3.6) * AS * (1 - (1 - KOE.kt) * peh(18, 32, v)), lukko, eteen ? 9 : Math.atan(.55 * G * o.WB / Math.max(v * v, 1))) * this.asetus.herkkyys * J.ohjherk, su = Math.sign(this.u), huippu = o.ap[0] * 1.12 + Math.max(0, bf * su), norm = v > 6 ? Math.min(taulu, huippu) : taulu; let raja = norm;
     if (L > 0 && this.u * b > 0) raja = norm + (Math.max(norm, Math.min(lukko, Math.abs(bf) + 14 * AS)) - norm) * Math.min(1, L * 1.2);
     const u2 = su * Math.pow(Math.abs(this.u), s.ratti ? 1.4 : 1.25), suora = u2 * raja; this.ohjp = u2 * norm;
     // Itsesuuntautuminen: kun ote ratista on löysä, caster kääntää pyöriä kohti etuakselin kulkusuuntaa (kaikissa tiloissa)
@@ -131,6 +131,8 @@ export class Ajo {
       const bx = Fx * cd - Fy * sd, by = Fx * sd + Fy * cd; Ff += bx; Fr += by; Mz += px * by - py * bx; Me += bx; Mr += by;
     }
     // --- kori ---
+    // Vakaus vauhdissa: auto ei voi kaartaa nopeammin kuin renkaiden pito sallii (mu g / v), joten sen ylittävä pyöriminen on heilahdusta ja vaimenee. Tasainen drifti ei ylitä rajaa.
+    { const vk = Math.hypot(vf, vr), yli = Math.abs(this.r) - 1.05 * o.mue[1] * P[2].kitka * G / Math.max(vk, 6); if (yli > 0) this.r -= Math.sign(this.r) * yli * Math.min(1, KOE.xd * peh(17, 26, vk) * Math.min(1, this.apu.vasta * 2) * h); }
     Ff -= Ns * this.sf; Fr -= Ns * this.sr; const va = Math.hypot(vf, vr), il = .6 * o.cda * va; Me -= Ns * this.sf; Mr -= Ns * this.sr; if (this.kaatunut) { Ff -= Math.sign(vf) * Math.min(.5 * W, Math.abs(vf) / h * o.massa * .2); Fr -= Math.sign(vr) * Math.min(.5 * W, Math.abs(vr) / h * o.massa * .2); }
     this.Fs += Ff - il * vf; this.Fl += Fr; const af = (Ff - il * vf) / o.massa, ar = (Fr - il * 1.8 * vr) / o.massa; this.vx += (af * fx - ar * fz) * h; this.vz += (af * fz + ar * fx) * h; this.r += Mz / o.Iz * h; this.r *= 1 - (.04 + KOE.rd * SAADOT.luisuv * this.luisu * Math.min(1, this.apu.vasta * 2)) * h; this.r = rajaa(this.r, -9, 9);
     mk += Me * o.h; mp -= Mr * o.h; mp += Ns * o.h * Math.sin(this.keik + Math.atan(this.sr)) ; this.vkall += mk / o.Iy * h; this.vkeik += mp / o.Ix * h; this.kall = rajaa(this.kall + this.vkall * h, -.75, .75); this.keik += this.vkeik * h;
