@@ -16,7 +16,7 @@ const apuKayra = d => { for (let i = 1; i < APU.length; i++) if (d <= APU[i][0])
 // Normaaliajon kääntökulma nopeuden mukaan (km/h, astetta)
 const KULMA = [[0, 38], [20, 35], [50, 25], [80, 14], [120, 6.5], [160, 4], [200, 3], [250, 2.4]];
 const kulma = kmh => { for (let i = 1; i < KULMA.length; i++) if (kmh <= KULMA[i][0]) { const [a, b] = KULMA[i - 1], [c, d] = KULMA[i]; return b + (d - b) * (kmh - a) / (c - a); } return 2.4; };
-export const KOE = { en: .3, va: .7, si: .45, w: 60, kp: 1.33, ff: 1, ta: .5 }; // ohjauksen ominaistaajuus ja avustuksen kertoimet
+export const KOE = { en: .3, va: .5, si: .33, w: 60, kp: 1.33, ff: 1, ta: .65, rd: .5 }; // ohjauksen ominaistaajuus ja avustuksen kertoimet, rd = kiertoliikkeen vaimennus luisussa (1/s)
 // Renkaan voimakäyrä: huippu kohdassa s = 1, sen jälkeen pito laskee vähitellen liukukitkaan
 const kayra = (s, l) => { if (s <= 1) return 2 * s / (1 + s * s); const q = 1 + (s - 1) * .45; return l + (1 - l) * 2 * q / (1 + q * q); };
 const pyora = () => ({ w: 0, k: 0, al: 0, S: 0, N: 0, Fx: 0, Fy: 0, mu: 1, T: 65, kul: 0, komp: 0, g: null, abs: 1, teho: 0, maassa: true, pinta: 'asfaltti', et: -1, jT: 80, esc: 0, ux: 0, uy: 0, Fr: 0 });
@@ -47,7 +47,7 @@ export class Ajo {
     }
     if (this.vaihde < 0 && A.tcs > 0) ka *= 1 - .45 * peh(3, 6, -this.vf); // peruutuksessa täysi vääntö veisi etuvetoisen keulan
     // Näppäin: poljin täyttyy 0,28 s ja vapautuu 0,16 s. Nopeus riippuu asennosta, joten näpyttely antaa tasaisen osakaasun.
-    const pol = (x, t, ylos, alas, ana) => ana ? x + rajaa(t - x, -dt * 16, dt * 16) : t > x ? Math.min(t, x + dt * 1.155 * (1.6 - 1.2 * x) / ylos) : Math.max(t, x - dt * 1.155 * (.4 + 1.2 * x) / alas), kv0 = (A.kaasu || 1) * J.kaasuvaste;
+    const pol = (x, t, ylos, alas, ana) => ana ? x + rajaa(t - x, -dt * 16, dt * 4) : t > x ? Math.min(t, x + dt * 1.155 * (1.6 - 1.2 * x) / ylos) : Math.max(t, x - dt * 1.155 * (.4 + 1.2 * x) / alas), kv0 = (A.kaasu || 1) * J.kaasuvaste;
     this.kaasu = pol(this.kaasu, ka, .28 / kv0, .16, s.anaPol); this.jarru = pol(this.jarru, ja, .18 / J.jarruvaste, .12, s.anaPol); this.kasiv += rajaa((s.kasi ? 1 : 0) - this.kasiv, -dt / .14, dt / .07);
     // --- ratti ---
     // Etu- ja taka-akselin kulkusuunnat jäykän kappaleen nopeudesta (sis. kulmanopeus)
@@ -57,7 +57,7 @@ export class Ajo {
     const dl = b * bt > 0 ? Math.min(Math.abs(b), Math.abs(bt)) : 0; // hitaan ajon geometrinen sivuluisu ei ole luisua
     const kiert = Math.max(peh(.12, .5, Math.abs(this.r)), peh(12 * AS, 22 * AS, Math.abs(b))), luisu = eteen ? apuKayra(dl / AS) * peh(.5, .95, taka) * peh(3.5, 7, v) * kiert : 0; this.luisu += (luisu - this.luisu || 0) * Math.min(1, dt * (luisu > this.luisu ? 30 : 9)); const L = this.luisu;
     const vasta = L > .05 && s.ohj * b > 0, lukko = o.lukko + (A.lisalukko || 0) * AS, nop = J.ohjnop * (A.ratti || 1) * (s.anaOhj ? 3 : 1), suu = s.ohj, kaan = suu * this.u < -.01;
-    const Tn = (kaan ? .13 : vasta ? .13 : !suu ? .17 / J.palautus : .2 + .11 * peh(15, 45, v)) / nop, vm = 1 / Tn, uvt = rajaa((suu - this.u) * 24, -vm, vm); this.uv += rajaa(uvt - this.uv, -vm * dt / .04, vm * dt / .04); this.u = rajaa(this.u + this.uv * dt, -1, 1); if (!suu && Math.abs(this.u) < .004) this.u = this.uv = 0;
+    const Tn = (L > .05 && (kaan || vasta) ? .13 + .13 * Math.min(1, L * 1.5) : kaan ? .15 : !suu ? .17 / J.palautus : .22 + .1 * peh(15, 45, v)) / nop, vm = 1 / Tn, uvt = rajaa((suu - this.u) * 24, -vm, vm); this.uv += rajaa(uvt - this.uv, -vm * dt / .04, vm * dt / .04); this.u = rajaa(this.u + this.uv * dt, -1, 1); if (!suu && Math.abs(this.u) < .004) this.u = this.uv = 0;
     // pelaajan pyyntö: nopeuden mukaan rajattu kulma, luisussa täysi kääntövara palautuu vastaohjaukseen
     const taulu = Math.min(kulma(v * 3.6) * AS, lukko, eteen ? 9 : Math.atan(.55 * G * o.WB / Math.max(v * v, 1))) * this.asetus.herkkyys * J.ohjherk, su = Math.sign(this.u), huippu = o.ap[0] * 1.12 + Math.max(0, bf * su), norm = v > 6 ? Math.min(taulu, huippu) : taulu; let raja = norm;
     if (L > 0 && this.u * b > 0) raja = norm + (Math.max(norm, Math.min(lukko, Math.abs(bf) + 14 * AS)) - norm) * Math.min(1, L * 1.2);
@@ -132,7 +132,7 @@ export class Ajo {
     }
     // --- kori ---
     Ff -= Ns * this.sf; Fr -= Ns * this.sr; const va = Math.hypot(vf, vr), il = .6 * o.cda * va; Me -= Ns * this.sf; Mr -= Ns * this.sr; if (this.kaatunut) { Ff -= Math.sign(vf) * Math.min(.5 * W, Math.abs(vf) / h * o.massa * .2); Fr -= Math.sign(vr) * Math.min(.5 * W, Math.abs(vr) / h * o.massa * .2); }
-    this.Fs += Ff - il * vf; this.Fl += Fr; const af = (Ff - il * vf) / o.massa, ar = (Fr - il * 1.8 * vr) / o.massa; this.vx += (af * fx - ar * fz) * h; this.vz += (af * fz + ar * fx) * h; this.r += Mz / o.Iz * h; this.r *= 1 - .04 * h; this.r = rajaa(this.r, -9, 9);
+    this.Fs += Ff - il * vf; this.Fl += Fr; const af = (Ff - il * vf) / o.massa, ar = (Fr - il * 1.8 * vr) / o.massa; this.vx += (af * fx - ar * fz) * h; this.vz += (af * fz + ar * fx) * h; this.r += Mz / o.Iz * h; this.r *= 1 - (.04 + KOE.rd * SAADOT.luisuv * this.luisu * Math.min(1, this.apu.vasta * 2)) * h; this.r = rajaa(this.r, -9, 9);
     mk += Me * o.h; mp -= Mr * o.h; mp += Ns * o.h * Math.sin(this.keik + Math.atan(this.sr)) ; this.vkall += mk / o.Iy * h; this.vkeik += mp / o.Ix * h; this.kall = rajaa(this.kall + this.vkall * h, -.75, .75); this.keik += this.vkeik * h;
     if (Math.abs(this.keik) > .95) { if (!this.kaatunut) this.kaatunut = .001; this.keik = rajaa(this.keik, -1.5, 1.5); if (Math.abs(this.keik) >= 1.5) this.vkeik = 0; }
     this.vy += (Ns / o.massa - G - o.nosto * va * va / o.massa * .3) * h; this.y += this.vy * h; const ka4 = (P[0].g + P[1].g + P[2].g + P[3].g) / 4; if (this.y < ka4 - .16) { if (this.vy < -2.5) this.tarina = Math.min(1, -this.vy / 9); this.y = ka4 - .16; this.vy = Math.max(0, this.vy); }

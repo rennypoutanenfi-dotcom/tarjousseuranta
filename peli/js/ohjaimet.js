@@ -64,7 +64,7 @@ export class Ohjaimet {
   kehitys() {
     const pr = v => Math.round(v * 100) + ' %', ast = v => Math.round(v * 180 / Math.PI) + '°', S = $('#saadot'), up = []; this.saatoPaivita = () => up.forEach(f => f());
     const R = { // avain: [nimi, min, max, näyttö]
-      Ohjaus: { ohjnop: ['Ohjauksen nopeus'], palautus: ['Ratin palautusnopeus'], itse: ['Itsesuuntautuminen', 0, 1.8], ohjvaim: ['Ohjauksen vaimennus', .4, 2], kulma: ['Suurin kääntökulma', .6, 1.6, () => ast(this.p.ajo()?.o.lukko || 0)], ohjherk: ['Ohjauksen herkkyys'], acker: ['Ackermann-kulma', 0, 1.6] },
+      Ohjaus: { ohjnop: ['Ohjauksen nopeus'], palautus: ['Ratin palautusnopeus'], itse: ['Itsesuuntautuminen', 0, 1.8], ohjvaim: ['Ohjauksen vaimennus', .4, 2], luisuv: ['Luisun pehmeys', 0, 2.5], kulma: ['Suurin kääntökulma', .6, 1.6, () => ast(this.p.ajo()?.o.lukko || 0)], ohjherk: ['Ohjauksen herkkyys'], acker: ['Ackermann-kulma', 0, 1.6] },
       Renkaat: { pitoe: ['Eturenkaiden pito', .5, 1.6], pitot: ['Takarenkaiden pito', .5, 1.6], liuku: ['Liukupito', .6, 1.18], relaks: ['Renkaan viive', .1, 3] },
       Voimansiirto: { lukko: ['Lukitus kaasulla', 0, 4], lukkoj: ['Lukitus jarrutuksessa', 0, 4], esi: ['Esikiristys', 0, 5], vaanto: ['Moottorin vääntö', .4, 2.5], kaasuvaste: ['Kaasun vaste'], jarruvaste: ['Jarrun vaste'], jarrub: ['Jarrupaino eteen', -.2, .2] },
       Alusta: { jousi: ['Jousien jäykkyys'], vaim: ['Iskunvaimennus'], cg: ['Painopisteen korkeus'], massa: ['Massa'] },
