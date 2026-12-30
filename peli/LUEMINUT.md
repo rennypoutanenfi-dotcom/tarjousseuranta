@@ -24,6 +24,8 @@ Ohjaus luisussa (`syote` tiedostossa `js/ajo.js`): etuakselin kulkusuunta lasket
 
 Ohjaus normaaliajossa: näppäin liikuttaa ratin pyyntöä `u` (täyteen 0,24 s, takaisin 0,16 s, suunnanvaihto 0,18 s, vastaohjaus 0,12 s). Täysi pyyntö vastaa renkaiden sallimaa sivukiihtyvyyttä, ei kiinteää kulmaa. Kiertymisen tasaus tehdään vain ohjauksella; korin kiertymistä ei jarruteta keinotekoisesti. Rengaskäyrä on taulukko `RENGAS`.
 
+Heitto puolelta toiselle (`heitto` funktiossa `syote`): kun vastakkaista ohjausta pidetään luisussa yli 0,3 s, apu tulkitsee sen tahalliseksi siirtymäksi eikä vastusta kiertymistä. Uusi luisu otetaan kiinni 1-8 asteen kulmassa. Testi 39.
+
 Tien pinta: `tasaaTiet()` suodattaa korkeusaineiston kohinan teiden kohdalta latauksessa, `alla()` lukee penkereen korkeuden vain tien lähimmästä pätkästä ja `tasoitus()` pyöristää loput taitteet renkaan kosketuksessa. Palautuspiste ennen ajettavuusremonttia: committi `c77c39a`.
 
 Vaihtoehtoiset ohjaustavat ovat nuolinapit (`#vas`, `#oik`), ohjausliuku (`#liuku`) ja ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 210° keskeltä, ja sen voi säätää ajoasetuksista (90-450°).
