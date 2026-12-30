@@ -38,7 +38,7 @@ export class Ajo {
     this.kytkin = 0; this.lukossa = false; } this.vaihtoOd = .45; }
 
   // --- syöte: näppäimen 0/1 muuttuu polkimen ja ratin liikkeeksi ---
-  // s: {kaasu, jarru 0..1, ohj -1..1 (oikea +), kasi, tarkka, kytkin, anaOhj, anaPol}
+  // s: {kaasu, jarru 0..1, ohj -1..1 (oikea +), kasi, tarkka, kytkin, anaOhj, anaPol, ratti}
   syote(dt, s) {
     const o = this.o, A = this.apu, J = SAADOT, v = Math.hypot(this.vf, this.vl); let ka = s.kaasu * (s.tarkka ? .45 : 1), ja = s.jarru * (s.tarkka ? .38 : 1);
     if (!this.asetus.manuaali) { // automaatti: pakki kytkeytyy vasta pysähdyttyä
@@ -61,7 +61,7 @@ export class Ajo {
     // pelaajan pyyntö: nopeuden mukaan rajattu kulma, luisussa täysi kääntövara palautuu vastaohjaukseen
     const taulu = Math.min(kulma(v * 3.6) * AS, lukko, eteen ? 9 : Math.atan(.55 * G * o.WB / Math.max(v * v, 1))) * this.asetus.herkkyys * J.ohjherk, su = Math.sign(this.u), huippu = o.ap[0] * 1.12 + Math.max(0, bf * su), norm = v > 6 ? Math.min(taulu, huippu) : taulu; let raja = norm;
     if (L > 0 && this.u * b > 0) raja = norm + (Math.max(norm, Math.min(lukko, Math.abs(bf) + 14 * AS)) - norm) * Math.min(1, L * 1.2);
-    const u2 = su * Math.pow(Math.abs(this.u), 1.25), suora = u2 * raja; this.ohjp = u2 * norm;
+    const u2 = su * Math.pow(Math.abs(this.u), s.ratti ? 1.05 : 1.25), suora = u2 * raja; this.ohjp = u2 * norm;
     // Itsesuuntautuminen: kun ote ratista on löysä, caster kääntää pyöriä kohti etuakselin kulkusuuntaa (kaikissa tiloissa)
     const vapaa = (1 - Math.abs(this.u)) * peh(2, 9, v) * (eteen ? 1 : 0), its = rajaa(.55 * J.itse, 0, .95) * vapaa * peh(3 * AS, 12 * AS, dl);
     // Avustus: näppäin säätää kulmaa suhteessa kulkusuuntaan. Ennakko sivuluisun muutosnopeudesta vaimentaa heilunnan.

@@ -21,3 +21,5 @@ Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain
 Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, V tai G ajotila, T vaihdelaatikko (automaatti, käsivaihteet, sekventiaali), Q/E vaihde alas/ylös (myös Z/X ja pilkku/piste), Shift kytkin, F kevyt poljin, C kamera, R tielle, B auton vaihto, M kartta, N yö, H torvi, F3 mittarit (myös O), F4 säädöt, Esc tauko.
 
 Ohjaus luisussa (`syote` tiedostossa `js/ajo.js`): etuakselin kulkusuunta lasketaan jäykän kappaleen nopeudesta, ratti on vaimennettu toisen kertaluvun järjestelmä (hitaus, vaimennus, renkaan palauttava momentti) ja avustuksen osuus kasvaa liukuvasti sivuluisun mukaan (`APU`). Avustus kääntää vain etupyöriä; se ei koskaan kierrä autoa tai muuta nopeutta. Testit 21-31 ajetaan 500 hv:n testiautolla (`SARJAT.testi`, vain testeissä).
+
+Puhelimen ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 135° keskeltä, ja sen voi säätää ajoasetuksista (60-270°).
