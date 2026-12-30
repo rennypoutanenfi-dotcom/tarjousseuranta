@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Nummela-ajot</title>
+<meta name="claude:search" content="Selaimessa pelattava 3D-autopeli, jossa ajetaan oikeaa Nummelaa ympäri. Auto valitaan vaihtoautoliikkeen myyntilistalta, ja pelissä on vapaa ajo, koeajolenkki aikaa vastaan ja kartalta löydettäviä paikkoja. Ulkoasu on tieopasteiden sininen ja keltainen, maisema kesäinen. Open world driving game, car game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap">
+<style>
+:root{color-scheme:dark;--sini:#0b4a9b;--syva:#08305f;--kelta:#ffd21f;--valk:#fff;--him:#c8daf0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fb6d8;color:var(--valk);font:16px/1.4 Overpass,"Highway Gothic",Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#k{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:8px;background:var(--syva)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--kelta);outline-offset:2px}
+a{color:var(--kelta)}
+[hidden]{display:none!important}
+h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
+/* lataus */
+#lataus{position:fixed;inset:0;background:var(--sini);display:grid;place-content:center;gap:18px;justify-items:center;text-align:center;z-index:9;padding:24px;transition:opacity .5s}
+#lataus.pois{opacity:0;pointer-events:none}
+#palkki{width:min(320px,70vw);height:10px;border-radius:5px;background:var(--syva);overflow:hidden}#palkki i{display:block;height:100%;width:3%;background:var(--kelta);transition:width .2s}
+/* valikko */
+#halli{position:fixed;inset:0;pointer-events:none;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:1fr auto}
+#halli>*{pointer-events:auto}
+#lista{grid-row:1/3;background:var(--sini);display:flex;flex-direction:column;padding:22px 0 0;box-shadow:0 0 40px #0006}
+#lista header{padding:0 20px 14px}#lista header p{margin:8px 0 0;color:var(--him);font-size:15px}
+#haku{width:calc(100% - 40px);margin:0 20px 10px;padding:11px 14px;font:inherit;font-size:16px;border:0;border-radius:8px;background:#fff;color:#0a2240}
+#autot{overflow-y:auto;flex:1;padding:0 12px 14px;touch-action:pan-y;scrollbar-color:#5c8fcd transparent}
+.auto{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;padding:10px;background:none;margin-bottom:2px}
+.auto:hover{background:#ffffff1a}.auto[aria-pressed=true]{background:#fff;color:#0a2240}
+.auto i{width:14px;height:36px;border-radius:4px;border:1px solid #ffffff80}.auto[aria-pressed=true] i{border-color:#0a224060}
+.auto b{display:block;font-weight:800;line-height:1.2;overflow-wrap:anywhere}.auto small{font-size:13px;color:var(--him)}.auto[aria-pressed=true] small{color:#41597a}.auto span{font-weight:800;white-space:nowrap}
+#kortti{grid-column:2;grid-row:2;align-self:end;margin:20px;padding:18px 20px;background:#08305feb;border-radius:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 24px;align-items:end;max-width:900px}
+#kortti h2{margin:0;font-weight:900;font-size:26px;line-height:1.1}#kortti p{margin:4px 0 0;color:var(--him);font-size:15px}
+#mitat{display:flex;flex-wrap:wrap;gap:8px 26px;grid-column:1/-1;margin:0}#mitat div{display:flex;flex-direction:column}#mitat dt{font-size:13px;color:var(--him)}#mitat dd{margin:0;font-weight:800;font-size:20px}
+.napit{display:flex;gap:10px;flex-wrap:wrap;grid-column:1/-1}.paa{background:var(--kelta);color:#0a2240;font-weight:900;font-size:19px;padding:10px 26px}.paa:hover{background:#ffe066}.toka{padding:10px 20px;font-weight:800;background:var(--sini)}.toka:hover{background:#1660bd}
+#tiedot{grid-column:2;grid-row:1;justify-self:end;margin:14px 18px;font-size:13px;color:#fff;text-shadow:0 1px 4px #000a;text-align:right;max-width:360px}#tiedot a{color:#fff}
+/* ajo */
+#hud{position:fixed;inset:0;pointer-events:none}
+#mittari{position:absolute;right:22px;bottom:18px;text-align:right;text-shadow:0 2px 8px #0009;line-height:.9}#mittari b{font-weight:900;font-size:76px;font-variant-numeric:tabular-nums}#mittari span{font-weight:800;font-size:18px;margin-left:4px}
+#raj{position:absolute;right:26px;bottom:110px;width:54px;height:54px;border-radius:50%;background:#ffe14a;border:7px solid #d5202a;color:#111;font-weight:900;font-size:21px;display:grid;place-content:center;padding-top:3px}
+#kierros{height:6px;width:170px;background:#0006;border-radius:3px;margin:10px 0 0 auto;overflow:hidden}#kierros i{display:block;height:100%;background:var(--kelta);width:0}
+#minik{position:absolute;left:18px;bottom:18px;width:190px;height:190px;border-radius:14px;border:4px solid #fff;box-shadow:0 4px 18px #0006;background:#87964f}
+#katu{position:absolute;left:18px;bottom:220px;background:#fff;color:#111;font-weight:800;font-size:18px;padding:7px 14px 4px;border-radius:5px;border:2px solid #111}
+#tehtava{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:var(--sini);border:3px solid #fff;border-radius:10px;padding:9px 20px 6px;text-align:center;font-weight:800;font-size:18px;max-width:92vw}#tehtava big{display:block;font-size:30px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+#viesti{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:clamp(24px,4vw,40px);text-align:center;text-shadow:0 2px 14px #000b;transition:opacity .35s;opacity:0;width:92vw}#viesti.nay{opacity:1}#viesti small{display:block;font-size:18px;font-weight:600}
+#vihje{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#08305fe0;border-radius:8px;padding:8px 16px 6px;font-size:15px;font-weight:600;text-align:center;max-width:min(560px,48vw)}
+#ylan{position:absolute;right:16px;top:14px;display:flex;gap:8px;pointer-events:auto}#ylan button{padding:8px 14px;font-weight:800;background:#08305fd9;font-size:15px}
+#kosketus{position:absolute;inset:0;display:none}.kosk #kosketus{display:block}#kosketus button{position:absolute;pointer-events:auto;width:82px;height:82px;border-radius:50%;background:#08305fb0;border:3px solid #ffffffb0;font-weight:900;font-size:15px;touch-action:none}#kosketus button.p{background:var(--kelta);color:#111}
+#vas{left:18px;bottom:24px}#oik{left:114px;bottom:24px}#kaa{right:18px;bottom:62px;width:92px!important;height:92px!important}#jar{right:120px;bottom:24px}#kas{right:122px;bottom:118px;width:62px!important;height:62px!important;font-size:13px!important}
+.kosk #minik{left:14px;top:14px;bottom:auto;width:124px;height:124px}.kosk #katu{left:14px;top:146px;bottom:auto;font-size:14px}.kosk #vihje{display:none}.kosk #mittari{right:auto;left:50%;transform:translateX(-50%);bottom:14px}.kosk #mittari b{font-size:50px}.kosk #raj{right:16px;top:70px;bottom:auto;width:46px;height:46px;font-size:18px;border-width:6px}.kosk #kierros{width:120px}
+.kosk #tehtava{font-size:14px;padding:6px 12px 4px;top:66px}.kosk #tehtava big{font-size:22px}
+#iso{position:fixed;inset:0;background:#08305ff2;display:grid;place-items:center;z-index:5}#iso canvas{max-width:96vw;max-height:88vh;border-radius:10px;border:4px solid #fff}
+#tauko{position:fixed;inset:0;background:#08305fd0;display:grid;place-content:center;gap:12px;z-index:6;text-align:center}#tauko button{padding:12px 34px;font-weight:800;font-size:18px;background:var(--sini)}#tauko button.paa{background:var(--kelta)}
+#tauko p{color:var(--him);max-width:440px;margin:0 auto 6px}kbd{font:inherit;font-weight:800;background:#fff;color:#0a2240;border-radius:4px;padding:1px 7px 0}
+@media(max-width:820px){#halli{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,42vh)}#lista{grid-row:3;padding-top:12px}#lista header{display:none}#haku{margin-bottom:6px}#kortti{grid-column:1;grid-row:2;margin:0;border-radius:0;padding:12px 16px;gap:8px 14px}#kortti h2{font-size:20px}#mitat dd{font-size:16px}#tiedot{grid-column:1;font-size:13px;margin:8px 12px}.paa,.toka{font-size:16px;padding:8px 16px}}
+@media(max-width:820px) and (max-height:480px),(max-height:480px){#halli{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:1fr auto}#lista{grid-row:1/3}#lista header{display:none}#kortti{grid-column:2;grid-row:2;margin:0}#tiedot{display:none}#mitat{gap:4px 18px}#mitat dd{font-size:16px}}
+</style>
+</head>
+<body>
+<canvas id="k"></canvas>
+
+<section id="hud" hidden>
+  <canvas id="minik" width="380" height="380"></canvas>
+  <div id="katu" hidden></div>
+  <div id="tehtava" hidden></div>
+  <div id="viesti"></div>
+  <div id="vihje"></div>
+  <div id="raj" hidden></div>
+  <div id="mittari"><b>0</b><span>km/h</span><div id="kierros"><i></i></div></div>
+  <div id="kosketus"><button id="vas" aria-label="Vasemmalle">◀</button><button id="oik" aria-label="Oikealle">▶</button><button id="jar">Jarru</button><button id="kaa">Kaasu</button><button id="kas">Käsi</button></div>
+  <div id="ylan"><button id="bKam">Kamera</button><button id="bKar">Kartta</button><button id="bTau">Tauko</button></div>
+</section>
+
+<section id="halli" hidden>
+  <div id="lista"><header><h1>Nummela-ajot</h1><p id="varasto"></p></header><input id="haku" type="search" placeholder="Hae merkillä tai mallilla" aria-label="Hae autoa"><div id="autot"></div></div>
+  <div id="tiedot"></div>
+  <div id="kortti"><div><h2 id="kNimi"></h2><p id="kAla"></p></div><dl id="mitat"></dl><div class="napit"><button class="paa" id="bAja">Aja Nummelaa</button><button class="toka" id="bLenkki">Koeajolenkki</button></div></div>
+</section>
+
+<div id="iso" hidden><canvas width="1120" height="1280"></canvas></div>
+<section id="tauko" hidden><h1>Tauko</h1>
+  <p><kbd>W A S D</kbd> tai nuolet ajavat, <kbd>välilyönti</kbd> on käsijarru, <kbd>C</kbd> kamera, <kbd>M</kbd> kartta, <kbd>R</kbd> takaisin tielle, <kbd>H</kbd> tööttää, <kbd>N</kbd> vaihtaa yön ja päivän.</p>
+  <button class="paa" id="tJatka">Jatka ajoa</button><button id="tLenkki">Koeajolenkki alusta</button><button id="tAani">Äänet päällä</button><button id="tHalli">Vaihda autoa</button></section>
+<div id="lataus"><h1>Nummela-ajot</h1><div id="palkki"><i></i></div><div id="ltxt">Haetaan Nummelan karttaa</div></div>
+<script type="module" src="js/peli.js"></script>
+</body>
+</html>
