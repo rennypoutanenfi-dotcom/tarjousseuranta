@@ -3,7 +3,7 @@
 import { KORIT, mitat } from './automalli.js';
 
 // Kehittäjävalikon kertoimet: 1 = vakio (jarrub on lisä etupainoon)
-export const SAADOT = { pito: 1, liuku: 1, ohjnop: 1, ohjherk: 1, palautus: 1, vasta: 1, kaasuvaste: 1, jarruvaste: 1, jousi: 1, vaim: 1, lukko: 1, cg: 1, massa: 1, vaanto: 1, jarrub: 0, kam: 1 };
+export const SAADOT = { ohjnop: 1, palautus: 1, itse: 1, ohjvaim: 1, kulma: 1, ohjherk: 1, acker: 1, pitoe: 1, pitot: 1, liuku: 1, relaks: 1, lukko: 1, lukkoj: 1, esi: 1, vaanto: 1, kaasuvaste: 1, jarruvaste: 1, jarrub: 0, jousi: 1, vaim: 1, cg: 1, massa: 1, kam: 1, kamn: 1, kamk: 1, tasp: 0 };
 export const SAADOT0 = { ...SAADOT };
 
 export const KITKA = { asfaltti: { kuiva: 1, marka: .7, jaa: .17 }, sora: { kuiva: .58, marka: .5, jaa: .17 }, maa: { kuiva: .46, marka: .36, jaa: .15 } };
@@ -14,7 +14,7 @@ export const VIERINTA = { asfaltti: .012, sora: .03, maa: .075 };
 export const PROFIILIT = {
   kevytTakaveto: { nimi: 'Kevyt takaveto', ff: .50, hz: [1.75, 1.85], arb: [.9, .7], mu: 1.2, ap: [8, 7.6], lsd: .35, izk: .84, lukko: 42 },
   tehoTakaveto: { nimi: 'Tehokas takaveto', ff: .52, hz: [1.55, 1.65], arb: [.95, .6], mu: 1.15, ap: [8, 7.4], lsd: .3, izk: .92, lukko: 41 },
-  perusTakaveto: { nimi: 'Takaveto', ff: .52, hz: [1.4, 1.5], arb: [.9, .5], mu: 1.1, ap: [8.4, 7.4], lsd: .08, izk: .94, lukko: 41 },
+  perusTakaveto: { nimi: 'Takaveto', ff: .52, hz: [1.4, 1.5], arb: [.9, .5], mu: 1.1, ap: [8.4, 7.4], lsd: .08, izk: .94, lukko: 38 },
   nelivetoEtu: { nimi: 'Neliveto, etupainoinen', ff: .575, hz: [1.4, 1.5], arb: [.9, .6], mu: 1.12, ap: [8.4, 7.4], lsd: .1, izk: .97, lukko: 38, jako: .60, keski: 900 },
   nelivetoTaka: { nimi: 'Neliveto, takapainoinen', ff: .545, hz: [1.5, 1.6], arb: [.9, .6], mu: 1.15, ap: [8.2, 7.4], lsd: .15, izk: .96, lukko: 39, jako: .38, keski: 700 },
   etuveto: { nimi: 'Etuveto', ff: .61, hz: [1.4, 1.5], arb: [.7, .85], mu: 1.09, ap: [8.6, 7.4], lsd: .04, izk: .92, lukko: 38 },
@@ -28,7 +28,7 @@ export const PROFIILIT = {
 export const SARJAT = {
   vakio: { nimi: 'Vakio' },
   sport: { nimi: 'Sport', massa: .95, cg: .93, jousi: 1.35, mu: 1.07, lsd: .3, teho: 1.12 },
-  drift: { nimi: 'Drift', massa: .92, cg: .92, jousi: 1.5, mu: 1.0, lsd: 1, teho: 1.25, teho0: 250, lukko: 56, veto: 'taka', ff: .52, arb: [1, .55], hz: [1.8, 1.8] }
+  drift: { nimi: 'Drift', massa: .92, cg: .92, jousi: 1.5, mu: 1.0, lsd: 1, teho: 1.25, teho0: 290, lukko: 56, acker: .35, mut: .97, veto: 'taka', ff: .52, arb: [1, .55], hz: [1.8, 1.8] }
 };
 // Mallikohtaiset poikkeukset: [ehto merkistä ja mallista, muutokset]
 const POIKKEUS = [
@@ -67,9 +67,10 @@ export function viritys(a, sarja = 'vakio', S = SAADOT) {
     const man = /manu/i.test(a.vaihteisto || ''), n = man ? 6 : kw > 130 ? 8 : 7, v1 = tyyppi === 'diesel' ? 11.8 : 14.6, v2 = Math.max(vmax * 1.05, 40); vaihteet = []; for (let i = 0; i < n; i++) vaihteet.push(mo.puna * Rr / (i === n - 1 ? v2 * 1.24 : v1 * Math.pow(v2 / v1, Math.pow(i / (n - 2), .88)))); mo.vaihtoaika = sarja !== 'vakio' ? .12 : man ? .28 : .15;
   }
   const mm = [m * p.ff / 2, m * (1 - p.ff) / 2], hz = p.hz.map(f => f * Math.sqrt((X.jousi || 1) * S.jousi)), k = [0, 1].map(i => (2 * Math.PI * hz[i]) ** 2 * mm[i]), jb = Math.min(.85, Math.max(.4, .5 + (p.ff - .5) + .11 + S.jarrub));
+  const mu = (p.mu + .01) * (X.mu || 1);
   return {
     profiili: nimi, luonne: sarja === 'drift' ? 'Drift-rakennelma' : p.nimi, veto: v, sarja, sahko, tyyppi, kw, massa: m, P, cda, vmax, WB, L, W, H, R: Rr, raide: W - .21, h, a: WB * (1 - p.ff), b: WB * p.ff, ff: p.ff, Iz: m * WB * WB * p.ff * (1 - p.ff) * p.izk * 1.02, Ix: m * (.26 + h * h * .12), Iy: m * WB * WB * .26, k, c: [0, 1].map(i => 2 * .42 * S.vaim * Math.sqrt(k[i] * mm[i])), arb: [p.arb[0] * k[0], p.arb[1] * k[1]],
-    mu: (p.mu + .05) * (X.mu || 1) * S.pito, liuku: Math.min(.95, .8 * S.liuku), kp: sahko ? .11 : .12, ap: p.ap.map(q => q * Math.PI / 180), N0: m * G / 4, Iw: 1.05 + Rr * 1.1 + (a.kori === 'lava' ? .8 : 0), moottori: mo, vaihteet, manuaali: !sahko && /manu/i.test(a.vaihteisto || ''), eta, jako: v === 'etu' ? 1 : v === 'taka' ? 0 : p.jako ?? (sahko ? .42 : .5), keski: v === 'neli' && !sahko ? p.keski ?? 500 : 0, lsd: Math.min(1, p.lsd * S.lukko),
-    jarru: 1.7 * m * G * Rr, jb, lukko: p.lukko * Math.PI / 180, nosto: .04 * W * H
+    mu, mue: [mu * S.pitoe, mu * (X.mut || 1) * S.pitot], acker: (X.acker ?? .7) * S.acker, liuku: Math.min(.95, .8 * S.liuku), kp: sahko ? .11 : .12, ap: p.ap.map(q => q * Math.PI / 180), N0: m * G / 4, Iw: 1.05 + Rr * 1.1 + (a.kori === 'lava' ? .8 : 0), moottori: mo, vaihteet, manuaali: !sahko && /manu/i.test(a.vaihteisto || ''), eta, jako: v === 'etu' ? 1 : v === 'taka' ? 0 : p.jako ?? (sahko ? .42 : .5), keski: v === 'neli' && !sahko ? p.keski ?? 500 : 0, lsd: S.tasp === 1 ? 0 : S.tasp === 3 ? 1 : Math.min(S.tasp === 2 ? .95 : 1, (S.tasp === 2 ? Math.max(.4, p.lsd) : p.lsd) * S.lukko), lsdj: S.tasp === 1 ? 0 : Math.min(1, .6 * Math.max(S.tasp === 2 ? .4 : 0, p.lsd) * S.lukkoj), esi: (S.tasp === 1 ? 10 : 25 + 90 * p.lsd) * S.esi,
+    jarru: 1.7 * m * G * Rr, jb, lukko: Math.min(70, p.lukko * S.kulma) * Math.PI / 180, nosto: .04 * W * H
   };
 }

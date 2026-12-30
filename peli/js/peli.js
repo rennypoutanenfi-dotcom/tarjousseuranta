@@ -34,7 +34,7 @@ const portti = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ colo
 
 const sarjaOf = a => SARJAT[sarjat[a.id]] ? sarjat[a.id] : 'vakio';
 function vaihdaMalli(a) {
-  const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); Object.assign(SAADOT, SAADOT0, viritykset[a.id]); ohjain?.saatoPaivita(); ohjaamo = teeOhjaamo(g.mitat, VARIT[a.vari] || '#777'); g.add(ohjaamo);
+  const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); { const v = { ...viritykset[a.id] }; if (v.pito) v.pitoe = v.pitot = v.pito; for (const k in SAADOT0) SAADOT[k] = Number.isFinite(v[k]) ? v[k] : SAADOT0[k]; } ohjain?.saatoPaivita(); ohjaamo = teeOhjaamo(g.mitat, VARIT[a.vari] || '#777'); g.add(ohjaamo);
   pakit = new THREE.Group(); const pm = new THREE.MeshBasicMaterial({ color: '#fff' }); for (const s of [1, -1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.13, .06, .03), pm); o.position.set(s * g.mitat.W * .27, g.mitat.H * .44, -g.mitat.L / 2 - .035); pakit.add(o); } pakit.visible = false; g.add(pakit); if (ajo) { ajo.sarja = sarjaOf(a); ajo.vaihda(a); }
 }
 const nimi = a => `${a.merkki} ${a.malli}`;
@@ -86,7 +86,7 @@ function asetukset(p) { $('#asetukset').hidden = !p; $('#tauko').hidden = p; }
 addEventListener('keydown', e => {
   if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.repeat) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('#asetukset').hidden) asetukset(false); else if (!$('#iso').hidden) isoKartta(); else tauko(tila === 'ajo'); }
-  if (tila !== 'ajo') return; if (e.code === 'KeyC') vaihdaKamera(); if (e.code === 'KeyM') isoKartta(); if (e.code === 'KeyR') palauta(); if (e.code === 'KeyH') aani.torvi(true); if (e.code === 'KeyN') valaise(!yo); if (e.code === 'KeyE') vaihdaNaytteeseen();
+  if (tila !== 'ajo') return; if (e.code === 'KeyC') vaihdaKamera(); if (e.code === 'KeyM') isoKartta(); if (e.code === 'KeyR') palauta(); if (e.code === 'KeyH') aani.torvi(true); if (e.code === 'KeyN') valaise(!yo); if (e.code === 'KeyB') vaihdaNaytteeseen();
 });
 addEventListener('keyup', e => { if (e.code === 'KeyH') aani.torvi(false); }); addEventListener('blur', () => { aani.torvi(false); tauko(true); });
 $('#tAset').onclick = () => asetukset(true); $('#aSulje').onclick = () => asetukset(false); $('#asetukset').addEventListener('sulje', () => tauko(false)); $('#bPal').onclick = e => { e.currentTarget.blur(); palauta(); };
@@ -140,7 +140,7 @@ function hud(dt) {
   const t = ajo.a.et < 3 ? ajo.a.tie : null, r = $('#raj'); $('#katu').hidden = !t?.n; if (t?.n) $('#katu').textContent = t.n; r.hidden = !t || t.c > 5; if (t) { r.textContent = t.v; r.style.transform = v > t.v + 5 ? 'scale(1.18)' : ''; }
   for (const k of maailma.kyltit) if (!loydetyt.has(k.t) && Math.hypot(k.x - ajo.x, k.z - ajo.z) < 55) { loydetyt.add(k.t); muisti.pane('paikat', [...loydetyt]); if (!lenkki) { viesti(k.t, `Paikka löytyi, ${loydetyt.size} / ${maailma.kyltit.length}`); aani.piippi(880, .25); } }
   if (lenkki) { const d = Math.hypot(lenkki.p.x - ajo.x, lenkki.p.z - ajo.z), e = $('#tehtava'); e.hidden = false; const b = document.createElement('big'); b.textContent = aika(lenkki.t); e.replaceChildren(b, `${lenkki.i + 1} / ${LENKKI.length}  ${lenkki.n}, ${d > 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m'}`); }
-  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina E ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. G vaihtaa ajotilaa, C kameraa, M avaa kartan.' : '');
+  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. V vaihtaa ajotilaa, C kameraa, M avaa kartan.' : '');
 }
 // heijastustaso: lähellä oleva järvi tai märkä tie auton alla
 function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : ajo.y + .07; }
