@@ -2,34 +2,47 @@
 // sekä jälkikäsittely (ambient occlusion, volumetrinen valo, liike-epäterävyys, värimäärittely).
 import * as THREE from '../lib/three.module.min.js';
 
-export const KOHINA = `
+const KOHINA = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.3;a*=.5;}return s/.9375;}`;
 
+// Pintojen kohina lasketaan kerran valmiiksi toistuvaksi kuvaksi: R = neljä oktaavia (fbm), G = yksi oktaavi (vn). Yksi ruutu on 8 pikseliä ja kuva 64 ruutua.
+function kohinakuva() {
+  const N = 512, summa = new Float32Array(N * N), d = new Uint8Array(N * N * 2); let x = 987654321; const sat = () => (x = Math.imul(x ^ x >>> 15, 0x2c1b3c6d) + 0x9e3779b9 | 0, (x >>> 0) / 4294967296);
+  for (let o = 0; o < 4; o++) {
+    const n = 64 << o, c = 8 >> o, H = Float32Array.from({ length: n * n }, sat), P = Array.from({ length: c }, (_, t) => { const f = t / c; return f * f * (3 - 2 * f); }), a = .5 ** (o + 1) / .9375;
+    for (let j = 0; j < N; j++) { const v = j / c | 0, r0 = v * n, r1 = (v + 1) % n * n, fy = P[j % c]; for (let i = 0; i < N; i++) { const u = i / c | 0, u1 = (u + 1) % n, fx = P[i % c], h = (H[r0 + u] * (1 - fx) + H[r0 + u1] * fx) * (1 - fy) + (H[r1 + u] * (1 - fx) + H[r1 + u1] * fx) * fy; summa[j * N + i] += a * h; if (!o) d[(j * N + i) * 2 + 1] = h * 255; } }
+  }
+  for (let i = 0; i < N * N; i++) d[i * 2] = summa[i] * 255;
+  const t = new THREE.DataTexture(d, N, N, THREE.RGFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 2; t.needsUpdate = true; return t;
+}
+const PINTAKOHINA = `
+uniform sampler2D koh;uniform float aika;
+float fbm(vec2 p){return texture2D(koh,p/64.).r;}
+float vn(vec2 p){return texture2D(koh,p/64.).g;}`;
+
 // Kaikille materiaaleille yhteiset arvot
 const tyhja = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); tyhja.needsUpdate = true;
-export const U = { heij: { value: tyhja }, heijM: { value: new THREE.Matrix4() }, heijY: { value: 0 }, heijOn: { value: 0 }, aika: { value: 0 }, marka: { value: 1 } };
+export const U = { koh: { value: kohinakuva() }, heij: { value: tyhja }, heijM: { value: new THREE.Matrix4() }, heijY: { value: 0 }, heijOn: { value: 0 }, aika: { value: 0 } };
 
 const HEIJ = `
-uniform sampler2D heij;uniform mat4 heijM;uniform float heijY,heijOn,aika,marka;
+uniform sampler2D heij;uniform mat4 heijM;uniform float heijY,heijOn;
 vec4 heijastus(vec3 w,vec2 s,float vara){vec4 q=heijM*vec4(w.x,heijY,w.z,1.);vec2 u=q.xy/q.w+s;float k=heijOn*(1.-smoothstep(vara*.4,vara,abs(w.y-heijY)));if(u.x<0.||u.x>1.||u.y<0.||u.y>1.||q.w<=0.)k=0.;return vec4(texture2D(heij,clamp(u,.002,.998)).rgb,k);}`;
 const LAJIT = {
-  // asfaltti ja sora: laikut, paikkaukset, halkeamat ja kosteus
+  // asfaltti ja sora: laikut, paikkaukset ja halkeamat
   tie: { vari: `float d0=length(vViewPosition),lah=1.-smoothstep(25.,90.,d0);float iso=fbm(vWp.xz*.09),kes=fbm(vWp.xz*.9);
     diffuseColor.rgb*=(.74+.42*iso)*(.88+.24*kes);diffuseColor.rgb*=1.-.16*smoothstep(.6,.63,vn(vWp.xz*vec2(.07,.11)));
-    float hal=1.-smoothstep(.0,.022,abs(fbm(vWp.xz*.45+3.)-.5));diffuseColor.rgb*=1.-.45*hal*lah*smoothstep(.45,.7,vn(vWp.xz*.06+9.));
-    float kost=.8*clamp(marka-1.,0.,1.);diffuseColor.rgb*=mix(1.,.55,kost*.75);`,
-    karh: `roughnessFactor=mix(roughnessFactor*(.86+.2*kes),.42,kost*.7);`,
-    norm: `if(lah>0.){float e=.05;vec2 q=vWp.xz*9.;float a=vn(q),b=vn(q+vec2(.45,0)),c=vn(q+vec2(0,.45));normal=normalize(normal+(viewMatrix*vec4(a-b,0.,a-c,0.)).xyz*.38*lah);}`,
-    lopuksi: `if(kost>.01){vec3 V=normalize(vViewPosition);float F=.05+.95*pow(1.-clamp(dot(normalize(vNormal),V),0.,1.),4.);vec2 aalto=(vec2(vn(vWp.xz*3.+aika*.6),vn(vWp.zx*3.-aika*.5))-.5)*.006;vec4 r=heijastus(vWp,aalto,.75);outgoingLight=mix(outgoingLight,r.rgb,r.a*clamp(F*1.25,0.,.9)*kost*.22);}` },
+    float hal=1.-smoothstep(.0,.022,abs(fbm(vWp.xz*.45+3.)-.5));diffuseColor.rgb*=1.-.45*hal*lah*smoothstep(.45,.7,vn(vWp.xz*.06+9.));`,
+    karh: `roughnessFactor*=.86+.2*kes;`,
+    norm: `if(lah>0.){float e=.05;vec2 q=vWp.xz*9.;float a=vn(q),b=vn(q+vec2(.45,0)),c=vn(q+vec2(0,.45));normal=normalize(normal+(viewMatrix*vec4(a-b,0.,a-c,0.)).xyz*.38*lah);}` },
   maa: { vari: `float d0=length(vViewPosition),lah=1.-smoothstep(20.,80.,d0);float iso=fbm(vWp.xz*.05),kes=fbm(vWp.xz*.6),hie=vn(vWp.xz*7.);diffuseColor.rgb*=(.72+.5*iso)*(.8+.4*kes)*mix(1.,.8+.4*hie,lah);
     float vih=smoothstep(.01,.09,diffuseColor.g-diffuseColor.r*.92);diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.16,1.04,.7),vih*smoothstep(.5,.75,fbm(vWp.xz*.021+5.)));`,
-    karh: `roughnessFactor*=.88+.16*kes;`, norm: `if(lah>0.){vec2 q=vWp.xz*4.;float a=fbm(q),b=fbm(q+vec2(.3,0)),c=fbm(q+vec2(0,.3));normal=normalize(normal+(viewMatrix*vec4(a-b,0.,a-c,0.)).xyz*.9*lah);}`, lopuksi: '', lapi: .12 },
-  seina: { vari: `float sx=vWp.x+vWp.z*.83,iso=fbm(vec2(sx*.35,vWp.y*.22)),kes=fbm(vec2(sx*3.,vWp.y*.5));diffuseColor.rgb*=(.86+.24*iso)*(.92+.14*kes);`, karh: `roughnessFactor*=.8+.35*iso;`, norm: '', lopuksi: '' },
-  katto: { vari: `float iso=fbm(vWp.xz*.4),kes=fbm(vWp.xz*2.3);diffuseColor.rgb*=(.78+.4*iso)*(.88+.24*kes);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.16,.07),.35*smoothstep(.62,.8,iso));`, karh: `roughnessFactor*=.72+.5*kes;`, norm: '', lopuksi: '' },
-  puu: { vari: `diffuseColor.rgb*=.78+.44*fbm(vWp.xz*1.3+vWp.y*1.1);`, karh: '', norm: '', lopuksi: '', lapi: 1 },
-  vesi: { vari: `float d0=length(vViewPosition);diffuseColor.rgb*=.85+.3*fbm(vWp.xz*.02);`, karh: '', norm: `vec2 q=vWp.xz*.55+vec2(aika*.35,aika*.2);float vm=1.-smoothstep(60.,700.,d0)*.85;float a=fbm(q),b=fbm(q+vec2(.25,0)),c=fbm(q+vec2(0,.25));vec2 aal=vec2(a-b,a-c);normal=normalize((viewMatrix*vec4(aal.x*.55*vm,1.,aal.y*.55*vm,0.)).xyz);`,
+    karh: `roughnessFactor*=.88+.16*kes;`, norm: `if(lah>0.){vec2 q=vWp.xz*4.;float a=fbm(q),b=fbm(q+vec2(.3,0)),c=fbm(q+vec2(0,.3));normal=normalize(normal+(viewMatrix*vec4(a-b,0.,a-c,0.)).xyz*.9*lah);}`, lapi: .12 },
+  seina: { vari: `float sx=vWp.x+vWp.z*.83,iso=fbm(vec2(sx*.35,vWp.y*.22)),kes=fbm(vec2(sx*3.,vWp.y*.5));diffuseColor.rgb*=(.86+.24*iso)*(.92+.14*kes);`, karh: `roughnessFactor*=.8+.35*iso;` },
+  katto: { vari: `float iso=fbm(vWp.xz*.4),kes=fbm(vWp.xz*2.3);diffuseColor.rgb*=(.78+.4*iso)*(.88+.24*kes);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.13,.16,.07),.35*smoothstep(.62,.8,iso));`, karh: `roughnessFactor*=.72+.5*kes;` },
+  puu: { vari: `diffuseColor.rgb*=.78+.44*fbm(vWp.xz*1.3+vWp.y*1.1);`, lapi: 1 },
+  vesi: { heij: HEIJ, vari: `float d0=length(vViewPosition);diffuseColor.rgb*=.85+.3*fbm(vWp.xz*.02);`, norm: `vec2 q=vWp.xz*.55+vec2(aika*.35,aika*.2);float vm=1.-smoothstep(60.,700.,d0)*.85;float a=fbm(q),b=fbm(q+vec2(.25,0)),c=fbm(q+vec2(0,.25));vec2 aal=vec2(a-b,a-c);normal=normalize((viewMatrix*vec4(aal.x*.55*vm,1.,aal.y*.55*vm,0.)).xyz);`,
     lopuksi: `vec3 V=normalize(vViewPosition);float F=.03+.97*pow(1.-clamp(dot(normal,V),0.,1.),5.);vec4 r=heijastus(vWp,aal*.07,1.2);outgoingLight=mix(outgoingLight,r.rgb*vec3(.9,.96,1.)+diffuseColor.rgb*.02,r.a*clamp(F*1.1+.06,0.,.94));` }
 };
 // Liittää lajin mukaisen kohinan, karheuden, heijastuksen ja läpäisyn vakiomateriaaliin
@@ -43,7 +56,7 @@ export function sävytä(mat, laji) {
         w=instanceMatrix*w;
       #endif
       vWp=(modelMatrix*w).xyz;}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\n' + KOHINA + HEIJ).replace('#include <color_fragment>', '#include <color_fragment>\n' + L.vari).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + L.karh).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + L.norm)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vWp;\n' + PINTAKOHINA + (L.heij || '')).replace('#include <color_fragment>', '#include <color_fragment>\n' + L.vari).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (L.karh || '')).replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + (L.norm || ''))
       .replace('#include <opaque_fragment>', (L.lapi ? `
       #if NUM_DIR_LIGHTS > 0
       { // valon läpäisy: lehdet ja ruoho hehkuvat vastavalossa
@@ -51,7 +64,7 @@ export function sävytä(mat, laji) {
         float lap=pow(clamp(dot(-Vs,normalize(Ls+normal*.35)),0.,1.),3.)*.75+max(dot(-normal,Ls),0.)*.2;
         outgoingLight+=diffuseColor.rgb*vec3(1.25,1.3,.45)*directionalLights[0].color*lap*lehti*${L.lapi.toFixed(2)}*.6; }
       #endif
-      ` : '') + L.lopuksi + '\n#include <opaque_fragment>');
+      ` : '') + (L.lopuksi || '') + '\n#include <opaque_fragment>');
   };
   return mat;
 }
@@ -79,13 +92,13 @@ export class Taivas {
 }
 
 const VS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,1.,1.);}';
-export const TASOT = [{ nimi: 'Kevyt', msaa: 2, jako: 3, ao: 6, vol: 6, heij: 0 }, { nimi: 'Keskitaso', msaa: 2, jako: 2, ao: 8, vol: 9, heij: .34, vali: 2 }, { nimi: 'Korkea', msaa: 4, jako: 2, ao: 12, vol: 16, heij: .5, vali: 1 }];
+export const TASOT = [{ msaa: 2, jako: 3, ao: 6, vol: 6, heij: 0 }, { msaa: 2, jako: 2, ao: 8, vol: 9, heij: .34, vali: 2 }, { msaa: 4, jako: 2, ao: 12, vol: 16, heij: .5, vali: 1 }];
 export class Kuvaputki {
   constructor(R, aur, taso) {
     this.R = R; this.aur = aur; this.n = 0; this.liike = 1; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.S = new THREE.Scene(); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); this.q.frustumCulled = false; this.S.add(this.q); this.vk = new THREE.PerspectiveCamera(); this.piilo = []; const m4 = () => ({ value: new THREE.Matrix4() }), v3 = () => ({ value: new THREE.Vector3() }), a = v => ({ value: v });
-    this.y = { syv: a(null), iP: a(null), P: a(null), iV: m4(), koko: a(new THREE.Vector2()), kam: v3(), varjoM: m4(), varjo: a(tyhja), varjoOn: a(0), sun: v3(), sunC: v3(), yo: a(0), aoN: a(8), volN: a(8), va: { value: [new THREE.Vector3(), new THREE.Vector3()] }, vd: { value: [new THREE.Vector3(), new THREE.Vector3()] }, ruutu: a(0) };
+    this.y = { koh: U.koh, syv: a(null), iP: a(null), P: a(null), iV: m4(), koko: a(new THREE.Vector2()), kam: v3(), varjoM: m4(), varjo: a(tyhja), varjoOn: a(0), sun: v3(), sunC: v3(), yo: a(0), aoN: a(8), volN: a(8), va: { value: [new THREE.Vector3(), new THREE.Vector3()] }, vd: { value: [new THREE.Vector3(), new THREE.Vector3()] } };
     this.mP = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.y, vertexShader: VS, fragmentShader: `#include <packing>
-      varying vec2 vUv;uniform highp sampler2D syv;uniform sampler2D varjo;uniform mat4 iP,P,iV,varjoM;uniform vec2 koko;uniform vec3 kam,sun,va[2],vd[2];uniform float varjoOn,yo,ruutu;uniform int aoN,volN;${KOHINA}
+      varying vec2 vUv;uniform highp sampler2D syv;uniform sampler2D varjo,koh;uniform mat4 iP,P,iV,varjoM;uniform vec2 koko;uniform vec3 kam,sun,va[2],vd[2];uniform float varjoOn,yo;uniform int aoN,volN;
       vec3 vp(vec2 u){vec4 q=iP*vec4(vec3(u,texture2D(syv,u).r)*2.-1.,1.);return q.xyz/q.w;}
       void main(){float dd=texture2D(syv,vUv).r;vec3 p=vp(vUv);float z=-p.z,j=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));float ao=1.;
         if(dd<1.&&z<140.){vec2 e=1./koko;vec3 a=vp(vUv+vec2(e.x,0.))-p,b=p-vp(vUv-vec2(e.x,0.)),c=vp(vUv+vec2(0.,e.y))-p,d=p-vp(vUv-vec2(0.,e.y));vec3 n=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
@@ -93,11 +106,12 @@ export class Kuvaputki {
           ao=clamp(1.-1.5*s/float(aoN),0.,1.);ao=mix(ao,1.,smoothstep(70.,140.,z));}
         // volumetrinen valo: askelletaan säde varjokartan läpi
         vec3 w=(iV*vec4(p,1.)).xyz,dir=normalize(w-kam);float L=min(length(w-kam),yo>.5?60.:95.);float st=L/float(volN),su=0.,la=0.;float mu=dot(dir,sun),g=.72,hg=(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5);
-        for(int i=0;i<16;i++){if(i>=volN)break;vec3 q=kam+dir*st*(float(i)+j);float ti=.55+.9*vn(q.xz*.09+q.y*.13+ruutu*.0);float lit=1.;if(varjoOn>.5){vec4 s=varjoM*vec4(q,1.);s.xyz/=s.w;if(s.x>.001&&s.x<.999&&s.y>.001&&s.y<.999&&s.z<1.)lit=step(s.z-.002,unpackRGBAToDepth(texture2D(varjo,s.xy)));}su+=lit*ti;
+        for(int i=0;i<16;i++){if(i>=volN)break;vec3 q=kam+dir*st*(float(i)+j);float ti=.55+.9*textureLod(koh,(q.xz*.09+q.y*.13)/64.,0.).g;float lit=1.;if(varjoOn>.5){vec4 s=varjoM*vec4(q,1.);s.xyz/=s.w;if(s.x>.001&&s.x<.999&&s.y>.001&&s.y<.999&&s.z<1.)lit=step(s.z-.002,unpackRGBAToDepth(texture2D(varjo,s.xy)));}su+=lit*ti;
           if(yo>.5)for(int k=0;k<2;k++){vec3 o=q-va[k];float D=length(o),c=dot(o/D,vd[k]);la+=smoothstep(.90,.985,c)*ti/(1.+D*D*.035)*exp(-D*.03);}}
         gl_FragColor=vec4(ao,su*st*hg*.0032,la*st*.016,min(z,9000.));}` });
     this.k = { kuva: a(null), syv: this.y.syv, puoli: a(null), iP: this.y.iP, iV: this.y.iV, eVP: m4(), autoI: m4(), autoK: v3(), pk: a(new THREE.Vector2()), val: a(1), yo: this.y.yo, liike: a(1), aika: U.aika };
-    this.mK = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.k, vertexShader: VS, fragmentShader: `varying vec2 vUv;uniform sampler2D kuva,puoli;uniform highp sampler2D syv;uniform mat4 iP,iV,eVP,autoI;uniform vec3 autoK;uniform vec2 pk;uniform float val,yo,liike,aika;${KOHINA}
+    this.mK = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: this.k, vertexShader: VS, fragmentShader: `varying vec2 vUv;uniform sampler2D kuva,puoli;uniform highp sampler2D syv;uniform mat4 iP,iV,eVP,autoI;uniform vec3 autoK;uniform vec2 pk;uniform float val,yo,liike,aika;
+      float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       vec3 mw(vec2 u,out float z){vec4 q=iP*vec4(vec3(u,texture2D(syv,u).r)*2.-1.,1.);q/=q.w;z=-q.z;return (iV*q).xyz;}
       float autossa(vec3 w){vec3 a=abs((autoI*vec4(w,1.)).xyz-vec3(0.,autoK.y+.05,0.));return a.x<autoK.x&&a.y<autoK.y&&a.z<autoK.z?1.:0.;}
       vec3 aces(vec3 x){return clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.);}

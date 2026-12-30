@@ -99,7 +99,7 @@ export class Ajo {
     const sk = Math.sin(this.kall), sp = Math.sin(this.keik), W = o.massa * G, st = W / 4 / o.k; let Ns = 0, mk = 0, mp = 0;
     for (let i = 0; i < 4; i++) { const p = P[i], px = i < 2 ? L2 : -L2, py = i & 1 ? t2 : -t2; p.z = this.y + px * sk - py * sp; p.komp = st + p.g - p.z; p.kd = rajaa((p.gt - p.g0) / (h * OSIA) - (this.vy + px * this.vkall * Math.cos(this.kall) - py * this.vkeik * Math.cos(this.keik)), -2.5, 2.5); }
     for (let i = 0; i < 4; i++) { const p = P[i], pari = P[i ^ 1], px = i < 2 ? L2 : -L2, py = i & 1 ? t2 : -t2; let N = 0; if (p.komp > 0) { N = o.k * p.komp + o.c * p.kd * (p.kd > 0 ? .8 : 1.15) + o.arb * (p.komp - Math.max(0, pari.komp)); const po = p.komp - st - .085; if (po > 0) N += o.k * 5 * po; N = rajaa(N, 0, W * 1.3); } p.N = N; p.maassa = N > 0; Ns += N; mk += N * px; mp -= N * py; }
-    const maa = this.ilmassa ? 0 : 1, u = this.u, ohjaus = Math.sign(u) * Math.pow(Math.abs(u), 1.25); let af = 0, ar = 0;
+    const maa = this.ilmassa ? 0 : 1, u = this.u, ohjaus = Math.sign(u) * Math.pow(Math.abs(u), 1.25); let af, ar;
     if (v > 3 && (vf > 0 || this.spin)) { // --- vauhdissa: nopeusvektori ja luisukulma ---
       const th = Math.atan2(-vr, vf), at = Math.abs(th), ad = at / AS, sg = Math.sign(th), v2 = Math.min(v * v / 5.2, 99), b = peh(4, 19, ad);
       const pitava = ohjaus * Math.min(v2, 9.8 - 2.3 * peh(25, 50, v)), luisu = sg * Math.min(v2, DR.sivu(ad) * (this.spin ? 1 : 1 + DR.linja * u * sg)), tav = (pitava * (1 - b) + luisu * b) * pito * maa; this.al += (tav - this.al) * Math.min(1, h * 13);
@@ -109,7 +109,7 @@ export class Ajo {
       const v1 = Math.max(0, v + a1 * h), ch = Math.atan2(this.vx, this.vz) - wC * h; this.vx = Math.sin(ch) * v1; this.vz = Math.cos(ch) * v1;
     } else { // --- hidas ajo ja peruutus: auto kulkee pyöriensä suuntaan ---
       const s = Math.sign(vf), eteen = this.vaihde > 0, avf = Math.abs(vf), ve = eteen ? this.kaasu * 8.6 * veto : avf < 9 ? -this.kaasu * 5 * veto : 0, ja = (this.jarru * 10.5 + this.kasiv * 5 + (this.kaasu < .05 ? 2 : 0)) * pito + vier; let n = vf + (ve - G * this.sf) * h * maa; const d = ja * h * maa; n = Math.abs(n) <= d ? 0 : n - Math.sign(n) * d;
-      const vl = vr * Math.exp(-h * 9 * maa), wt = ohjaus * s * Math.min(avf / 5.2, 9 / Math.max(1, avf)) * maa; this.r += (wt - this.r) * Math.min(1, h * 14); this.tv = this.r - wt; this.al = wt * vf; this.irti = false; this.spin = 0; af = (n - vf) / h; ar = this.al; this.vx = n * fx - vl * fz; this.vz = n * fz + vl * fx;
+      const vl = vr - Math.sign(vr) * Math.min(Math.abs(vr) * 9, 8 * pito) * h * maa, wt = ohjaus * s * Math.min(avf / 5.2, 9 / Math.max(1, avf)) * maa; this.r += (wt - this.r) * Math.min(1, h * 14); this.tv = this.r - wt; this.al += (wt * vf - this.al) * Math.min(1, h * 13); this.irti = false; this.spin = 0; af = (n - vf) / h; ar = this.al; this.vx = n * fx - vl * fz; this.vz = n * fz + vl * fx;
     }
     // --- kori ---
     this.ax += (af - this.ax) * Math.min(1, h * 16); this.ay += (ar - this.ay) * Math.min(1, h * 16); mk += o.massa * rajaa(af, -11, 9) * o.h * maa; mp += o.massa * (-rajaa(ar, -11, 11) * .85 + G * Math.sin(this.keik + Math.atan(this.sr))) * o.h * maa; this.vkall += mk / o.Iy * h; this.vkeik += mp / o.Ix * h; this.kall = rajaa(this.kall + this.vkall * h, -.6, .6); this.keik = rajaa(this.keik + this.vkeik * h, -.55, .55); if (Math.abs(this.keik) === .55) this.vkeik = 0;

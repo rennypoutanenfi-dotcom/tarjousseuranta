@@ -2,12 +2,12 @@
 import * as THREE from '../lib/three.module.min.js';
 import { sävytä } from './efektit.js';
 
-export const RUUTU = 400;
+const RUUTU = 400;
 const VARI = { metsa: '#55653a', niitty: '#8f9a55', nurmi: '#79974a', piha: '#849657', pelto: '#b5a765', sora: '#a09684', asf: '#75757a', vesi: '#53788f',
   kentta: '#5f9b4c', hiekka: '#cdbd93', kallio: '#98948c', park: '#66676c' };
 const has = s => { let x = Math.sin(s * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 const has2 = (a, b) => has(a * 0.731 + b * 1.917);
-export function satunnais(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+function satunnais(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
 function pura(a, alku = 0, s = 0.1) { // delta-koodattu desimetrilista -> Float32Array [x,z,x,z...]
   const o = new Float32Array(a.length - alku); let x = 0, z = 0;
@@ -23,7 +23,7 @@ export class Maailma {
     this.x1 = d.x0 + (d.w - 1) * d.cell; this.z1 = d.z0 + (d.h - 1) * d.cell;
     const b = atob(d.g), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
     this.g = new Uint16Array(u.buffer);
-    this.poi = d.poi; this.kyltit = d.signs; this.lisakyltit = d.extra; this.valot = d.sig;
+    this.kyltit = d.signs; this.lisakyltit = d.extra; this.valot = d.sig;
     this.tiet = d.roads.map((r, i) => {
       const p = pura(r.p), n = p.length / 2, s = new Float32Array(n);
       for (let j = 1; j < n; j++) s[j] = s[j - 1] + Math.hypot(p[2 * j] - p[2 * j - 2], p[2 * j + 1] - p[2 * j - 1]);
@@ -117,8 +117,6 @@ export class Maailma {
   materiaalit() {
     const T = (w, h, f, srgb = true) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; return t; };
     this.T = T; const rnd = satunnais(7);
-    const kohina = T(128, 128, (g, w, h) => { const im = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 190 + rnd() * 65; im.data.set([v, v, v, 255], i * 4); } g.putImageData(im, 0, 0); g.globalAlpha = .5; g.filter = 'blur(1px)'; g.drawImage(g.canvas, 0, 0); }, false);
-    this.kohina = kohina;
     const asf = T(128, 128, (g, w, h) => { g.fillStyle = '#dedede'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const v = 196 + rnd() * 52 | 0; g.fillStyle = `rgba(${v},${v},${v},.6)`; g.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); } });
     // karheuskartat (vihreä kanava): kiiltävät ja mattapintaiset kohdat
     const karheus = (pohja, haje, f) => T(256, 256, (g, w, h) => { const im = g.createImageData(w, h), a = satunnais(pohja * 7 | 0), r = Float32Array.from({ length: w * h }, a), k = (x, y, s) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, n = w / s, q = (a, b) => r[((b % n + n) % n) * 256 + (a % n + n) % n]; return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.max(0, Math.min(255, pohja + (k(x, y, 32) * .5 + k(x, y, 8) * .3 + r[y * 256 + x] * .2 - .5) * haje)); im.data.set([v, v, v, 255], (y * w + x) * 4); } g.putImageData(im, 0, 0); f?.(g, w, h); }, false);
@@ -144,7 +142,6 @@ export class Maailma {
     sävytä(this.mTie, 'tie'); sävytä(this.mSeina, 'seina'); sävytä(this.mKatto, 'katto'); sävytä(this.mPuu, 'puu'); this.mVesi = sävytä(new THREE.MeshStandardMaterial({ color: '#1d3a44', roughness: .08, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'vesi');
     this.puug = [this.kuusi(), this.manty(), this.koivu()];
     this.mPerus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
-    this.mLamppu = new THREE.MeshBasicMaterial({ color: '#c9ccd0' });
     const lt = new THREE.CylinderGeometry(.07, .11, 8, 6).translate(0, 4, 0), arm = new THREE.BoxGeometry(.09, .09, 1.7).translate(0, 7.95, .8), pää = new THREE.BoxGeometry(.28, .12, .6).translate(0, 7.93, 1.7);
     this.lamppug = yhdista([[lt, '#8d9296'], [arm, '#8d9296'], [pää, '#d9dcdf']]);
   }
@@ -184,24 +181,28 @@ export class Maailma {
   }
 
   // --- ruudun rakentaminen ---
-  rakenna(R) {
-    const G = R.ryhma = new THREE.Group(), add = (geo, mat, v = true, o = false) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = v; m.castShadow = o; m.matrixAutoUpdate = false; G.add(m); return m; };
+  // Ruutu syntyy pienissä paloissa, jotta ajo ei nyi: jokainen yield on kohta, jossa työ voi jäädä odottamaan seuraavaa kuvaa.
+  // yield true = uusi kappale tuli näkyviin ja siirtyy näytönohjaimelle, joten loput jätetään seuraavaan kuvaan.
+  *rakenna(R) {
+    const G = R.ryhma = new THREE.Group(), add = (geo, mat, v = true, o = false) => { const m = new THREE.Mesh(geo, mat); m.receiveShadow = v; m.castShadow = o; m.matrixAutoUpdate = false; G.add(m); return m; }; G.matrixAutoUpdate = false; this.scene.add(G);
     // maasto
     const res = this.kevyt ? 512 : 1024, c = document.createElement('canvas'); c.width = c.height = res; const g = c.getContext('2d'), s = res / RUUTU;
-    g.setTransform(s, 0, 0, s, -R.x * s, -R.z * s); this.piirraMaa(g, R);
+    g.setTransform(s, 0, 0, s, -R.x * s, -R.z * s); this.piirraMaa(g, R); yield;
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = this.kevyt ? 4 : 12;
     const n = RUUTU / this.cell, pos = [], uv = [], ix = [];
-    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = R.x + i * this.cell, z = R.z + j * this.cell; pos.push(x, this.maa(x, z), z); uv.push(i / n, 1 - j / n); if (i < n && j < n) { const a = j * (n + 1) + i, b = a + 1, d = a + n + 1, e = d + 1; ix.push(a, d, b, b, d, e); } }
+    for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = R.x + i * this.cell, z = R.z + j * this.cell; pos.push(x, this.maa(x, z), z); uv.push(i / n, 1 - j / n); if (i < n && j < n) { const a = j * (n + 1) + i, b = a + 1, d = a + n + 1, e = d + 1; ix.push(a, d, b, b, d, e); } } yield;
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(ix);
     const no = new Float32Array(pos.length); for (let q = 0; q < pos.length; q += 3) { const x = pos[q], z = pos[q + 2], a = this.maa(x - 12, z) - this.maa(x + 12, z), b = this.maa(x, z - 12) - this.maa(x, z + 12), l = Math.hypot(a, 24, b); no[q] = a / l; no[q + 1] = 24 / l; no[q + 2] = b / l; } mg.setAttribute('normal', new THREE.BufferAttribute(no, 3));
     const mm = sävytä(new THREE.MeshStandardMaterial({ map: tex, roughnessMap: this.kMaa, roughness: 1 }), 'maa');
-    add(mg, mm).userData.oma = tex;
-    this.tiegeo(R, add); this.talogeo(R, add); this.puut(R, G); this.kalusteet(R, G, add);
-    G.traverse(o => o.updateMatrix()); this.scene.add(G);
+    add(mg, mm).userData.oma = tex; yield true;
+    yield* this.tiegeo(R, add); yield* this.talogeo(R, add); yield* this.puut(R, G); yield* this.kalusteet(R, G, add);
   }
-  pura(R) { this.scene.remove(R.ryhma); R.ryhma.traverse(o => { if (o.isMesh) { if (!o.userData.jaettu) o.geometry.dispose(); if (o.userData.oma) { o.userData.oma.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); } }); R.ryhma = null; for (const m of [this.seinat, this.rungot]) for (const [k, l] of m) { const q = l.filter(e => e.R !== R); q.length ? m.set(k, q) : m.delete(k); } }
+  pura(R) {
+    this.scene.remove(R.ryhma); R.ryhma.traverse(o => { if (o.isMesh) { if (!o.userData.jaettu) o.geometry.dispose(); if (o.userData.oma) { o.userData.oma.dispose(); o.material.dispose(); } if (o.isInstancedMesh) o.dispose(); } }); R.ryhma = null; if (this.tyo?.R === R) this.tyo = null;
+    for (const k of R.solut || []) for (const m of [this.seinat, this.rungot]) { const q = m.get(k)?.filter(e => e.R !== R); if (q) q.length ? m.set(k, q) : m.delete(k); } R.solut = null;
+  }
 
-  tiegeo(R, add) {
+  *tiegeo(R, add) {
     const t = uusi(), v = uusi(), e = uusi(), C = new THREE.Color(), D = new THREE.Color(); const x1 = R.x + RUUTU, z1 = R.z + RUUTU;
     const sisalla = (x, z) => x >= R.x && x < x1 && z >= R.z && z < z1;
     for (const r of R.tiet) {
@@ -238,11 +239,12 @@ export class Maailma {
         }
       }
       for (const j of [0, n - 1]) if (sisalla(p[2 * j], p[2 * j + 1])) { const i = t.p.length / 3, y = r.y ? r.y[j] : null; for (let q = 0; q <= 12; q++) { const a = (q - 1) / 11 * Math.PI * 2, x = p[2 * j] + (q ? Math.cos(a) * hw : 0), z = p[2 * j + 1] + (q ? Math.sin(a) * hw : 0), m = this.maa(x, z); t.p.push(x, (y == null ? m : Math.max(y, m)) + off - .004, z); t.u.push(x / 2, z / 2); t.n.push(0, 1, 0); t.c.push(C.r, C.g, C.b); if (q > 1) t.i.push(i, i + q, i + q - 1); } }
+      yield;
     }
-    if (t.i.length) add(tee(t), this.mTie); if (v.i.length) add(tee(v), this.mViiva); if (e.i.length) add(tee(e), this.mPenger, true, true);
+    if (t.i.length) { add(tee(t), this.mTie); yield true; } if (v.i.length) { add(tee(v), this.mViiva); yield true; } if (e.i.length) { add(tee(e), this.mPenger, true, true); yield true; }
   }
 
-  talogeo(R, add) {
+  *talogeo(R, add) {
     const S = uusi(), K = uusi(), A = uusi(), c = new THREE.Color();
     const seinat = ['#efe9dc', '#ece2c6', '#e2c37c', '#8d3b2d', '#b9b9b2', '#94a3aa', '#a8694d', '#68686a', '#bcc4a8', '#f3f0e8', '#d9b48a'], katot = ['#46474c', '#8b4a39', '#3a3b3f', '#6a4a3c', '#5c5e63'];
     for (const b of R.talot) {
@@ -276,37 +278,38 @@ export class Maailma {
         const v = []; for (let i = 0; i < n; i++) v.push(new THREE.Vector2(p[2 * i], p[2 * i + 1])); let f = []; try { f = THREE.ShapeUtils.triangulateShape(v, []); } catch { }
         const i = K.p.length / 3; for (const q of v) { K.p.push(q.x, top + .02, q.y); K.n.push(0, 1, 0); K.c.push(c.r, c.g, c.b); K.u.push(q.x / 9, q.y / 9); } for (const [a, d, e] of f) K.i.push(i + a, i + e, i + d);
       }
+      yield;
     }
-    if (S.i.length) add(tee(S), this.mSeina, true, true); if (K.i.length) add(tee(K), this.mKatto, true, true); if (A.i.length) add(tee(A), this.mAukko, true);
+    if (S.i.length) { add(tee(S), this.mSeina, true, true); yield true; } if (K.i.length) { add(tee(K), this.mKatto, true, true); yield true; } if (A.i.length) { add(tee(A), this.mAukko, true); yield true; }
   }
-  lisaaSeina(R, ax, az, bx, bz, nx, nz, top) { for (let a = Math.floor((Math.min(ax, bx) - 2) / 25); a <= Math.floor((Math.max(ax, bx) + 2) / 25); a++) for (let b = Math.floor((Math.min(az, bz) - 2) / 25); b <= Math.floor((Math.max(az, bz) + 2) / 25); b++) { const k = a * 8192 + b; if (!this.seinat.has(k)) this.seinat.set(k, []); this.seinat.get(k).push({ R, ax, az, bx, bz, nx, nz, top }); } }
-  lisaaRunko(R, x, z, r) { const k = Math.floor(x / 25) * 8192 + Math.floor(z / 25); if (!this.rungot.has(k)) this.rungot.set(k, []); this.rungot.get(k).push({ R, x, z, r }); }
+  lisaaSeina(R, ax, az, bx, bz, nx, nz, top) { for (let a = Math.floor((Math.min(ax, bx) - 2) / 25); a <= Math.floor((Math.max(ax, bx) + 2) / 25); a++) for (let b = Math.floor((Math.min(az, bz) - 2) / 25); b <= Math.floor((Math.max(az, bz) + 2) / 25); b++) { const k = a * 8192 + b; (R.solut ||= new Set()).add(k); if (!this.seinat.has(k)) this.seinat.set(k, []); this.seinat.get(k).push({ R, ax, az, bx, bz, nx, nz, top }); } }
+  lisaaRunko(R, x, z, r) { const k = Math.floor(x / 25) * 8192 + Math.floor(z / 25); (R.solut ||= new Set()).add(k); if (!this.rungot.has(k)) this.rungot.set(k, []); this.rungot.get(k).push({ R, x, z, r }); }
 
-  puut(R, G) {
+  *puut(R, G) {
     const N = 200, s = N / RUUTU, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.setTransform(s, 0, 0, s, -R.x * s, -R.z * s); g.fillStyle = '#000020'; g.fillRect(R.x, R.z, RUUTU, RUUTU);
     for (const a of R.alueet) { g.beginPath(); for (const r of a.r) this.polku(g, r, true); g.fillStyle = a.t === 'metsa' ? '#f00' : a.t === 'piha' ? '#0f0' : a.t === 'niitty' || a.t === 'nurmi' ? '#0000a0' : '#000'; g.fill('evenodd'); }
     for (const r of R.tiet) this.viivat(g, [r], r.w + (r.y ? 24 : r.c < 2 ? 14 : 5), '#000'); this.viivat(g, R.polut, 4, '#000'); this.viivat(g, R.radat, 13, '#000'); this.viivat(g, R.kiitoradat, 60, '#000');
     g.fillStyle = '#000'; g.strokeStyle = '#000'; g.lineWidth = 5; g.beginPath(); for (const t of R.talot) this.polku(g, t.p, true); g.fill(); g.stroke();
     for (const k of this.kyltit) { g.beginPath(); g.arc(k.x, k.z, 22, 0, 7); g.fill(); }
-    const D = g.getImageData(0, 0, N, N).data, v = this.kevyt ? 15 : 11.5, L = [[], [], []], m = Math.ceil(RUUTU / v), M = new THREE.Matrix4(), q = new THREE.Quaternion(), ylos = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i < m; i++) for (let j = 0; j < m; j++) {
+    yield; const D = g.getImageData(0, 0, N, N).data, v = this.kevyt ? 15 : 11.5, L = [[], [], []], m = Math.ceil(RUUTU / v), M = new THREE.Matrix4(), q = new THREE.Quaternion(), ylos = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < m; i++, yield) for (let j = 0; j < m; j++) {
       const e = R.a * 1000 + i, f = R.b * 1000 + j, x = R.x + (i + .1 + .8 * has2(e, f)) * v, z = R.z + (j + .1 + .8 * has2(f + 5.5, e)) * v; if (x >= R.x + RUUTU || z >= R.z + RUUTU) continue;
       const o = (Math.floor((z - R.z) * s) * N + Math.floor((x - R.x) * s)) * 4, d = has2(e * 1.7, f + 3.1), t = D[o] > 128 ? .9 : D[o + 1] > 128 ? .13 : D[o + 2] > 100 ? .05 : D[o + 2] > 10 ? .12 : 0; if (d > t) continue;
       const metsa = D[o] > 128, l = has2(e + 9, f * 1.3), laji = metsa ? (l < .42 ? 0 : l < .8 ? 1 : 2) : (l < .15 ? 0 : l < .35 ? 1 : 2), k = (metsa ? .95 : .7) + has2(f, e + 2) * .65; q.setFromAxisAngle(ylos, d * 40);
       L[laji].push(M.compose(new THREE.Vector3(x, this.maa(x, z) - .1, z), q, new THREE.Vector3(k, k * (1 + l * .35), k)).clone()); this.lisaaRunko(R, x, z, .3 * k);
     }
-    L.forEach((l, i) => { if (!l.length) return; const im = new THREE.InstancedMesh(this.puug[i], this.mPuu, l.length), col = new THREE.Color(); l.forEach((a, j) => { im.setMatrixAt(j, a); const h = .82 + has(j + i * 99) * .36; im.setColorAt(j, col.setRGB(h, h, h * .95)); }); im.castShadow = !this.kevyt; im.userData.jaettu = true; im.computeBoundingSphere(); G.add(im); });
+    for (const [i, l] of L.entries()) { if (!l.length) continue; const im = new THREE.InstancedMesh(this.puug[i], this.mPuu, l.length), col = new THREE.Color(); l.forEach((a, j) => { im.setMatrixAt(j, a); const h = .82 + has(j + i * 99) * .36; im.setColorAt(j, col.setRGB(h, h, h * .95)); }); im.castShadow = !this.kevyt; im.userData.jaettu = true; im.computeBoundingSphere(); im.matrixAutoUpdate = false; G.add(im); yield true; }
   }
 
-  kalusteet(R, G, add) {
+  *kalusteet(R, G, add) {
     const sis = (x, z) => this.rx(x) === R.a && this.rz(z) === R.b, osat = [], M = new THREE.Matrix4(), l = [];
     // katuvalot
-    for (const r of R.tiet) { if (r.u || r.c > 4 || !(r.c < 3 || r.v <= 50)) continue; const vali = r.c === 0 ? 48 : r.c < 3 ? 38 : 45; let j = 0; for (let s = vali * .4; s < r.L; s += vali) { while (r.s[j + 1] < s) j++; if (r.b && (r.b[j] || r.b[j + 1])) continue; const f = (s - r.s[j]) / (r.s[j + 1] - r.s[j]), dx = r.p[2 * j + 2] - r.p[2 * j], dz = r.p[2 * j + 3] - r.p[2 * j + 1], L = Math.hypot(dx, dz) || 1, o = r.w / 2 + 1.5, x = r.p[2 * j] + dx * f - dz / L * o, z = r.p[2 * j + 1] + dz * f + dx / L * o; if (!sis(x, z)) continue; const a = this.alla(x, z, r.y ? r.y[j] : 1e3); if (a.et < .8) continue; l.push(M.makeRotationY(Math.atan2(dz, -dx)).setPosition(x, a.y - .1, z).clone()); this.lisaaRunko(R, x, z, .15); } }
-    if (l.length) { const im = new THREE.InstancedMesh(this.lamppug, this.mPerus, l.length); l.forEach((a, i) => im.setMatrixAt(i, a)); im.userData.jaettu = true; im.computeBoundingSphere(); G.add(im); }
+    for (const r of R.tiet) { if (r.u || r.c > 4 || !(r.c < 3 || r.v <= 50)) continue; const vali = r.c === 0 ? 48 : r.c < 3 ? 38 : 45; let j = 0; for (let s = vali * .4; s < r.L; s += vali) { while (r.s[j + 1] < s) j++; if (r.b && (r.b[j] || r.b[j + 1])) continue; const f = (s - r.s[j]) / (r.s[j + 1] - r.s[j]), dx = r.p[2 * j + 2] - r.p[2 * j], dz = r.p[2 * j + 3] - r.p[2 * j + 1], L = Math.hypot(dx, dz) || 1, o = r.w / 2 + 1.5, x = r.p[2 * j] + dx * f - dz / L * o, z = r.p[2 * j + 1] + dz * f + dx / L * o; if (!sis(x, z)) continue; const a = this.alla(x, z, r.y ? r.y[j] : 1e3); if (a.et < .8) continue; l.push(M.makeRotationY(Math.atan2(dz, -dx)).setPosition(x, a.y - .1, z).clone()); this.lisaaRunko(R, x, z, .15); } yield; }
+    if (l.length) { const im = new THREE.InstancedMesh(this.lamppug, this.mPerus, l.length); l.forEach((a, i) => im.setMatrixAt(i, a)); im.userData.jaettu = true; im.computeBoundingSphere(); im.matrixAutoUpdate = false; G.add(im); yield true; }
     // kaupankyltit
     for (const k of [...this.kyltit, ...this.lisakyltit]) if (sis(k.x, k.z)) {
       const h = Math.min(2.1, k.w / k.t.length * 1.5), w = Math.min(k.w, k.t.length * h * .72 + h), y = this.maa(k.x, k.z), t = this.T(1024, 160, (g, W, H) => { g.fillStyle = k.b; g.fillRect(0, 0, W, H); g.fillStyle = k.f; g.font = '900 118px Overpass, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const m = g.measureText(k.t).width; g.save(); g.translate(W / 2, H / 2 + 8); g.scale(Math.min(W * .88 / m, 3), 1); g.fillText(k.t, 0, 0); g.restore(); });
-      const Mt = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#fff', emissiveIntensity: .35, roughness: .5 }), saka = k.t === 'SAKA', ms = add(new THREE.PlaneGeometry(1, 1).scale(saka ? 9 : w, saka ? 2.6 : h, 1), Mt); ms.userData.oma = t; ms.position.set(k.x + Math.sin(k.a) * .25, y + k.h + (saka ? 1.2 : -h * .35), k.z + Math.cos(k.a) * .25); ms.rotation.y = k.a; if (saka) ms.material.side = THREE.DoubleSide;
+      const Mt = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: '#fff', emissiveIntensity: .35, roughness: .5 }), saka = k.t === 'SAKA', ms = add(new THREE.PlaneGeometry(1, 1).scale(saka ? 9 : w, saka ? 2.6 : h, 1), Mt); ms.userData.oma = t; ms.position.set(k.x + Math.sin(k.a) * .25, y + k.h + (saka ? 1.2 : -h * .35), k.z + Math.cos(k.a) * .25); ms.rotation.y = k.a; ms.updateMatrix(); if (saka) ms.material.side = THREE.DoubleSide; yield true;
     }
     // vesitornit, mastot, pylväät, pysäkit
     const L = (g, x, z, c, y = this.maa(x, z)) => osat.push([g.translate(x, y, z), c]);
@@ -318,19 +321,18 @@ export class Maailma {
     if (osat.length) add(yhdista(osat), this.mPerus, true, true);
   }
 
-  // lataa/poistaa ruutuja; palauttaa true kun lähialue on valmis
-  paivita(x, z, max = 1) {
-    let l = []; for (const R of this.ruudut.values()) { const d = Math.hypot(Math.max(R.x - x, 0, x - R.x - RUUTU), Math.max(R.z - z, 0, z - R.z - RUUTU)); if (d < this.sade && !R.ryhma) l.push([d, R]); else if (d > this.sade + 250 && R.ryhma) this.pura(R); }
-    l.sort((a, b) => a[0] - b[0]); this.jono = l.length; for (const [, R] of l.slice(0, max)) this.rakenna(R); return l.length <= max;
-  }
-  lepo() { this.odotus = 0; }
-  reitti(ax, az, bx, bz) { // lyhin ajoreitti solmuverkossa -> pisteet
-    const lah = (x, z) => { const t = this.lahinTie(x, z, 7, 400); if (!t) return null; let b = null; for (let q = 0; q < t.r.k.length; q += 2) { const d = Math.abs(t.r.s[t.r.k[q]] - t.r.s[t.j]); if (!b || d < b[0]) b = [d, t.r.k[q + 1]]; } return b && b[1]; };
-    const A = lah(ax, az), B = lah(bx, bz); if (A == null || B == null) return [];
-    const D = new Map([[A, 0]]), E = new Map(), H = [[0, A]], valmis = new Set(); const push = e => { let i = H.push(e) - 1; while (i) { const p = (i - 1) >> 1; if (H[p][0] <= e[0]) break; H[i] = H[p]; i = p; } H[i] = e; }, pop = () => { const t = H[0], e = H.pop(); if (H.length) { let i = 0; for (; ;) { let c = 2 * i + 1; if (c >= H.length) break; if (c + 1 < H.length && H[c + 1][0] < H[c][0]) c++; if (H[c][0] >= e[0]) break; H[i] = H[c]; i = c; } H[i] = e; } return t; };
-    while (H.length) { const [d, a] = pop(); if (a === B) break; if (valmis.has(a)) continue; valmis.add(a); for (const [ri, i] of this.solmut[a]) { const r = this.tiet[ri]; if (r.c > 7) continue; for (let q = 0; q < r.k.length; q += 2) if (r.k[q] === i) for (const o of [q - 2, q + 2]) { if (o < 0 || o >= r.k.length || (r.ow && o < q)) continue; const b = r.k[o + 1], w = d + Math.abs(r.s[r.k[o]] - r.s[i]) * (r.c > 5 ? 2 : r.c > 2 ? 1.2 : 1); if (w < (D.get(b) ?? 1e9)) { D.set(b, w); E.set(b, [a, r, i, r.k[o]]); push([w, b]); } } } }
-    const o = []; let k = B; while (E.has(k)) { const [a, r, i, j] = E.get(k), s = j > i ? 1 : -1; for (let q = j; q !== i; q -= s) o.push(r.p[2 * q], r.p[2 * q + 1]); k = a; if (a === A) { o.push(r.p[2 * i], r.p[2 * i + 1]); break; } }
-    const u = []; for (let i = o.length - 2; i >= 0; i -= 2) u.push(o[i], o[i + 1]); return u;
+  // Lataa ja poistaa ruutuja pisteen ympäriltä enintään ms millisekuntia kerrallaan. Palauttaa true, kun säteen sisällä on kaikki valmista.
+  paivita(x, z, ms = 3, sade = this.sade) {
+    const alku = performance.now(), matka = R => Math.hypot(Math.max(R.x - x, 0, x - R.x - RUUTU), Math.max(R.z - z, 0, z - R.z - RUUTU));
+    for (const R of this.ruudut.values()) if (R.ryhma && matka(R) > this.sade + 250) { this.pura(R); break; }
+    for (; ;) {
+      if (!this.tyo) {
+        let lahin = null, ld = sade; this.jono = 0; for (const R of this.ruudut.values()) if (!R.ryhma) { const d = matka(R); if (d < sade) this.jono++; if (d < ld) { ld = d; lahin = R; } }
+        if (!lahin) return true; this.tyo = { R: lahin, osat: this.rakenna(lahin) };
+      }
+      const kiire = matka(this.tyo.R) < 120, t = this.tyo.osat.next(); if (t.done) this.tyo = null; // auton vieressä puuttuva ruutu (siirtymisen jälkeen) rakennetaan nopeasti
+      if ((t.value && !kiire && ms < 10) || performance.now() - alku > (kiire ? Math.max(ms, 24) : ms)) return false;
+    }
   }
 }
 const uusi = () => ({ p: [], n: [], u: [], c: [], i: [] });

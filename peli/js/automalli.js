@@ -35,7 +35,7 @@ const lerp = (a, b, t) => a + (b - a) * t, sm = t => t * t * (3 - 2 * t);
 const kayra = p => x => { for (let i = 0; i < p.length - 1; i++) if (x <= p[i + 1][0]) return lerp(p[i][1], p[i + 1][1], sm(Math.max(0, (x - p[i][0]) / (p[i + 1][0] - p[i][0])))); return p[p.length - 1][1]; };
 
 // Korityypin perusmuoto venytettynä auton todellisiin mittoihin (ilmoituksesta, metreinä)
-export function mitat(a) { const k = [...(KORIT[a.kori] || KORIT.viistopera)], [L, W, H] = k; if (a.L) { k[3] *= a.L / L; k[0] = a.L; } if (a.W) k[1] = Math.min(a.W, 2.02); if (a.H) { const s = Math.max(.85, Math.min(1.25, a.H / H)); k[2] = H * s; k[9] *= 1 + (s - 1) * .7; } return k; }
+export function mitat(a) { const k = [...(KORIT[a.kori] || KORIT.viistopera)], [L, , H] = k; if (a.L) { k[3] *= a.L / L; k[0] = a.L; } if (a.W) k[1] = Math.min(a.W, 2.02); if (a.H) { const s = Math.max(.85, Math.min(1.25, a.H / H)); k[2] = H * s; k[9] *= 1 + (s - 1) * .7; } return k; }
 export function teeAuto(auto) {
   const m = J(), G = new THREE.Group(), kori = new THREE.Group(); G.add(kori);
   const [L, W, H, WB, cl, u0, u1, u2, u3, belt, R] = mitat(auto), hw = W / 2;
@@ -53,7 +53,6 @@ export function teeAuto(auto) {
   const lisaa = (g, mat, x = 0, y = 0, z = 0, varjo = true) => { const o = new THREE.Mesh(g, mat); o.position.set(x, y, z); o.castShadow = varjo; kori.add(o); return o; }; lisaa(ag, maali);
   // ohjaamo: neljä kulmaprofiilia, lasit sivuille ja maalattu katto
   const bA = by(u0) - .03, yB = u => by(u) - .02, kat = u => { const t = (u - u1) / (u2 - u1); return H - .05 * Math.pow(Math.abs(t * 2 - 1), 2.2) - (porras ? .05 * t : .03 * t); }, wt = hw * (paku ? .86 : auto.kori === 'maasturi' ? .77 : .74), wb = hw * .925;
-  const quad = (a, b, c, d) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([...a, ...b, ...c, ...d], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); return g; };
   const N = 10, kp = []; for (let i = 0; i <= N; i++) { const u = lerp(u1, u2, i / N); kp.push([u, kat(u)]); }
   const nauha = (rivit, mat) => { const p = [], x = [], c = rivit[0].length; for (const r of rivit) for (const q of r) p.push(...q); for (let a = 0; a < rivit.length - 1; a++) for (let i = 0; i < c - 1; i++) { const k = a * c + i, d = k + c; x.push(k, d, k + 1, k + 1, d, d + 1); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(x); g.computeVertexNormals(); return lisaa(g, mat); };
   const SS = [1, .94, .7, .35, 0, -.35, -.7, -.94, -1], kv = s => .035 - .08 * s ** 6; nauha(kp.map(([u, y]) => SS.map(s => [s * wt, y + kv(s), Z(u)])), maali); // katto

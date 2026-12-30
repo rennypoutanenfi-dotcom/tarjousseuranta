@@ -5,7 +5,7 @@ const ARVIOT = [[25000, 'Uskomaton drifti'], [10000, 'Mahtava drifti'], [4000, '
 export const arvio = p => ARVIOT.find(a => p >= a[0])[1];
 export class Pisteet {
   constructor() { this.alusta(); }
-  alusta() { this.yht = this.paras = 0; this.uusiKetju(); }
+  alusta() { this.yht = 0; this.uusiKetju(); }
   uusiKetju() { this.ketju = this.kesto = this.vaihdot = this.portit = this.puoli = this.tauko = 0; this.paalla = false; }
   get kerroin() { return Math.min(RAJA.kerroin, 1 + Math.floor(this.kesto / 3) + this.vaihdot + this.portit); }
   get vara() { return this.ketju ? this.paalla ? 1 : Math.max(0, 1 - this.tauko / RAJA.vara) : 0; } // paljonko aikaa ketjulla on jäljellä, 0..1
@@ -16,5 +16,5 @@ export class Pisteet {
     this.tauko = 0; this.kesto += dt; this.ketju += Math.min(ak, 60) * v * .35 * this.kerroin * (ajo.pinta === 'asfaltti' ? 1 : .5) * dt; const s = Math.sign(k), oli = this.puoli; this.puoli = s; if (oli && oli !== s) { this.vaihdot++; return { t: 'vaihto', p: this.kerroin }; } return null;
   }
   portti() { this.portit++; const p = 300 * this.kerroin; this.ketju += p; return p; }
-  pankkiin() { const p = Math.round(this.ketju); this.uusiKetju(); if (!p) return null; this.yht += p; this.paras = Math.max(this.paras, p); return { t: 'pankki', p }; }
+  pankkiin() { const p = Math.round(this.ketju); this.uusiKetju(); if (!p) return null; this.yht += p; return { t: 'pankki', p }; }
 }

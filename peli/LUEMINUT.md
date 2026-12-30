@@ -3,10 +3,18 @@
 Selainpeli, jossa ajetaan oikeaa Nummelaa Saka Nummelan myyntiautoilla. Epävirallinen harrasteprojekti.
 
 - `index.html`, `js/`: peli (three.js, ei käännösvaihetta). Paikallisesti: `python3 -m http.server` tässä hakemistossa.
-- `js/efektit.js`: HDR-taivas, materiaalien kohina ja heijastukset sekä jälkikäsittely (AO, volumetrinen valo, liike-epäterävyys, värimäärittely). Kolme laatutasoa.
+- `js/efektit.js`: HDR-taivas, materiaalien kohina ja heijastukset sekä jälkikäsittely (AO, volumetrinen valo, liike-epäterävyys, värimäärittely). Pintojen kohina lasketaan kerran kuvaksi (`kohinakuva()`), jotta kaukainen tie ei väreile.
 - `autot.json`: myyntiautot. Päivitys: `python3 tyokalut/hae_autot.py` (GitHub Actions ajaa sen öisin, kun työnkulku on päähaarassa).
 - `kartta.json`: kartta. Uusiksi: `tyokalut/hae_aineisto.py` hakee Overture Maps -aineiston, `tyokalut/tee_kartta.py` tekee siitä pelin kartan.
 - `js/ajo.js`: ajofysiikka ilman grafiikkaa ja kiinteällä aika-askeleella, jotta sama koodi kelpaa verkkopeliin.
+
+## Sulavuus
+
+- Kartta rakennetaan 400 metrin ruutuina ajon aikana. `rakenna()` on generaattori, ja `paivita()` antaa sille muutaman millisekunnin kuvaa kohti, joten uusi ruutu ei pysäytä peliä.
+- `tarkkaile()` seuraa kuvaväliä 1,5 sekunnin jaksoissa ja laskee piirtotarkkuutta portaittain (`PORTAAT`), jos kuva ei pysy 60 Hz:ssä. Jos lasku ei auta (esim. virransäästön 30 kuvan raja), tarkkuus palautetaan. Porras jää muistiin seuraavaan kertaan.
+- Minikartan tiet piirretään taustalla valmiiksi kuvaksi (`piirraTiet()`), ja selain vain kääntää kuvaa.
+- Mittarit kirjoitetaan sivulle vain, kun arvo muuttuu.
+- Testi 17 valvoo, etteivät auto ja kamera nykäise.
 
 Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain Tiles (mm. Maanmittauslaitos). three.js: MIT.
 
