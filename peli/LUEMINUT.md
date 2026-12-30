@@ -18,4 +18,4 @@ Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain
 - `js/kamerat.js`: kuusi kameraa.
 - Testit: `node testit/ajotesti.mjs` (kaikki) tai `node testit/ajotesti.mjs 6 7` (valitut). Vaatii Node 22:n.
 
-Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, vasen Shift kevyt poljin, G ajotila, T käsivaihteet, X/Z vaihde ylös/alas, V kytkin, C kamera, R tielle, E auton vaihto, M kartta, N yö, H torvi, O mittarit, Esc tauko.
+Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, vasen Shift kevyt poljin, G ajotila, T vaihdelaatikko (automaatti, käsivaihteet, sekventiaali), X/Z tai piste/pilkku vaihde ylös/alas, V kytkin, C kamera, R tielle, E auton vaihto, M kartta, N yö, H torvi, O mittarit, Esc tauko.
