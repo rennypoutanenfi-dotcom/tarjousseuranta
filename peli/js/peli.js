@@ -34,7 +34,7 @@ const portti = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ colo
 
 const sarjaOf = a => SARJAT[sarjat[a.id]] ? sarjat[a.id] : 'vakio';
 function vaihdaMalli(a) {
-  const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); { const v = { ...viritykset[a.id] }; if (v.pito) v.pitoe = v.pitot = v.pito; for (const k in SAADOT0) SAADOT[k] = Number.isFinite(v[k]) ? v[k] : SAADOT0[k]; } ohjain?.saatoPaivita(); ohjaamo = teeOhjaamo(g.mitat, VARIT[a.vari] || '#777'); g.add(ohjaamo);
+  const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); { const v = { ...viritykset[a.id] }; for (const k in SAADOT0) SAADOT[k] = Number.isFinite(v[k]) ? v[k] : SAADOT0[k]; } ohjain?.saatoPaivita(); ohjaamo = teeOhjaamo(g.mitat, VARIT[a.vari] || '#777'); g.add(ohjaamo);
   pakit = new THREE.Group(); const pm = new THREE.MeshBasicMaterial({ color: '#fff' }); for (const s of [1, -1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.13, .06, .03), pm); o.position.set(s * g.mitat.W * .27, g.mitat.H * .44, -g.mitat.L / 2 - .035); pakit.add(o); } pakit.visible = false; g.add(pakit); if (ajo) { ajo.sarja = sarjaOf(a); ajo.vaihda(a); }
 }
 const nimi = a => `${a.merkki} ${a.malli}`;
@@ -135,12 +135,20 @@ function tehosteet(dt) { // savu ja jäljet syntyvät renkaan luistotehosta, eiv
 }
 
 let ed = 0, kert = 0, katuT = 0, hidas = 0;
+// Vaihteet: iso numero, kaikki vaihteet rivissä ja kehotus vaihtaa. Päivitetään vain, kun jokin muuttuu.
+const vn = { lista: '', nyt: '', kehotus: '' };
+function vaihdenaytto() {
+  const o = ajo.o, v = ajo.vaihde, laat = ohjain.A.laatikko, n = o.sahko ? 1 : o.vaihteet.length, merkki = v < 0 ? 'R' : v === 0 ? 'N' : o.sahko ? 'D' : String(v), lista = n + (o.sahko ? 's' : '') + laat;
+  if (lista !== vn.lista) { vn.lista = lista; vn.nyt = ''; $('#vlista').replaceChildren(...['R', 'N', ...(o.sahko ? ['D'] : Array.from({ length: n }, (_, i) => String(i + 1)))].map(t => Object.assign(document.createElement('i'), { textContent: t }))); $('#vlaat').textContent = o.sahko ? 'Sähkö' : { auto: 'Automaatti', kasi: 'Käsivaihteet', sekv: 'Sekventiaali' }[laat]; }
+  if (merkki !== vn.nyt) { const b = $('#vaihde'); if (vn.nyt) { b.classList.remove('vaihtui'); void b.offsetWidth; b.classList.add('vaihtui'); } vn.nyt = merkki; b.textContent = merkki; for (const i of $('#vlista').children) i.classList.toggle('on', i.textContent === merkki); }
+  const q = o.sahko || laat === 'auto' || v < 1 ? '' : v < n && ajo.w > o.moottori.puna * .9 ? 'ylos' : v > 1 && ajo.w < o.moottori.puna * .27 && ajo.kaasu > .3 ? 'alas' : ''; if (q !== vn.kehotus) { vn.kehotus = q; $('#vkeh').textContent = q === 'ylos' ? '▲ Isompi vaihde' : q === 'alas' ? '▼ Pienempi vaihde' : ''; $('#vkeh').className = q; }
+}
 function hud(dt) {
-  const v = Math.hypot(ajo.vf, ajo.vl) * 3.6; $('#mittari b').textContent = Math.round(v); const ki = $('#kierros i'); ki.style.width = Math.min(100, ajo.o.sahko ? ajo.kaasu * 100 : ajo.w / ajo.o.moottori.puna * 100) + '%'; ki.style.background = !ajo.o.sahko && ajo.w > ajo.o.moottori.puna * .93 ? '#ff5340' : ''; $('#vaihde').textContent = ajo.vaihde < 0 ? 'R' : ajo.vaihde === 0 ? 'N' : ajo.o.sahko ? 'D' : ({ kasi: 'M', sekv: 'S' }[ohjain.A.laatikko] || 'D') + ajo.vaihde; $('#vaihde').classList.toggle('nyt', !ajo.o.sahko && ohjain.A.laatikko !== 'auto' && ajo.vaihde > 0 && ajo.vaihde < ajo.o.vaihteet.length && ajo.w > ajo.o.moottori.puna * .92); $('#lABS').classList.toggle('on', ajo.absOn); $('#lTCS').classList.toggle('on', ajo.tcsOn); $('#lESC').classList.toggle('on', ajo.escOn); ohjain.naytaMittarit(dt); ohjain.paivitaRatti(dt); katuT -= dt; if (katuT > 0) return; katuT = .2;
+  const v = Math.hypot(ajo.vf, ajo.vl) * 3.6; $('#mittari b').textContent = Math.round(v); const ki = $('#kierros i'); ki.style.width = Math.min(100, ajo.o.sahko ? ajo.kaasu * 100 : ajo.w / ajo.o.moottori.puna * 100) + '%'; ki.style.background = !ajo.o.sahko && ajo.w > ajo.o.moottori.puna * .9 ? '#ff5340' : ''; vaihdenaytto(); $('#lABS').classList.toggle('on', ajo.absOn); $('#lTCS').classList.toggle('on', ajo.tcsOn); $('#lESC').classList.toggle('on', ajo.escOn); ohjain.naytaMittarit(dt); ohjain.paivitaRatti(dt); katuT -= dt; if (katuT > 0) return; katuT = .2;
   const t = ajo.a.et < 3 ? ajo.a.tie : null, r = $('#raj'); $('#katu').hidden = !t?.n; if (t?.n) $('#katu').textContent = t.n; r.hidden = !t || t.c > 5; if (t) { r.textContent = t.v; r.style.transform = v > t.v + 5 ? 'scale(1.18)' : ''; }
   for (const k of maailma.kyltit) if (!loydetyt.has(k.t) && Math.hypot(k.x - ajo.x, k.z - ajo.z) < 55) { loydetyt.add(k.t); muisti.pane('paikat', [...loydetyt]); if (!lenkki) { viesti(k.t, `Paikka löytyi, ${loydetyt.size} / ${maailma.kyltit.length}`); aani.piippi(880, .25); } }
   if (lenkki) { const d = Math.hypot(lenkki.p.x - ajo.x, lenkki.p.z - ajo.z), e = $('#tehtava'); e.hidden = false; const b = document.createElement('big'); b.textContent = aika(lenkki.t); e.replaceChildren(b, `${lenkki.i + 1} / ${LENKKI.length}  ${lenkki.n}, ${d > 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m'}`); }
-  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. V vaihtaa ajotilaa, C kameraa, M avaa kartan.' : '');
+  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina B ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. 1, 2 ja 3 vaihtavat ajotilaa, C kameraa, M avaa kartan.' : '');
 }
 // heijastustaso: lähellä oleva järvi tai märkä tie auton alla
 function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : U.marka.value > 1 ? ajo.y + .07 : null; }

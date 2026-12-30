@@ -29,6 +29,7 @@ export class Maailma {
       for (let j = 1; j < n; j++) s[j] = s[j - 1] + Math.hypot(p[2 * j] - p[2 * j - 2], p[2 * j + 1] - p[2 * j - 1]);
       return { i, c: r.c, w: d.wid[r.c], n: r.n || '', u: !!r.u, ow: !!r.w, v: r.v, p, s, L: s[n - 1], y: r.y && r.y.map(q => q / 100), b: r.b, k: r.k, bb: rajat(p) };
     });
+    this.tasaaTiet();
     this.solmut = Array.from({ length: d.nn }, () => []);
     for (const r of this.tiet) for (let j = 0; j < r.k.length; j += 2) this.solmut[r.k[j + 1]].push([r.i, r.k[j]]);
     this.aste = this.solmut.map(l => { let a = 0; for (const [ri, i] of l) { const r = this.tiet[ri]; if (r.c < 8) a += (i > 0 ? 1 : 0) + (i < r.p.length / 2 - 1 ? 1 : 0); } return a; });
@@ -56,6 +57,17 @@ export class Maailma {
   ruutu(a, b) { const k = a * 64 + b; let r = this.ruudut.get(k); if (!r) this.ruudut.set(k, r = { a, b, x: this.x0 + a * RUUTU, z: this.z0 + b * RUUTU, alueet: [], polut: [], radat: [], kiitoradat: [], ojat: [], talot: [], tiet: [], ryhma: null }); return r; }
 
   // --- korkeus ja alusta ---
+  // Korkeusaineiston kohina (20-40 cm aaltoja noin 30 m välein) nostaisi pyörät ilmaan moottoritiellä. Teiden kohdalla maasto suodatetaan
+  // kuten tienrakennuksessa: mäet säilyvät, lyhyet aallot poistuvat. Tehdään ennen rakentamista, joten kuva ja fysiikka käyttävät samaa pintaa.
+  tasaaTiet() {
+    const { w, h, cell } = this, g = Float32Array.from(this.g), raaka = this.g, pn = new Float32Array(w * h), R = 5, W = []; let su = 0; for (let k = -R; k <= R; k++) { W.push(Math.exp(-k * k / (2 * 1.7 * 1.7))); su += W[k + R]; }
+    const t = new Float32Array(w * h), raj = (v, m) => v < 0 ? 0 : v > m ? m : v; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { let q = 0; for (let k = -R; k <= R; k++) q += raaka[j * w + raj(i + k, w - 1)] * W[k + R]; t[j * w + i] = q / su; }
+    for (const r of this.tiet) { if (r.c > 7) continue; const s = r.w / 2 + 16, u = s + 32, n = Math.ceil(u / cell); for (let j = 0; j < r.s.length - 1; j++) { const ax = r.p[2 * j], az = r.p[2 * j + 1], bx = r.p[2 * j + 2] - ax, bz = r.p[2 * j + 3] - az, L2 = bx * bx + bz * bz || 1e-6, i0 = Math.max(0, Math.floor((Math.min(ax, ax + bx) - this.x0) / cell) - n), i1 = Math.min(w - 1, Math.ceil((Math.max(ax, ax + bx) - this.x0) / cell) + n), k0 = Math.max(0, Math.floor((Math.min(az, az + bz) - this.z0) / cell) - n), k1 = Math.min(h - 1, Math.ceil((Math.max(az, az + bz) - this.z0) / cell) + n);
+      for (let k = k0; k <= k1; k++) for (let i = i0; i <= i1; i++) { const x = this.x0 + i * cell - ax, z = this.z0 + k * cell - az, q = Math.max(0, Math.min(1, (x * bx + z * bz) / L2)), d = Math.hypot(x - bx * q, z - bz * q); if (d < u) { const p = d < s ? 1 : 1 - (d - s) / (u - s), v = p * p * (3 - 2 * p); if (v > pn[k * w + i]) pn[k * w + i] = v; } } } }
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = pn[j * w + i]; if (!p) continue; let q = 0; for (let k = -R; k <= R; k++) q += t[raj(j + k, h - 1) * w + i] * W[k + R]; g[j * w + i] += (q / su - g[j * w + i]) * p; }
+    // Penkereet ja sillat seuraavat päidensä uutta korkeutta
+    const ennen = this.tiet.map(r => r.y && [0, r.s.length - 1].map(j => this.maa(r.p[2 * j], r.p[2 * j + 1]))); this.g = g; this.tiet.forEach((r, q) => { if (!r.y) return; const [a, b] = [0, r.s.length - 1].map((j, e) => this.maa(r.p[2 * j], r.p[2 * j + 1]) - ennen[q][e]); r.y = r.y.map((y, j) => y + a + (b - a) * r.s[j] / (r.L || 1)); });
+  }
   maa(x, z) {
     let fx = (x - this.x0) / this.cell, fz = (z - this.z0) / this.cell;
     fx = Math.max(0, Math.min(this.w - 1.001, fx)); fz = Math.max(0, Math.min(this.h - 1.001, fz));
@@ -65,18 +77,22 @@ export class Maailma {
   }
   // Palauttaa {y, tie, pinta}: korkein taso, jolle auto korkeudelta y0 yltää
   alla(x, z, y0, out = {}) {
-    let h = this.maa(x, z), tie = null, kansi = null, td = 1e9, silta = false; const l = this.th.get(Math.floor(x / 50) * 4096 + Math.floor(z / 50));
-    if (l) for (let q = 0; q < l.length; q += 2) {
-      const r = l[q], j = l[q + 1], p = r.p, ax = p[2 * j], az = p[2 * j + 1], dx = p[2 * j + 2] - ax, dz = p[2 * j + 3] - az, L2 = dx * dx + dz * dz || 1e-6;
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)), d = Math.hypot(x - ax - dx * t, z - az - dz * t), hw = r.w / 2;
-      if (d > hw + 11) continue;
+    const m = this.maa(x, z), l = this.th.get(Math.floor(x / 50) * 4096 + Math.floor(z / 50)); let h = m, tie = null, kansi = null, td = 1e9, silta = false, ph = -1e9, ps = false, pk = null;
+    // Saman tien pätkät ovat hakemistossa peräkkäin. Korkeus luetaan vain tien lähimmästä pätkästä, koska viereisen pätkän pää tekisi rampista portaikon.
+    if (l) for (let q = 0; q < l.length;) {
+      const r = l[q], p = r.p; let bd = 1e9, j = 0, t = 0, yli = 0; for (; q < l.length && l[q] === r; q += 2) {
+        const k = l[q + 1], ax = p[2 * k], az = p[2 * k + 1], dx = p[2 * k + 2] - ax, dz = p[2 * k + 3] - az, L2 = dx * dx + dz * dz || 1e-6, u = ((x - ax) * dx + (z - az) * dz) / L2, v = u < 0 ? 0 : u > 1 ? 1 : u, d = Math.hypot(x - ax - dx * v, z - az - dz * v);
+        if (d < bd) { bd = d; j = k; t = v; yli = (k === 0 && u < 0) || (k === p.length / 2 - 2 && u > 1) ? Math.abs(u - v) * Math.sqrt(L2) : 0; }
+      }
+      const d = bd, hw = r.w / 2; if (d > hw + 11) continue;
       if (r.y) {
         const dy = r.y[j] + (r.y[j + 1] - r.y[j]) * t; let c = -1e9; const br = r.b[j] && r.b[j + 1];
         if (d <= hw + .5) c = dy; else if (!br) c = dy - (d - hw - .5) / 1.7;
-        if (dy > y0 + 1.6) { if (d <= hw) continue; } else if (c > h && c <= y0 + 1.6) { h = c; silta = br; kansi = r; }
+        if (dy > y0 + 1.6) { if (d <= hw) continue; } else if (c <= y0 + 1.6) { if (yli > .05 && d <= hw + .5) { if (c > ph) { ph = c; ps = br; pk = r; } } else if (c > h) { h = c; silta = br; kansi = r; } } // tien pään yli menevä osa kelpaa vain, jos mikään tie ei jatku siitä
       }
       const e = d - hw; if (e < td) { td = e; tie = r; }
     }
+    if (ph > h && !kansi) { h = ph; silta = ps; kansi = pk; }
     if (silta) { tie = kansi; td = -1; } out.y = h; out.tie = tie; out.et = td; out.silta = silta; out.pinta = td < .6 ? (tie.u ? 'sora' : 'asfaltti') : 'maa'; return out;
   }
   lahinTie(x, z, maxc = 7, R = 260) {

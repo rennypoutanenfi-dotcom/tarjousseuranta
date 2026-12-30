@@ -12,15 +12,19 @@ Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain
 
 ## Ajofysiikka
 
-- `js/ajo.js`: nelipyöräinen voimamalli (120 Hz × 4 osa-askelta). Renkailla on yhdistetty pituus- ja sivuluisto, kitkaympyrä, kuormaherkkyys, lämpö ja kuluminen. Painonsiirto syntyy jousituksesta. Moottori, kytkin, vaihteet ja tasauspyörästöt ovat mukana, samoin ABS, TCS, ESC ja vastaohjausapu. Autojen aika kulkee 1,3-kertaisena (`VAUHTI`), muuten yksiköt ovat SI-yksiköitä.
+- `js/ajo.js`: nelipyöräinen voimamalli (120 Hz × 4 osa-askelta). Renkailla on yhdistetty pituus- ja sivuluisto, kitkaympyrä, kuormaherkkyys, lämpö ja kuluminen. Painonsiirto syntyy jousituksesta. Moottori, kytkin, vaihteet ja tasauspyörästöt ovat mukana, samoin ABS, TCS, ESC ja vastaohjausapu. Autojen aika kulkee 1,1-kertaisena (`VAUHTI`), muuten yksiköt ovat SI-yksiköitä.
 - `js/viritys.js`: autojen tiedot. `PROFIILIT` = luonteet, `POIKKEUS` = mallikohtaiset muutokset, `SARJAT` = virityssarjat. Teho, mitat ja neliveto tulevat ilmoituksesta, muut arvot ovat arvioita.
 - `js/ohjaimet.js`: näppäimet, kosketus, peliohjain, ajoasetukset ja kehittäjävalikko (F3 ja F4).
 - `js/kamerat.js`: kuusi kameraa.
-- Testit: `node testit/ajotesti.mjs` (kaikki) tai `node testit/ajotesti.mjs 6 7` (valitut). Vaatii Node 22:n.
+- Testit: `testit/kaikki.sh` (kaikki rinnakkain, noin 10 s), `node testit/ajotesti.mjs` (kaikki) tai `node testit/ajotesti.mjs 6 7` (valitut). Vaatii Node 22:n.
 
-Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, V tai G ajotila, T vaihdelaatikko (automaatti, käsivaihteet, sekventiaali), Q/E vaihde alas/ylös (myös Z/X ja pilkku/piste), Shift kytkin, F kevyt poljin, C kamera, R tielle, B auton vaihto, M kartta, N yö, H torvi, F3 mittarit (myös O), F4 säädöt, Esc tauko.
+Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, 1 Katu, 2 Hybridi, 3 Drift (näppäimet voi vaihtaa ajoasetuksista), V tai G seuraava ajotila, T vaihdelaatikko (automaatti, käsivaihteet, sekventiaali), Q/E vaihde alas/ylös (myös Z/X ja pilkku/piste), Shift kytkin, F kevyt poljin, C kamera, R tielle, B auton vaihto, M kartta, N yö, H torvi, F3 mittarit (myös O), F4 säädöt, Esc tauko.
 
 Ohjaus luisussa (`syote` tiedostossa `js/ajo.js`): etuakselin kulkusuunta lasketaan jäykän kappaleen nopeudesta, ratti on vaimennettu toisen kertaluvun järjestelmä (hitaus, vaimennus, renkaan palauttava momentti) ja avustuksen osuus kasvaa liukuvasti sivuluisun mukaan (`APU`). Avustus kääntää vain etupyöriä; se ei koskaan kierrä autoa tai muuta nopeutta. Testit 21-31 ajetaan 500 hv:n testiautolla (`SARJAT.testi`, vain testeissä).
+
+Ohjaus normaaliajossa: näppäin liikuttaa ratin pyyntöä `u` (täyteen 0,24 s, takaisin 0,16 s, suunnanvaihto 0,18 s, vastaohjaus 0,12 s). Täysi pyyntö vastaa renkaiden sallimaa sivukiihtyvyyttä, ei kiinteää kulmaa. Kiertymisen tasaus tehdään vain ohjauksella; korin kiertymistä ei jarruteta keinotekoisesti. Rengaskäyrä on taulukko `RENGAS`.
+
+Tien pinta: `tasaaTiet()` suodattaa korkeusaineiston kohinan teiden kohdalta latauksessa, `alla()` lukee penkereen korkeuden vain tien lähimmästä pätkästä ja `tasoitus()` pyöristää loput taitteet renkaan kosketuksessa. Palautuspiste ennen ajettavuusremonttia: committi `c77c39a`.
 
 Vaihtoehtoiset ohjaustavat ovat nuolinapit (`#vas`, `#oik`), ohjausliuku (`#liuku`) ja ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 210° keskeltä, ja sen voi säätää ajoasetuksista (90-450°).
 
