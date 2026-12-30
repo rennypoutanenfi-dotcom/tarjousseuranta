@@ -13,7 +13,8 @@ export class Ajo {
     const o = this.o, fx = Math.sin(this.yaw), fz = Math.cos(this.yaw); let vf = this.vx * fx + this.vz * fz, vr = -this.vx * fz + this.vz * fx; // vr: vauhti oikealle
     const a = this.m.alla(this.x, this.z, this.y, this.a), pk = a.pinta === 'asfaltti' ? 1 : a.pinta === 'sora' ? .72 : .55, v = Math.abs(vf); this.pinta = a.pinta;
     this.kaasu += rajaa(s.kaasu - this.kaasu, -dt * 6, dt * 4); this.jarru += rajaa(s.jarru - this.jarru, -dt * 8, dt * 6);
-    const om = Math.min(.62, .075 + 5.2 / Math.max(7, v) * .62), tavoite = s.ohj * om; this.ohj += rajaa(tavoite - this.ohj, -dt * (s.ohj ? 2.2 : 3.6), dt * (s.ohj ? 2.2 : 3.6));
+    // renkaat kääntyvät niin paljon kuin pito kussakin vauhdissa riittää, joten täysi ohjaus on aina täysi pito
+    const PITO = 14.5, om = Math.min(.72, Math.atan(1.12 * PITO * o.WB / Math.max(9, v * v))), tavoite = s.ohj * om, vasta = tavoite * this.ohj < 0 || !s.ohj, no = om * (vasta ? 9 : 5.2) * dt; this.ohj += rajaa(tavoite - this.ohj, -no, no);
     let F = 0; const M = o.massa, raja = o.pito * pk * G * (o.sahko ? .95 : .8);
     if (!this.ilmassa) {
       const per = this.jarru > .02 && vf < .8 && this.kaasu < .1;
@@ -23,10 +24,10 @@ export class Ajo {
       const e = 2.2, mä = (this.m.alla(this.x + fx * e, this.z + fz * e, this.y + .6, {}).y - this.m.alla(this.x - fx * e, this.z - fz * e, this.y + .6, {}).y) / (2 * e); F -= rajaa(mä, -.5, .5) * G * .8;
       vf += F * dt; if (Math.abs(vf) < .06 && !s.kaasu && !s.jarru) vf = 0; this.ax += (F - this.ax) * Math.min(1, dt * 7);
       // ohjautuminen: kääntymisnopeutta rajoittaa sivupito
-      const ay = 10.2 * pk * (s.kasi ? 1.7 : 1), haluttu = vf / o.WB * Math.tan(this.ohj), rm = ay / Math.max(v, 1.5), tr = rajaa(haluttu, -rm, rm) * (s.kasi && v > 5 ? 1.35 : 1);
-      this.r += (tr - this.r) * Math.min(1, dt * (s.kasi ? 4 : 8.5)); const sivu = (s.kasi ? 3.6 : 11.5) * pk * (1 - .25 * (this.kaasu > .9 && v < 14 && o.P / M > 110 ? 1 : 0)), vv = vr; vr -= Math.sign(vr) * Math.min(Math.abs(vr), sivu * dt); this.luisto = Math.abs(vv) > 1.2 || (s.kasi && v > 4) || (this.jarru > .95 && v > 12 && s.jarru > .9) ? Math.min(1, .3 + Math.abs(vv) / 6) : 0;
+      const ay = PITO * pk * (s.kasi ? 1.45 : this.jarru > .1 ? .95 : this.kaasu < .1 ? 1.06 : 1), haluttu = vf / o.WB * Math.tan(this.ohj), rm = ay / Math.max(v, 1.5), tr = rajaa(haluttu, -rm, rm) * (s.kasi && v > 5 ? 1.35 : 1);
+      this.r += (tr - this.r) * Math.min(1, dt * (s.kasi ? 5 : 13)); const sivu = (s.kasi ? 4.2 : PITO * VAUHTI * 1.3) * pk * (1 - .25 * (this.kaasu > .9 && v < 14 && o.P / M > 110 ? 1 : 0)), vv = vr; vr -= Math.sign(vr) * Math.min(Math.abs(vr), sivu * dt); this.luisto = Math.abs(vv) > 1.2 || (s.kasi && v > 4) || (this.jarru > .95 && v > 12 && s.jarru > .9) ? Math.min(1, .3 + Math.abs(vv) / 6) : 0;
     }
-    this.vx = vf * fx - vr * fz; this.vz = vf * fz + vr * fx; this.yaw -= this.r * dt;
+    this.vx = vf * fx - vr * fz; this.vz = vf * fz + vr * fx; this.yaw -= this.r * dt * VAUHTI;
     this.x += this.vx * dt * VAUHTI; this.z += this.vz * dt * VAUHTI; this.vf = vf; this.vl = vr; this.ay = this.r * vf;
     const mm = this.m; if (this.x < mm.x0 + 25 || this.x > mm.x1 - 25 || this.z < mm.z0 + 25 || this.z > mm.z1 - 25) { this.x = rajaa(this.x, mm.x0 + 25, mm.x1 - 25); this.z = rajaa(this.z, mm.z0 + 25, mm.z1 - 25); this.vx *= -.2; this.vz *= -.2; this.raja = true; }
     this.vy -= G * 1.5 * dt; this.y += this.vy * dt; const y = mm.alla(this.x, this.z, this.y, this.a).y;

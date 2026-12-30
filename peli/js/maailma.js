@@ -1,5 +1,6 @@
 // Nummelan maailma: maasto, tiet, talot, puut ja kyltit ruuduittain (400 m) auton ympärille.
 import * as THREE from '../lib/three.module.min.js';
+import { sävytä } from './efektit.js';
 
 export const RUUTU = 400;
 const VARI = { metsa: '#55653a', niitty: '#8f9a55', nurmi: '#79974a', piha: '#849657', pelto: '#b5a765', sora: '#a09684', asf: '#75757a', vesi: '#53788f',
@@ -97,13 +98,16 @@ export class Maailma {
     const kohina = T(128, 128, (g, w, h) => { const im = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 190 + rnd() * 65; im.data.set([v, v, v, 255], i * 4); } g.putImageData(im, 0, 0); g.globalAlpha = .5; g.filter = 'blur(1px)'; g.drawImage(g.canvas, 0, 0); }, false);
     this.kohina = kohina;
     const asf = T(128, 128, (g, w, h) => { g.fillStyle = '#dedede'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { const v = 196 + rnd() * 52 | 0; g.fillStyle = `rgba(${v},${v},${v},.6)`; g.fillRect(rnd() * w, rnd() * h, 1.6, 1.6); } });
-    this.mTie = new THREE.MeshStandardMaterial({ map: asf, vertexColors: true, roughness: .93, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
+    // karheuskartat (vihreä kanava): kiiltävät ja mattapintaiset kohdat
+    const karheus = (pohja, haje, f) => T(256, 256, (g, w, h) => { const im = g.createImageData(w, h), a = satunnais(pohja * 7 | 0), r = Float32Array.from({ length: w * h }, a), k = (x, y, s) => { const X = x / s, Y = y / s, i = Math.floor(X), j = Math.floor(Y), u = X - i, v = Y - j, n = w / s, q = (a, b) => r[((b % n + n) % n) * 256 + (a % n + n) % n]; return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; }; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = Math.max(0, Math.min(255, pohja + (k(x, y, 32) * .5 + k(x, y, 8) * .3 + r[y * 256 + x] * .2 - .5) * haje)); im.data.set([v, v, v, 255], (y * w + x) * 4); } g.putImageData(im, 0, 0); f?.(g, w, h); }, false);
+    const kAsf = karheus(225, 90), kSeina = karheus(215, 80, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,.5)'; for (let x = 0; x < w; x += 32) g.fillRect(x, 0, 4, h); }), kKatto = karheus(180, 120, (g, w, h) => { g.fillStyle = 'rgba(255,255,255,.45)'; for (let y = 0; y < h; y += 32) g.fillRect(0, y, w, 6); }); this.kMaa = karheus(240, 40);
+    this.mTie = new THREE.MeshStandardMaterial({ map: asf, roughnessMap: kAsf, vertexColors: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 });
     this.mViiva = new THREE.MeshStandardMaterial({ color: '#e9e9e4', roughness: .8, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -14 });
     this.mPenger = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     const lauta = T(128, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 16) { g.fillStyle = `rgba(0,0,0,${.03 + rnd() * .06})`; g.fillRect(x, 0, 16, h); g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x, 0, 1.5, h); } });
-    this.mSeina = new THREE.MeshStandardMaterial({ map: lauta, vertexColors: true, roughness: .85 });
+    this.mSeina = new THREE.MeshStandardMaterial({ map: lauta, roughnessMap: kSeina, vertexColors: true, roughness: 1 });
     const tiili = T(128, 128, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 16) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(0, y, w, 2.5); g.fillStyle = `rgba(0,0,0,${rnd() * .08})`; g.fillRect(0, y, w, 16); } });
-    this.mKatto = new THREE.MeshStandardMaterial({ map: tiili, vertexColors: true, roughness: .75, side: THREE.DoubleSide });
+    this.mKatto = new THREE.MeshStandardMaterial({ map: tiili, roughnessMap: kKatto, vertexColors: true, roughness: 1, side: THREE.DoubleSide });
     // aukot: 4 ruutua: ikkuna, ovi, autotallin ovi, näyteikkuna
     const lasi = (g, x, y, w, h) => { const q = g.createLinearGradient(x, y, x + w * .4, y + h); q.addColorStop(0, '#8ea9bb'); q.addColorStop(.5, '#3c5061'); q.addColorStop(1, '#26333f'); g.fillStyle = q; g.fillRect(x, y, w, h); };
     const piirra = (g, valo) => {
@@ -113,8 +117,9 @@ export class Maailma {
       g.fillStyle = valo ? '#000' : '#dcdcd8'; g.fillRect(262, 6, 116, 122); if (!valo) { g.fillStyle = 'rgba(0,0,0,.18)'; for (let y = 28; y < 128; y += 22) g.fillRect(262, y, 116, 3); }
       g.fillStyle = valo ? '#000' : '#4a4d52'; g.fillRect(384, 0, 128, 128); L(g, 390, 6, 116, 116); g.fillStyle = valo ? '#000' : '#4a4d52'; g.fillRect(446, 0, 4, 128);
     };
-    this.mAukko = new THREE.MeshStandardMaterial({ map: T(512, 128, g => piirra(g)), emissiveMap: T(512, 128, g => piirra(g, 1)), emissive: '#ffffff', emissiveIntensity: 0, roughness: .3, metalness: .1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+    this.mAukko = new THREE.MeshStandardMaterial({ map: T(512, 128, g => piirra(g)), emissiveMap: T(512, 128, g => piirra(g, 1)), emissive: '#ffffff', emissiveIntensity: 0, roughness: .12, metalness: .25, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
     this.mPuu = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: true });
+    sävytä(this.mTie, 'tie'); sävytä(this.mSeina, 'seina'); sävytä(this.mKatto, 'katto'); sävytä(this.mPuu, 'puu'); this.mVesi = sävytä(new THREE.MeshStandardMaterial({ color: '#1d3a44', roughness: .08, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }), 'vesi');
     this.puug = [this.kuusi(), this.manty(), this.koivu()];
     this.mPerus = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .8 });
     this.mLamppu = new THREE.MeshBasicMaterial({ color: '#c9ccd0' });
@@ -132,7 +137,7 @@ export class Maailma {
     g.fillStyle = '#87964f'; g.fillRect(-1e4, -1e4, 2e4, 2e4);
     for (const a of R.alueet) {
       g.beginPath(); for (const r of a.r) this.polku(g, r, true);
-      g.fillStyle = a.t === 'pelto' ? ['#b9aa66', '#a3a75a', '#93a457', '#c2b072'][Math.floor(has2(a.bb[0], a.bb[1]) * 4)] : VARI[a.t]; g.fill('evenodd');
+      g.fillStyle = a.t === 'pelto' ? ['#b9aa66', '#a3a75a', '#93a457', '#c2b072'][Math.floor(has2(a.bb[0], a.bb[1]) * 4)] : a.t === 'vesi' && !karkea && (a.bb[2] - a.bb[0]) * (a.bb[3] - a.bb[1]) >= 2500 ? '#7c7a55' : VARI[a.t]; g.fill('evenodd');
       if (a.t === 'vesi') { g.strokeStyle = '#8a8f68'; g.lineWidth = 2; g.stroke(); }
       if (a.t === 'kentta' && !karkea) { g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = .4; g.stroke(); }
       if (a.t === 'park' && !karkea) { g.save(); g.clip('evenodd'); this.viivat(g, R.tiet.filter(t => t.c === 7), 17, 'rgba(255,255,255,.75)', [.2, 2.45]); this.viivat(g, R.tiet.filter(t => t.c === 7), 6.5, VARI.park); g.restore(); }
@@ -152,6 +157,7 @@ export class Maailma {
     const st = 5, nx = Math.floor((this.w - 1) / st), nz = Math.floor((this.h - 1) / st), geo = new THREE.PlaneGeometry(1, 1, nx, nz), P = geo.attributes.position;
     for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) { const x = this.x0 + i * st * this.cell, z = this.z0 + j * st * this.cell; let m = 1e9; for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) m = Math.min(m, this.maa(x + a * 25, z + b * 25)); P.setXYZ(j * (nx + 1) + i, x, m - 2.5, z); geo.attributes.uv.setXY(j * (nx + 1) + i, i / nx, 1 - j / nz); }
     geo.computeVertexNormals(); this.scene.add(new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: t, roughness: 1 })));
+    this.jarvet = []; for (const a of this.alueet) { const [x0, z0, x1, z1] = a.bb; if (a.t !== 'vesi' || (x1 - x0) * (z1 - z0) < 2500) continue; const v = q => { const o = []; for (let i = 0; i < q.length - 2; i += 2) o.push(new THREE.Vector2(q[i], q[i + 1])); return o; }, k = a.r.map(v); let f; try { f = THREE.ShapeUtils.triangulateShape(k[0], k.slice(1)); } catch { continue; } const p = k.flat(), h = f.map(([i, j, l]) => this.maa((p[i].x + p[j].x + p[l].x) / 3, (p[i].y + p[j].y + p[l].y) / 3)).sort((a, b) => a - b), y = h[h.length >> 1] + .12, g = new THREE.BufferGeometry(), P = [], N = []; for (const q of p) { P.push(q.x, y, q.y); N.push(0, 1, 0); } const I = []; for (const [i, j, l] of f) { const s = (p[j].x - p[i].x) * (p[l].y - p[i].y) - (p[j].y - p[i].y) * (p[l].x - p[i].x); s > 0 ? I.push(i, l, j) : I.push(i, j, l); } g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setIndex(I); const m = new THREE.Mesh(g, this.mVesi); m.receiveShadow = true; this.scene.add(m); this.jarvet.push({ y, bb: a.bb, m, iso: (x1 - x0) * (z1 - z0) > 2e5 }); }
     const ulko = new THREE.Mesh(new THREE.CircleGeometry(14000, 40).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#66783f', roughness: 1 })); ulko.position.y = 46; this.scene.add(ulko);
   }
 
@@ -166,9 +172,7 @@ export class Maailma {
     for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) { const x = R.x + i * this.cell, z = R.z + j * this.cell; pos.push(x, this.maa(x, z), z); uv.push(i / n, 1 - j / n); if (i < n && j < n) { const a = j * (n + 1) + i, b = a + 1, d = a + n + 1, e = d + 1; ix.push(a, d, b, b, d, e); } }
     const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); mg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); mg.setIndex(ix);
     const no = new Float32Array(pos.length); for (let q = 0; q < pos.length; q += 3) { const x = pos[q], z = pos[q + 2], a = this.maa(x - 12, z) - this.maa(x + 12, z), b = this.maa(x, z - 12) - this.maa(x, z + 12), l = Math.hypot(a, 24, b); no[q] = a / l; no[q + 1] = 24 / l; no[q + 2] = b / l; } mg.setAttribute('normal', new THREE.BufferAttribute(no, 3));
-    const mm = new THREE.MeshStandardMaterial({ map: tex, roughness: 1 });
-    mm.onBeforeCompile = sh => { sh.uniforms.koh = { value: this.kohina }; sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D koh;').replace('#include <map_fragment>', `#include <map_fragment>
-      { vec2 q = vMapUv * ${(RUUTU / 5).toFixed(1)}; float k = texture2D(koh, q).r * texture2D(koh, q * .17).r; diffuseColor.rgb *= .42 + .75 * k; }`); };
+    const mm = sävytä(new THREE.MeshStandardMaterial({ map: tex, roughnessMap: this.kMaa, roughness: 1 }), 'maa');
     add(mg, mm).userData.oma = tex;
     this.tiegeo(R, add); this.talogeo(R, add); this.puut(R, G); this.kalusteet(R, G, add);
     G.traverse(o => o.updateMatrix()); this.scene.add(G);

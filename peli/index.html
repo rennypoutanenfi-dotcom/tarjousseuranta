@@ -57,6 +57,8 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
 #tauko p{color:var(--him);max-width:440px;margin:0 auto 6px}kbd{font:inherit;font-weight:800;background:#fff;color:#0a2240;border-radius:4px;padding:1px 7px 0}
 @media(max-width:820px){#halli{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto minmax(0,42vh)}#lista{grid-row:3;padding-top:12px}#lista header{display:none}#haku{margin-bottom:6px}#kortti{grid-column:1;grid-row:2;margin:0;border-radius:0;padding:12px 16px;gap:8px 14px}#kortti h2{font-size:20px}#mitat dd{font-size:16px}#tiedot{grid-column:1;font-size:13px;margin:8px 12px}.paa,.toka{font-size:16px;padding:8px 16px}}
 @media(max-width:820px) and (max-height:480px),(max-height:480px){#halli{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:1fr auto}#lista{grid-row:1/3}#lista header{display:none}#kortti{grid-column:2;grid-row:2;margin:0}#tiedot{display:none}#mitat{gap:4px 18px}#mitat dd{font-size:16px}}
+@media(max-height:560px){#tauko{grid-template-columns:repeat(2,minmax(0,250px));gap:9px}#tauko h1{grid-column:1/-1;font-size:28px}#tauko button{padding:8px 12px;font-size:16px}#tauko p{display:none}}
+.kosk #tauko p{display:none}
 </style>
 </head>
 <body>
@@ -83,7 +85,7 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
 <div id="iso" hidden><canvas width="1120" height="1280"></canvas></div>
 <section id="tauko" hidden><h1>Tauko</h1>
   <p><kbd>W A S D</kbd> tai nuolet ajavat, <kbd>välilyönti</kbd> on käsijarru, <kbd>C</kbd> kamera, <kbd>M</kbd> kartta, <kbd>R</kbd> takaisin tielle, <kbd>H</kbd> tööttää, <kbd>N</kbd> vaihtaa yön ja päivän.</p>
-  <button class="paa" id="tJatka">Jatka ajoa</button><button id="tLenkki">Koeajolenkki alusta</button><button id="tAani">Äänet päällä</button><button id="tHalli">Vaihda autoa</button></section>
+  <button class="paa" id="tJatka">Jatka ajoa</button><button id="tLenkki">Koeajolenkki alusta</button><button id="tAani">Äänet päällä</button><button id="tLaatu"></button><button id="tLiike"></button><button id="tHalli">Vaihda autoa</button></section>
 <div id="lataus"><h1>Nummela-ajot</h1><div id="palkki"><i></i></div><div id="ltxt">Haetaan Nummelan karttaa</div></div>
 <script type="module" src="js/peli.js"></script>
 </body>
