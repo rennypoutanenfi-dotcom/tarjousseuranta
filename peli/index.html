@@ -40,7 +40,7 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
 /* ajo */
 #hud{position:fixed;inset:0;pointer-events:none}
 #mittari{position:absolute;right:22px;bottom:18px;text-align:right;text-shadow:0 2px 8px #0009;line-height:.9}#mittari b{font-weight:900;font-size:76px;font-variant-numeric:tabular-nums}#mittari span{font-weight:800;font-size:18px;margin-left:4px}
-#raj{position:absolute;right:26px;bottom:110px;width:54px;height:54px;border-radius:50%;background:#ffe14a;border:7px solid #d5202a;color:#111;font-weight:900;font-size:21px;display:grid;place-content:center;padding-top:3px}
+#raj{position:absolute;right:26px;bottom:152px;width:54px;height:54px;border-radius:50%;background:#ffe14a;border:7px solid #d5202a;color:#111;font-weight:900;font-size:21px;display:grid;place-content:center;padding-top:3px}
 #kierros{height:6px;width:170px;background:#0006;border-radius:3px;margin:10px 0 0 auto;overflow:hidden}#kierros i{display:block;height:100%;background:var(--kelta);width:0}
 #minik{position:absolute;left:18px;bottom:18px;width:190px;height:190px;border-radius:14px;border:4px solid #fff;box-shadow:0 4px 18px #0006;background:#87964f}
 #katu{position:absolute;left:18px;bottom:220px;background:#fff;color:#111;font-weight:800;font-size:18px;padding:7px 14px 4px;border-radius:5px;border:2px solid #111}
@@ -48,8 +48,17 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
 #viesti{position:absolute;left:50%;top:26%;transform:translateX(-50%);font-weight:900;font-size:clamp(24px,4vw,40px);text-align:center;text-shadow:0 2px 14px #000b;transition:opacity .35s;opacity:0;width:92vw}#viesti.nay{opacity:1}#viesti small{display:block;font-size:18px;font-weight:600}
 #vihje{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);background:#08305fe0;border-radius:8px;padding:8px 16px 6px;font-size:15px;font-weight:600;text-align:center;max-width:min(560px,48vw)}
 #ylan{position:absolute;right:16px;top:14px;display:flex;gap:8px;pointer-events:auto}#ylan button{padding:8px 14px;font-weight:800;background:#08305fd9;font-size:15px}
-#kosketus{position:absolute;inset:0;display:none}.kosk #kosketus{display:block}#kosketus button{position:absolute;pointer-events:auto;width:82px;height:82px;border-radius:50%;background:#08305fb0;border:3px solid #ffffffb0;font-weight:900;font-size:15px;touch-action:none}#kosketus button.p{background:var(--kelta);color:#111}
-#vas{left:18px;bottom:24px}#oik{left:114px;bottom:24px}#kaa{right:18px;bottom:62px;width:92px!important;height:92px!important}#jar{right:120px;bottom:24px}#kas{right:122px;bottom:118px;width:62px!important;height:62px!important;font-size:13px!important}
+#kosketus{--ko:1;--pe:.8;position:absolute;inset:0;display:none;opacity:var(--pe)}.kosk #kosketus{display:block}#kv,#ko{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));width:240px;height:240px;transform:scale(var(--ko))}#kv{left:max(14px,env(safe-area-inset-left));transform-origin:0 100%}#ko{right:max(14px,env(safe-area-inset-right));transform-origin:100% 100%}
+#kosketus button,#liuku{position:absolute;pointer-events:auto;border-radius:22px;background:#08305fb0;border:3px solid #ffffffb0;font-weight:900;font-size:15px;touch-action:none;overflow:hidden}#kosketus button.p{border-color:var(--kelta)}#kosketus em{position:relative;font-style:normal}.taso{position:absolute;left:0;right:0;bottom:0;height:0;background:#e0a800}
+#vas,#oik{width:92px;height:92px;bottom:6px}#vas{left:0}#oik{left:104px}#vas.p,#oik.p,#kas.p{background:#b58900!important}#liuku{left:0;bottom:6px;width:236px;height:88px;display:none}#liuku i{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#fff;opacity:.85}.liukuna #vas,.liukuna #oik{display:none}.liukuna #liuku{display:block}
+#kaa{right:0;bottom:6px;width:90px;height:158px}#jar{right:100px;bottom:6px;width:80px;height:112px}#kas{right:100px;bottom:126px;width:80px;height:52px;font-size:14px!important}.vv{display:none;width:52px;height:48px;right:0;bottom:174px;font-size:24px!important}.manu .vv{display:block}#vAlas{right:60px;bottom:188px!important}#vYlos{bottom:174px}
+#valot{margin-top:9px;font-weight:800;font-size:13px}#valot b#vaihde{font-size:24px;margin-right:8px}#valot i{font-style:normal;opacity:.35;margin-left:7px}#valot i.on{opacity:1;color:var(--kelta)}
+#bTila{background:var(--kelta)!important;color:#0a2240}.valinta{display:flex;flex-wrap:wrap;gap:4px}.valinta button{padding:6px 12px;font-weight:800;font-size:15px;background:#ffffff1f}.valinta button[aria-pressed=true]{background:var(--kelta);color:#0a2240}
+#sarjar{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--him)}
+#asetukset{position:fixed;inset:0;background:#08305fd0;z-index:7;display:grid;place-items:center;padding:12px}.laat{width:min(760px,100%);max-height:100%;background:var(--sini);border-radius:14px;display:flex;flex-direction:column;min-height:0}.laat header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px}.laat h2{margin:0;font-weight:900}.sis{overflow-y:auto;padding:0 18px 18px;touch-action:pan-y;overscroll-behavior:contain}.sis p{margin:0 0 10px;color:var(--him);font-size:14px}
+.rivi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:6px 18px;align-items:center;padding:10px 0;border-top:1px solid #ffffff26}.rivi small{display:block;color:var(--him);font-size:13px}.rivi>button{padding:8px 14px;background:#ffffff1f;font-weight:800}.liukur{display:flex;align-items:center;gap:10px}.liukur input{width:170px;accent-color:var(--kelta);touch-action:none}.liukur output{width:58px;text-align:right;font-weight:800}
+#kehit{position:absolute;right:16px;top:66px;width:390px;max-height:calc(100vh - 300px);overflow-y:auto;background:#061f3fe6;border-radius:10px;padding:10px 12px;pointer-events:auto;touch-action:pan-y;font-size:13px}#mitta{margin:0;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow-x:auto}#saadot summary{cursor:pointer;font-weight:800;padding:8px 0}#saadot label{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;padding:2px 0}#saadot input{width:100%;accent-color:var(--kelta);touch-action:none}#saadot button{padding:6px 10px;background:var(--sini);font-weight:800;font-size:13px}#saadot textarea{width:100%;margin-top:8px;box-sizing:border-box}
+#hud,#k{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .kosk #minik{left:14px;top:14px;bottom:auto;width:124px;height:124px}.kosk #katu{left:14px;top:146px;bottom:auto;font-size:14px}.kosk #vihje{display:none}.kosk #mittari{right:auto;left:50%;transform:translateX(-50%);bottom:14px}.kosk #mittari b{font-size:50px}.kosk #raj{right:16px;top:70px;bottom:auto;width:46px;height:46px;font-size:18px;border-width:6px}.kosk #kierros{width:120px}
 .kosk #tehtava{font-size:14px;padding:6px 12px 4px;top:66px}.kosk #tehtava big{font-size:22px}
 #iso{position:fixed;inset:0;background:#08305ff2;display:grid;place-items:center;z-index:5}#iso canvas{max-width:96vw;max-height:88vh;border-radius:10px;border:4px solid #fff}
@@ -59,6 +68,8 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
 @media(max-width:820px) and (max-height:480px),(max-height:480px){#halli{grid-template-columns:minmax(0,300px) minmax(0,1fr);grid-template-rows:1fr auto}#lista{grid-row:1/3}#lista header{display:none}#kortti{grid-column:2;grid-row:2;margin:0}#tiedot{display:none}#mitat{gap:4px 18px}#mitat dd{font-size:16px}}
 @media(max-height:560px){#tauko{grid-template-columns:repeat(2,minmax(0,250px));gap:9px}#tauko h1{grid-column:1/-1;font-size:28px}#tauko button{padding:8px 12px;font-size:16px}#tauko p{display:none}}
 .kosk #tauko p{display:none}
+@media(max-width:560px){#ylan{flex-wrap:wrap;justify-content:flex-end;max-width:230px}.kosk #kv,.kosk #ko{transform:scale(calc(var(--ko)*.78))}.kosk #mittari{bottom:215px!important}.kosk #raj{top:150px!important}.rivi{grid-template-columns:1fr}#kehit{left:8px;right:8px;width:auto;top:200px;max-height:36vh}}
+.kosk #ylan button{padding:8px 11px;font-size:14px}.kosk #valot{margin-top:4px;font-size:11px}.kosk #valot b#vaihde{font-size:18px}.kosk #kierros{margin:6px auto 0}.kosk #mittari{text-align:center}
 </style>
 </head>
 <body>
@@ -71,21 +82,23 @@ h1{font-weight:900;font-size:clamp(30px,4.4vw,48px);line-height:1.02;margin:0}
   <div id="viesti"></div>
   <div id="vihje"></div>
   <div id="raj" hidden></div>
-  <div id="mittari"><b>0</b><span>km/h</span><div id="kierros"><i></i></div></div>
-  <div id="kosketus"><button id="vas" aria-label="Vasemmalle">◀</button><button id="oik" aria-label="Oikealle">▶</button><button id="jar">Jarru</button><button id="kaa">Kaasu</button><button id="kas">Käsi</button></div>
-  <div id="ylan"><button id="bKam">Kamera</button><button id="bKar">Kartta</button><button id="bTau">Tauko</button></div>
+  <div id="mittari"><b>0</b><span>km/h</span><div id="kierros"><i></i></div><div id="valot"><b id="vaihde">D1</b><i id="lABS">ABS</i><i id="lTCS">TCS</i><i id="lESC">ESC</i></div></div>
+  <div id="kehit" hidden><pre id="mitta"></pre><details id="saadot"><summary>Säädöt tälle autolle</summary></details></div>
+  <div id="kosketus"><div id="kv"><button id="vas" aria-label="Vasemmalle">◀</button><button id="oik" aria-label="Oikealle">▶</button><div id="liuku" aria-label="Ohjaus"><i></i></div></div><div id="ko"><button id="jar"><span class="taso"></span><em>Jarru</em></button><button id="kaa"><span class="taso"></span><em>Kaasu</em></button><button id="kas">Käsi</button><button id="vYlos" class="vv" aria-label="Isompi vaihde">+</button><button id="vAlas" class="vv" aria-label="Pienempi vaihde">−</button></div></div>
+  <div id="ylan"><button id="bTila">Sport</button><button id="bPal">Tielle</button><button id="bKam">Kamera</button><button id="bKar">Kartta</button><button id="bTau">Tauko</button></div>
 </section>
 
 <section id="halli" hidden>
   <div id="lista"><header><h1>Nummela-ajot</h1><p id="varasto"></p></header><input id="haku" type="search" placeholder="Hae merkillä tai mallilla" aria-label="Hae autoa"><div id="autot"></div></div>
   <div id="tiedot"></div>
-  <div id="kortti"><div><h2 id="kNimi"></h2><p id="kAla"></p></div><dl id="mitat"></dl><div class="napit"><button class="paa" id="bAja">Aja Nummelaa</button><button class="toka" id="bLenkki">Koeajolenkki</button></div></div>
+  <div id="kortti"><div><h2 id="kNimi"></h2><p id="kAla"></p></div><dl id="mitat"></dl><div id="sarjar"><span>Virityssarja</span><div class="valinta" id="sarja"></div></div><div class="napit"><button class="paa" id="bAja">Aja Nummelaa</button><button class="toka" id="bLenkki">Koeajolenkki</button></div></div>
 </section>
 
 <div id="iso" hidden><canvas width="1120" height="1280"></canvas></div>
 <section id="tauko" hidden><h1>Tauko</h1>
-  <p><kbd>W A S D</kbd> tai nuolet ajavat, <kbd>välilyönti</kbd> on käsijarru, <kbd>C</kbd> kamera, <kbd>M</kbd> kartta, <kbd>R</kbd> takaisin tielle, <kbd>H</kbd> tööttää, <kbd>N</kbd> vaihtaa yön ja päivän.</p>
-  <button class="paa" id="tJatka">Jatka ajoa</button><button id="tLenkki">Koeajolenkki alusta</button><button id="tAani">Äänet päällä</button><button id="tLaatu"></button><button id="tLiike"></button><button id="tHalli">Vaihda autoa</button></section>
+  <p><kbd>W A S D</kbd> tai nuolet ajavat, <kbd>välilyönti</kbd> on käsijarru, <kbd>Shift</kbd> keventää polkimia, <kbd>G</kbd> ajotila, <kbd>T</kbd> käsivaihteet, <kbd>C</kbd> kamera, <kbd>M</kbd> kartta, <kbd>R</kbd> takaisin tielle, <kbd>H</kbd> tööttää, <kbd>N</kbd> vaihtaa yön ja päivän, <kbd>O</kbd> avaa mittarit.</p>
+  <button class="paa" id="tJatka">Jatka ajoa</button><button id="tLenkki">Koeajolenkki alusta</button><button id="tAani">Äänet päällä</button><button id="tAset">Ajoasetukset</button><button id="tLaatu"></button><button id="tLiike"></button><button id="tHalli">Vaihda autoa</button></section>
+<section id="asetukset" hidden><div class="laat"><header><h2>Ajoasetukset</h2><button class="paa" id="aSulje">Valmis</button></header><div class="sis"></div></div></section>
 <div id="lataus"><h1>Nummela-ajot</h1><div id="palkki"><i></i></div><div id="ltxt">Haetaan Nummelan karttaa</div></div>
 <script type="module" src="js/peli.js"></script>
 </body>

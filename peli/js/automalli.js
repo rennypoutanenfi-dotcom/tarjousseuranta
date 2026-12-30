@@ -93,15 +93,6 @@ export function teeAuto(auto) {
   G.kori = kori; G.mitat = { L, W, H, WB, R }; return G;
 }
 
-// Ajo-ominaisuudet ilmoituksen tiedoista
-export function ominaisuudet(a) {
-  const [L, W, H, WB] = mitat(a), sahko = /sähkö/i.test(a.kayttovoima) && !/hybridi/i.test(a.kayttovoima), hyb = /hybridi/i.test(a.kayttovoima), suur = { viistopera: 1330, porras: 1530, farmari: 1600, maasturi: 1620, coupe: 1580, tila: 1640, pikku: 1040, paku: 1950, lava: 2150 }[a.kori] || 1400;
-  const massa = suur * (L / (KORIT[a.kori] || KORIT.viistopera)[0]) + (sahko ? 260 : hyb ? 130 : 0) + (a.neliveto ? 70 : 0) + 80, P = (a.kw || 85) * 1000, cda = (a.kori === 'paku' ? .36 : a.kori === 'maasturi' || a.kori === 'lava' ? .335 : .29) * W * H * .84;
-  let vmax = Math.cbrt(P * .86 / (.5 * 1.2 * cda)) * .97; vmax = Math.min(vmax, (sahko ? 180 : 250) / 3.6);
-  const pito = a.neliveto ? .92 : .62; let v = 0, t = 0; while (v < 27.78 && t < 40) { v += Math.min(P * .8 / massa / Math.max(v, 3), pito * 9.81 * (sahko ? .95 : .8)) * .02 - (.6 * cda * v * v / massa + .12) * .02; t += .02; }
-  return { massa, P, cda, vmax, pito, WB, sahko, sata: t };
-}
-
 // Yhdistää korin osat materiaaleittain, jotta auto piirtyy muutamalla kutsulla
 function tiivista(k) {
   const M = new Map(); for (const o of [...k.children]) { o.updateMatrix(); const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); if (!M.has(o.material)) M.set(o.material, []); M.get(o.material).push(g); k.remove(o); }

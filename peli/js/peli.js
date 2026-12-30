@@ -1,7 +1,10 @@
 import * as THREE from '../lib/three.module.min.js';
 import { Maailma } from './maailma.js';
-import { teeAuto, ominaisuudet, VARIT } from './automalli.js';
-import { Ajo, VAUHTI } from './ajo.js';
+import { teeAuto, VARIT } from './automalli.js';
+import { Ajo, VAUHTI, mittaa } from './ajo.js';
+import { viritys, SAADOT, SAADOT0, SARJAT } from './viritys.js';
+import { Ohjaimet } from './ohjaimet.js';
+import { Kamera, KAMERAT, teeOhjaamo } from './kamerat.js';
 import { Liikenne } from './liikenne.js';
 import { Aani } from './aani.js';
 import { Kuvaputki, Taivas, TASOT, U } from './efektit.js';
@@ -25,16 +28,21 @@ function asetaLaatu(t) { laatu = t; putki.aseta(t); $('#tLaatu').textContent = '
 const koko = () => { R.setSize(innerWidth, innerHeight, false); K.aspect = innerWidth / innerHeight; K.updateProjectionMatrix(); putki?.koko(); }; addEventListener('resize', koko); koko(); valaise(false); putki = new Kuvaputki(R, aur, laatu); asetaLaatu(laatu); putki.liike = muisti.hae('liike', matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 1);
 
 // --- tila ---
-let autot, valittu, pelaaja, ajo, liikenne, tila = 'lataus', kam = 0, lenkki = null, saka, paikka, nayte = [], loydetyt = new Set(muisti.hae('paikat', [])), kelloon = 0; const aani = new Aani(), nap = {}, sy = { kaasu: 0, jarru: 0, ohj: 0, kasi: false };
+let autot, valittu, pelaaja, ajo, liikenne, tila = 'lataus', kam = 0, lenkki = null, saka, paikka, nayte = [], loydetyt = new Set(muisti.hae('paikat', [])), kelloon = 0; const aani = new Aani(), sarjat = muisti.hae('sarjat', {}), viritykset = muisti.hae('saadot', {}); let kamera, ohjaamo, pakit, sy;
 const LENKKI = ['ABC', 'PRISMA', 'K-CITYMARKET', 'VIHDIN KUNTA', 'KIRJASTO', 'VIHDIN LUKIO', 'PUUILO', 'SAKA'];
 const portti = new THREE.Group(); { const m = new THREE.MeshBasicMaterial({ color: '#ffd21f', transparent: true, opacity: .32, side: THREE.DoubleSide, depthWrite: false, fog: false }), a = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 60, 32, 1, true), m), b = new THREE.Mesh(new THREE.TorusGeometry(7, .25, 8, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#ffd21f', fog: false })); a.position.y = 30; b.position.y = .4; portti.add(a, b); portti.visible = false; S.add(portti); }
 
-function vaihdaMalli(a) { const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); if (ajo) ajo.vaihda(a); }
+const sarjaOf = a => SARJAT[sarjat[a.id]] ? sarjat[a.id] : 'vakio';
+function vaihdaMalli(a) {
+  const g = teeAuto(a); if (pelaaja) S.remove(pelaaja); pelaaja = g; S.add(g); Object.assign(SAADOT, SAADOT0, viritykset[a.id]); ohjain?.saatoPaivita(); ohjaamo = teeOhjaamo(g.mitat, VARIT[a.vari] || '#777'); g.add(ohjaamo);
+  pakit = new THREE.Group(); const pm = new THREE.MeshBasicMaterial({ color: '#fff' }); for (const s of [1, -1]) { const o = new THREE.Mesh(new THREE.BoxGeometry(.13, .06, .03), pm); o.position.set(s * g.mitat.W * .27, g.mitat.H * .44, -g.mitat.L / 2 - .035); pakit.add(o); } pakit.visible = false; g.add(pakit); if (ajo) { ajo.sarja = sarjaOf(a); ajo.vaihda(a); }
+}
 const nimi = a => `${a.merkki} ${a.malli}`;
 function valitse(a) {
-  valittu = a; muisti.pane('auto', a.id); vaihdaMalli(a); const o = ominaisuudet(a); $('#kNimi').textContent = nimi(a);
+  valittu = a; muisti.pane('auto', a.id); vaihdaMalli(a); const o = mittaa(a, sarjaOf(a)); $('#kNimi').textContent = nimi(a);
   $('#kAla').textContent = [a.versio, a.vuosi, a.km != null && luku(a.km) + ' km', a.kayttovoima, a.vaihteisto, a.neliveto && 'neliveto'].filter(Boolean).join(', ') + ' '; if (a.url) { const l = document.createElement('a'); l.href = a.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = 'Avaa myynti-ilmoitus'; $('#kAla').append(l); }
-  $('#mitat').replaceChildren(...[['Hinta', eur(a.hinta) || 'ei tiedossa'], ['Teho', a.kw ? `${a.kw} kW, ${Math.round(a.kw * 1.36)} hv` : 'arvio 85 kW'], ['0–100 km/h', o.sata.toFixed(1).replace('.', ',') + ' s'], ['Huippu pelissä', Math.round(o.vmax * 3.6) + ' km/h']].map(([t, d]) => { const e = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = t; y.textContent = d; e.append(x, y); return e; }));
+  $('#mitat').replaceChildren(...[['Hinta', eur(a.hinta) || 'ei tiedossa'], ['Teho', `${Math.round(o.o.kw)} kW, ${Math.round(o.o.kw * 1.36)} hv`], ['Luonne', o.o.luonne], ['0–100 km/h', o.sata.toFixed(1).replace('.', ',') + ' s'], ['Huippu pelissä', Math.round(o.vmax * 3.6) + ' km/h']].map(([t, d]) => { const e = document.createElement('div'), x = document.createElement('dt'), y = document.createElement('dd'); x.textContent = t; y.textContent = d; e.append(x, y); return e; }));
+  $('#sarja').replaceChildren(...Object.entries(SARJAT).map(([k, s]) => { const b = document.createElement('button'); b.textContent = s.nimi; b.setAttribute('aria-pressed', sarjaOf(a) === k); b.onclick = () => { sarjat[a.id] = k; muisti.pane('sarjat', sarjat); valitse(a); }; return b; }));
   document.querySelectorAll('.auto').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === a.id));
 }
 function listaa(q = '') {
@@ -52,7 +60,7 @@ const aika = t => `${Math.floor(t / 60)}.${String(Math.floor(t % 60)).padStart(2
 
 // --- tilat ---
 function halliin() { tila = 'halli'; aani.hiljaa(); $('#hud').hidden = $('#tauko').hidden = true; $('#halli').hidden = false; lenkki = null; portti.visible = false; $('#tehtava').hidden = true; ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); vihjeet = 0; }
-function ajoon(l) { tila = 'ajo'; aani.alusta(); $('#halli').hidden = true; $('#hud').hidden = false; ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); kv.set(0, 0, 0); if (l) aloitaLenkki(); else viesti(nimi(valittu), 'Nummela on vapaa, aja minne haluat'); document.activeElement?.blur(); }
+function ajoon(l) { tila = 'ajo'; aani.alusta(); $('#halli').hidden = true; $('#hud').hidden = false; ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); kamera.nollaa(ajo.yaw); if (l) aloitaLenkki(); else viesti(nimi(valittu), 'Nummela on vapaa, aja minne haluat'); document.activeElement?.blur(); }
 function tauko(p) { if (p && tila === 'ajo') { tila = 'tauko'; aani.hiljaa(); $('#tauko').hidden = false; $('#tJatka').focus(); } else if (!p && tila === 'tauko') { tila = 'ajo'; $('#tauko').hidden = true; document.activeElement?.blur(); } }
 function isoKartta() {
   const e = $('#iso'); if (!e.hidden) { e.hidden = true; return; } e.hidden = false; const c = e.firstElementChild, g = c.getContext('2d'), s = c.width / (maailma.x1 - maailma.x0), X = x => (x - maailma.x0) * s, Z = z => (z - maailma.z0) * s; g.drawImage(maailma.kartta, 0, 0, c.width, c.height);
@@ -70,19 +78,23 @@ function minikartta() {
 }
 
 // --- syöte ---
-const NAP = { KeyW: 'k', ArrowUp: 'k', KeyS: 'j', ArrowDown: 'j', KeyA: 'v', ArrowLeft: 'v', KeyD: 'o', ArrowRight: 'o', Space: 'h' };
+const ohjain = new Ohjaimet(muisti, {
+  ajossa: () => tila === 'ajo', ajo: () => ajo, viesti: (a, b) => viesti(a, b), muuttui: A => { U.marka.value = A.keli === 'kuiva' ? 1 : 1.9; }, saadotMuuttui: () => { if (!ajo) return; ajo.o = viritys(valittu, ajo.sarja); const o = {}; for (const k in SAADOT) if (SAADOT[k] !== SAADOT0[k]) o[k] = SAADOT[k]; viritykset[valittu.id] = o; muisti.pane('saadot', viritykset); }
+}), nap = ohjain.nap; sy = ohjain.sy;
+function vaihdaKamera() { kam = (kam + 1) % KAMERAT.length; kamera.nollaa(ajo.yaw); muisti.pane('kamera', kam); viesti('', KAMERAT[kam]); }
+function asetukset(p) { $('#asetukset').hidden = !p; $('#tauko').hidden = p; }
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT') return; const n = NAP[e.code]; if (n && tila === 'ajo') { nap[n] = 1; e.preventDefault(); } if (e.repeat) return;
-  if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('#iso').hidden) isoKartta(); else tauko(tila === 'ajo'); }
-  if (tila !== 'ajo') return; if (e.code === 'KeyC') kam = (kam + 1) % 3; if (e.code === 'KeyM') isoKartta(); if (e.code === 'KeyR') palauta(); if (e.code === 'KeyH') aani.torvi(true); if (e.code === 'KeyN') valaise(!yo); if (e.code === 'KeyE') vaihdaNaytteeseen();
+  if (/INPUT|TEXTAREA/.test(e.target.tagName) || e.repeat) return;
+  if (e.code === 'Escape' || e.code === 'KeyP') { if (!$('#asetukset').hidden) asetukset(false); else if (!$('#iso').hidden) isoKartta(); else tauko(tila === 'ajo'); }
+  if (tila !== 'ajo') return; if (e.code === 'KeyC') vaihdaKamera(); if (e.code === 'KeyM') isoKartta(); if (e.code === 'KeyR') palauta(); if (e.code === 'KeyH') aani.torvi(true); if (e.code === 'KeyN') valaise(!yo); if (e.code === 'KeyE') vaihdaNaytteeseen();
 });
-addEventListener('keyup', e => { const n = NAP[e.code]; if (n) nap[n] = 0; if (e.code === 'KeyH') aani.torvi(false); }); addEventListener('blur', () => { for (const k in nap) nap[k] = 0; aani.torvi(false); tauko(true); });
-for (const [id, k] of [['vas', 'v'], ['oik', 'o'], ['kaa', 'k'], ['jar', 'j'], ['kas', 'h']]) { const b = $('#' + id), f = v => e => { e.preventDefault(); nap[k] = v; b.classList.toggle('p', !!v); }; b.addEventListener('pointerdown', f(1)); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, f(0)); }
+addEventListener('keyup', e => { if (e.code === 'KeyH') aani.torvi(false); }); addEventListener('blur', () => { aani.torvi(false); tauko(true); });
+$('#tAset').onclick = () => asetukset(true); $('#aSulje').onclick = () => asetukset(false); $('#asetukset').addEventListener('sulje', () => tauko(false)); $('#bPal').onclick = e => { e.currentTarget.blur(); palauta(); };
 addEventListener('contextmenu', e => e.preventDefault());
-$('#bAja').onclick = () => ajoon(false); $('#bLenkki').onclick = () => ajoon(true); $('#bKam').onclick = () => { kam = (kam + 1) % 3; }; $('#bKar').onclick = isoKartta; $('#iso').onclick = isoKartta; $('#bTau').onclick = () => tauko(true); $('#tJatka').onclick = () => tauko(false); $('#tHalli').onclick = halliin; $('#tLenkki').onclick = () => { tauko(false); aloitaLenkki(); }; $('#tAani').onclick = e => { e.target.textContent = aani.vaimenna() ? 'Äänet päällä' : 'Äänet pois'; }; $('#tLaatu').onclick = () => { laatuOma = true; asetaLaatu((laatu + 1) % 3); muisti.pane('laatu', laatu); }; $('#tLiike').onclick = () => { putki.liike = putki.liike ? 0 : 1; muisti.pane('liike', putki.liike); liikeT(); }; $('#haku').oninput = e => listaa(e.target.value);
+$('#bAja').onclick = () => ajoon(false); $('#bLenkki').onclick = () => ajoon(true); $('#bKam').onclick = e => { e.currentTarget.blur(); vaihdaKamera(); }; $('#bKar').onclick = isoKartta; $('#iso').onclick = isoKartta; $('#bTau').onclick = () => tauko(true); $('#tJatka').onclick = () => tauko(false); $('#tHalli').onclick = halliin; $('#tLenkki').onclick = () => { tauko(false); aloitaLenkki(); }; $('#tAani').onclick = e => { e.target.textContent = aani.vaimenna() ? 'Äänet päällä' : 'Äänet pois'; }; $('#tLaatu').onclick = () => { laatuOma = true; asetaLaatu((laatu + 1) % 3); muisti.pane('laatu', laatu); }; $('#tLiike').onclick = () => { putki.liike = putki.liike ? 0 : 1; muisti.pane('liike', putki.liike); liikeT(); }; $('#haku').oninput = e => listaa(e.target.value);
 const liikeT = () => { $('#tLiike').textContent = 'Liike-epäterävyys: ' + (putki.liike ? 'päällä' : 'pois'); }; liikeT();
-function palauta() { const t = maailma.lahinTie(ajo.x, ajo.z, 6, 900); if (!t) return; let y = t.yaw; if (Math.cos(y - ajo.yaw) < 0) y += Math.PI; const o = t.r.ow ? 0 : t.r.w / 4; ajo.aseta(t.x - Math.cos(y) * o, t.z + Math.sin(y) * o, y, t.y + .5); }
-function vaihdaNaytteeseen() { const n = lahiNayte(); if (!n || lenkki) return; const v = valittu; valitse(n.auto); S.remove(n.g); n.auto = v; n.g = asetaNayte(v, n); ajo.o = ominaisuudet(valittu); viesti(nimi(valittu), eur(valittu.hinta)); }
+function palauta() { const t = maailma.lahinTie(ajo.x, ajo.z, 6, 900); if (!t) return; let y = t.yaw; if (Math.cos(y - ajo.yaw) < 0) y += Math.PI; const o = t.r.ow ? 0 : t.r.w / 4; ajo.aseta(t.x - Math.cos(y) * o, t.z + Math.sin(y) * o, y, t.y + .5); kamera?.nollaa(y); }
+function vaihdaNaytteeseen() { const n = lahiNayte(); if (!n || lenkki) return; const v = valittu; valitse(n.auto); S.remove(n.g); n.auto = v; n.g = asetaNayte(v, n); viesti(nimi(valittu), eur(valittu.hinta)); }
 const lahiNayte = () => { let b = null; for (const n of nayte) { const d = Math.hypot(n.x - ajo.x, n.z - ajo.z); if (d < 6.5 && (!b || d < b.d)) { b = n; n.d = d; } } return b; };
 function asetaNayte(a, p) { const g = teeAuto(a), m = maailma, fx = Math.sin(p.yaw), fz = Math.cos(p.yaw); g.position.set(p.x, m.maa(p.x, p.z) + .05, p.z); g.rotation.set(-Math.atan((m.maa(p.x + fx, p.z + fz) - m.maa(p.x - fx, p.z - fz)) / 2), p.yaw, 0, 'YXZ'); S.add(g); return g; }
 
@@ -95,41 +107,40 @@ function piha() { // aloituspaikka ja näyteautot Sakan pihaan
 }
 
 // --- kuva ---
-const kp = new THREE.Vector3(), kv = new THREE.Vector3(), kt = new THREE.Vector3(); let kyaw = 0, orbit = .7, tarina = 0;
-function kamera(dt) {
-  const fx = Math.sin(ajo.yaw), fz = Math.cos(ajo.yaw), v = Math.abs(ajo.vf), m = pelaaja.mitat;
-  if (tila === 'halli' || tila === 'lataus') { orbit += dt * .12; const lev = innerWidth > 820, r = lev ? 7.2 : 8.6, y = ajo.y + 1.9; K.position.set(ajo.x + Math.sin(ajo.yaw + orbit) * r, Math.max(y, maailma.maa(ajo.x + Math.sin(ajo.yaw + orbit) * r, ajo.z + Math.cos(ajo.yaw + orbit) * r) + .8), ajo.z + Math.cos(ajo.yaw + orbit) * r); K.lookAt(ajo.x, ajo.y + (lev ? .35 : -.9), ajo.z); K.fov = 46; const w = innerWidth, h = innerHeight; if (lev) K.setViewOffset(w, h, -200, 0, w, h); else K.setViewOffset(w, h, 0, h * .16, w, h); kyaw = ajo.yaw; return; }
-  if (K.view?.enabled) K.clearViewOffset(); tarina *= Math.exp(-dt * 6);
-  if (kam === 2) { K.position.set(ajo.x + fx * .35, ajo.y + m.H * .86 + ajo.vy * 0, ajo.z + fz * .35); kt.set(ajo.x + fx * 20, ajo.y + m.H * .86 - Math.tan(ajo.kall) * 20, ajo.z + fz * 20); K.position.y += .25; }
-  else {
-    let suu = ajo.yaw; if (v > 4 && ajo.vf > 0) suu = Math.atan2(ajo.vx, ajo.vz) * 1; let d = suu - kyaw; d = Math.atan2(Math.sin(d), Math.cos(d)); kyaw += d * Math.min(1, dt * (2.6 + v * .09)); const r = (kam ? 8.6 : 5.9) + v * .03, h = (kam ? 3.6 : 2.15); const x = ajo.x - Math.sin(kyaw) * r, z = ajo.z - Math.cos(kyaw) * r; kv.y += (ajo.y - kv.y) * (kv.y ? Math.min(1, dt * 9) : 1); K.position.set(x, Math.max(kv.y + h, maailma.maa(x, z) + .9), z); kt.set(ajo.x + fx * 2.2, ajo.y + 1.15, ajo.z + fz * 2.2);
-  }
-  if (tarina > .02) { K.position.x += (Math.random() - .5) * tarina * .3; K.position.y += (Math.random() - .5) * tarina * .3; } K.lookAt(kt); const f = 60 + Math.min(20, v * .36); if (Math.abs(K.fov - f) > .05) { K.fov += (f - K.fov) * Math.min(1, dt * 3); K.updateProjectionMatrix(); }
+let orbit = .7; const nk = { x: 0, y: 0, z: 0, yaw: 0, kall: 0, keik: 0 }, ed0 = { ...nk };
+const talteen = () => { for (const k in ed0) ed0[k] = ajo[k]; };
+function valilasku() { const f = Math.min(1, kert * 120), hyp = Math.hypot(ajo.x - ed0.x, ajo.z - ed0.z) > 3 || tila !== 'ajo'; for (const k in nk) nk[k] = hyp ? ajo[k] : ed0[k] + (ajo[k] - ed0[k]) * f; }
+function kuvaa(dt) {
+  if (tila === 'halli' || tila === 'lataus') { pelaaja.kori.visible = true; ohjaamo.visible = false; orbit += dt * .12; const lev = innerWidth > 820, r = lev ? 7.2 : 8.6, y = ajo.y + 1.9; K.position.set(ajo.x + Math.sin(ajo.yaw + orbit) * r, Math.max(y, maailma.maa(ajo.x + Math.sin(ajo.yaw + orbit) * r, ajo.z + Math.cos(ajo.yaw + orbit) * r) + .8), ajo.z + Math.cos(ajo.yaw + orbit) * r); K.lookAt(ajo.x, ajo.y + (lev ? .35 : -.9), ajo.z); K.fov = 46; const w = innerWidth, h = innerHeight; if (lev) K.setViewOffset(w, h, -200, 0, w, h); else K.setViewOffset(w, h, 0, h * .16, w, h); kamera.nollaa(ajo.yaw); return; }
+  if (K.view?.enabled) K.clearViewOffset(); kamera.paivita(dt, kam, nk, ajo, pelaaja, ohjaamo);
 }
-function asento(dt) {
-  const g = pelaaja, m = maailma, fx = Math.sin(ajo.yaw), fz = Math.cos(ajo.yaw), e = g.mitat.WB / 2, t = g.mitat.W * .42, H = (a, b) => m.alla(ajo.x + fx * a - fz * b, ajo.z + fz * a + fx * b, ajo.y + .5, {}).y; let kall = 0, keik = 0; if (!ajo.ilmassa) { kall = Math.atan((H(e, 0) - H(-e, 0)) / (2 * e)); keik = Math.atan((H(0, t) - H(0, -t)) / (2 * t)); }
-  const q = Math.min(1, dt * 14); ajo.kall += (-Math.max(-.6, Math.min(.6, kall)) - ajo.kall) * q; ajo.keik += (Math.max(-.5, Math.min(.5, keik)) - ajo.keik) * q; g.position.set(ajo.x, ajo.y + .055, ajo.z); g.rotation.set(ajo.kall, ajo.yaw, -ajo.keik, 'YXZ');
-  g.kori.rotation.x = -Math.max(-9, Math.min(6, ajo.ax || 0)) * .0055; g.kori.rotation.z = Math.max(-14, Math.min(14, ajo.ay || 0)) * -.0045; for (const w of g.pyorat) { w.p.rotation.x += ajo.vf * dt / g.mitat.R * (sy.kasi && !w.etu ? .1 : 1); if (w.etu) w.o.rotation.y = -ajo.ohj; }
-  g.takamat.emissiveIntensity = (sy.jarru > 0 && tila === 'ajo') ? 3 : yo ? 1 : .35;
+function asento(dt) { // korin asento ja pyörien paikat tulevat suoraan jousituksesta
+  const g = pelaaja, R0 = g.mitat.R; g.position.set(nk.x, nk.y + .055 + Math.max(0, Math.sin(Math.abs(nk.keik)) - .25) * g.mitat.W * .55, nk.z); g.rotation.set(-nk.kall, nk.yaw, nk.keik, 'YXZ');
+  g.pyorat.forEach((w, i) => { const p = ajo.p[i], t = p.g == null ? 0 : p.maassa ? Math.max(-.1, Math.min(.1, p.g - p.z)) : -.09; w.o.position.y += (R0 + t - w.o.position.y) * Math.min(1, dt * 25); if (tila === 'ajo') w.p.rotation.x += p.w * dt * VAUHTI; if (w.etu) w.o.rotation.y = -ajo.ohj; });
+  const aj = tila === 'ajo'; g.takamat.emissiveIntensity = aj && ajo.jarru > .05 && ajo.vaihde >= 0 ? 3 : yo ? 1 : .35; pakit.visible = aj && ajo.vaihde < 0;
 }
 // rengasjäljet ja pöly
-const PN = 160, poly = { p: new Float32Array(PN * 3), v: new Float32Array(PN * 3), t: new Float32Array(PN), i: 0 }, pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(poly.p, 3)); pg.setAttribute('t', new THREE.BufferAttribute(poly.t, 1)); poly.p.fill(-999);
+const PN = kosk ? 140 : 420, poly = { p: new Float32Array(PN * 3), v: new Float32Array(PN * 3), t: new Float32Array(PN), i: 0 }, pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(poly.p, 3)); pg.setAttribute('t', new THREE.BufferAttribute(poly.t, 1)); poly.p.fill(-999);
 const pm = new THREE.Points(pg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color('#cbbd9d') } }, vertexShader: 'attribute float t;varying float a;void main(){a=t;vec4 p=modelViewMatrix*vec4(position,1.);gl_PointSize=(1.6-t)*420./max(1.,-p.z);gl_Position=projectionMatrix*p;}', fragmentShader: 'uniform vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5);gl_FragColor=vec4(c,smoothstep(.5,.1,d)*a*.32);}' })); pm.frustumCulled = false; S.add(pm);
-const JN = 700, jp = new Float32Array(JN * 12).fill(-999), jg = new THREE.BufferGeometry(); jg.setAttribute('position', new THREE.BufferAttribute(jp, 3)); { const x = []; for (let i = 0; i < JN; i++) x.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); jg.setIndex(x); } const jm = new THREE.Mesh(jg, new THREE.MeshBasicMaterial({ color: '#111', transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -20 })); jm.frustumCulled = false; S.add(jm); let ji = 0, jv = null;
-function tehosteet(dt) {
-  const fx = Math.sin(ajo.yaw), fz = Math.cos(ajo.yaw), v = Math.abs(ajo.vf), m = pelaaja.mitat; pm.material.uniforms.c.value.set(ajo.pinta === 'asfaltti' ? '#d5d7d9' : '#c0b08a'); const n = ajo.ilmassa ? 0 : ajo.pinta !== 'asfaltti' && v > 4 ? 1 : ajo.luisto > .45 ? 1 : 0;
-  if (n) for (const s of [1, -1]) { const i = poly.i++ % PN; poly.t[i] = 1; poly.p.set([ajo.x - fx * m.WB / 2 - fz * s * m.W * .42, ajo.y + .2, ajo.z - fz * m.WB / 2 + fx * s * m.W * .42], i * 3); poly.v.set([ajo.vx * .25 + (Math.random() - .5), .7 + Math.random(), ajo.vz * .25 + (Math.random() - .5)], i * 3); }
-  for (let i = 0; i < PN; i++) if (poly.t[i] > 0) { poly.t[i] = Math.max(0, poly.t[i] - dt * 1.3); for (let k = 0; k < 3; k++) poly.p[i * 3 + k] += poly.v[i * 3 + k] * dt; } pg.attributes.position.needsUpdate = pg.attributes.t.needsUpdate = true;
-  if (ajo.luisto > .35 && !ajo.ilmassa && ajo.pinta === 'asfaltti') { const q = [1, -1].map(s => { const x = ajo.x - fx * m.WB / 2 - fz * s * m.W * .42, z = ajo.z - fz * m.WB / 2 + fx * s * m.W * .42; return [x, ajo.y + .085, z]; }); if (jv && Math.hypot(jv[0][0] - q[0][0], jv[0][2] - q[0][2]) > .35) { if (Math.hypot(jv[0][0] - q[0][0], jv[0][2] - q[0][2]) < 4) for (const s of [0, 1]) { const i = ji++ % JN, a = jv[s], b = q[s], w = .1; jp.set([a[0] - fz * w, a[1], a[2] + fx * w, a[0] + fz * w, a[1], a[2] - fx * w, b[0] - fz * w, b[1], b[2] + fx * w, b[0] + fz * w, b[1], b[2] - fx * w], i * 12); } jg.attributes.position.needsUpdate = true; jv = q; } else if (!jv) jv = q; } else jv = null;
+const JN = kosk ? 900 : 2600, jp = new Float32Array(JN * 12).fill(-999), jc = new Float32Array(JN * 16), jg = new THREE.BufferGeometry(); jg.setAttribute('position', new THREE.BufferAttribute(jp, 3).setUsage(THREE.DynamicDrawUsage)); jg.setAttribute('color', new THREE.BufferAttribute(jc, 4).setUsage(THREE.DynamicDrawUsage)); { const x = []; for (let i = 0; i < JN; i++) x.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 2, i * 4 + 1, i * 4 + 3); jg.setIndex(x); } const jm = new THREE.Mesh(jg, new THREE.MeshBasicMaterial({ color: '#fff', vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -20 })); jm.frustumCulled = false; S.add(jm); let ji = 0; const jv = [null, null, null, null], savuT = [0, 0, 0, 0];
+function tehosteet(dt) { // savu ja jäljet syntyvät renkaan luistotehosta, eivät ohjausliikkeestä
+  const fx = Math.sin(ajo.yaw), fz = Math.cos(ajo.yaw), v = Math.hypot(ajo.vf, ajo.vl), m = pelaaja.mitat, asf = ajo.pinta === 'asfaltti'; pm.material.uniforms.c.value.set(asf ? (ajo.asetus.keli === 'kuiva' ? '#d5d7d9' : '#aebac4') : '#c0b08a'); let muuttui = false;
+  ajo.p.forEach((p, i) => {
+    const L = i < 2 ? m.WB / 2 : -m.WB / 2, s = (i & 1 ? 1 : -1) * ajo.o.raide / 2, x = ajo.x + fx * L - fz * s, z = ajo.z + fz * L + fx * s, tie = p.pinta === 'asfaltti', maara = !p.maassa ? 0 : tie ? Math.max(0, Math.min(1, (p.teho - 9000) / 70000)) : Math.min(1, v * .02 + p.teho / 30000) * (v > 3 || p.teho > 1500 ? 1 : 0);
+    savuT[i] += dt * maara * (kosk ? 28 : 60); while (savuT[i] > 1) { savuT[i]--; const q = poly.i++ % PN; poly.t[q] = .55 + maara * .45; poly.p.set([x + (Math.random() - .5) * .2, p.g + .2, z + (Math.random() - .5) * .2], q * 3); poly.v.set([ajo.vx * .22 + (Math.random() - .5), .6 + Math.random() * .9, ajo.vz * .22 + (Math.random() - .5)], q * 3); }
+    const tumma = tie && p.maassa && ajo.asetus.keli === 'kuiva' ? Math.max(0, Math.min(.62, (p.teho - 2500) / 42000)) : 0; if (tumma > .03) { const q = [x, p.g + .085, z, tumma], e = jv[i]; if (!e) jv[i] = q; else { const dx = x - e[0], dz = z - e[2], l = Math.hypot(dx, dz); if (l > .3) { if (l < 4) { const n = ji++ % JN, w = .095, ax = -dz / l * w, az = dx / l * w; jp.set([e[0] + ax, e[1], e[2] + az, e[0] - ax, e[1], e[2] - az, x + ax, q[1], z + az, x - ax, q[1], z - az], n * 12); jc.set([.02, .02, .02, e[3], .02, .02, .02, e[3], .02, .02, .02, tumma, .02, .02, .02, tumma], n * 16); muuttui = true; } jv[i] = q; } } } else jv[i] = null;
+  });
+  if (muuttui) jg.attributes.position.needsUpdate = jg.attributes.color.needsUpdate = true;
+  for (let i = 0; i < PN; i++) if (poly.t[i] > 0) { poly.t[i] = Math.max(0, poly.t[i] - dt * .95); for (let k = 0; k < 3; k++) poly.p[i * 3 + k] += poly.v[i * 3 + k] * dt; } pg.attributes.position.needsUpdate = pg.attributes.t.needsUpdate = true;
 }
 
 let ed = 0, kert = 0, katuT = 0, hidas = 0;
 function hud(dt) {
-  const v = Math.abs(ajo.vf) * 3.6; $('#mittari b').textContent = Math.round(v); $('#kierros i').style.width = (ajo.o.sahko ? Math.min(100, ajo.kaasu * 100) : Math.min(100, (aani.rpm || 0) / 62)) + '%'; katuT -= dt; if (katuT > 0) return; katuT = .2;
+  const v = Math.hypot(ajo.vf, ajo.vl) * 3.6; $('#mittari b').textContent = Math.round(v); const ki = $('#kierros i'); ki.style.width = Math.min(100, ajo.o.sahko ? ajo.kaasu * 100 : ajo.w / ajo.o.moottori.puna * 100) + '%'; ki.style.background = !ajo.o.sahko && ajo.w > ajo.o.moottori.puna * .93 ? '#ff5340' : ''; $('#vaihde').textContent = ajo.vaihde < 0 ? 'R' : ajo.vaihde === 0 ? 'N' : ajo.o.sahko ? 'D' : (ohjain.A.manuaali ? 'M' : 'D') + ajo.vaihde; $('#lABS').classList.toggle('on', ajo.absOn); $('#lTCS').classList.toggle('on', ajo.tcsOn); $('#lESC').classList.toggle('on', ajo.escOn); ohjain.naytaMittarit(dt); katuT -= dt; if (katuT > 0) return; katuT = .2;
   const t = ajo.a.et < 3 ? ajo.a.tie : null, r = $('#raj'); $('#katu').hidden = !t?.n; if (t?.n) $('#katu').textContent = t.n; r.hidden = !t || t.c > 5; if (t) { r.textContent = t.v; r.style.transform = v > t.v + 5 ? 'scale(1.18)' : ''; }
   for (const k of maailma.kyltit) if (!loydetyt.has(k.t) && Math.hypot(k.x - ajo.x, k.z - ajo.z) < 55) { loydetyt.add(k.t); muisti.pane('paikat', [...loydetyt]); if (!lenkki) { viesti(k.t, `Paikka löytyi, ${loydetyt.size} / ${maailma.kyltit.length}`); aani.piippi(880, .25); } }
   if (lenkki) { const d = Math.hypot(lenkki.p.x - ajo.x, lenkki.p.z - ajo.z), e = $('#tehtava'); e.hidden = false; const b = document.createElement('big'); b.textContent = aika(lenkki.t); e.replaceChildren(b, `${lenkki.i + 1} / ${LENKKI.length}  ${lenkki.n}, ${d > 950 ? (d / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(d / 10) * 10 + ' m'}`); }
-  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina E ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. C vaihtaa kameraa, M avaa kartan.' : '');
+  const n = !lenkki && lahiNayte(); vihjeet += .2; vihje(n && v < 15 ? `Paina E ja vaihda autoksi ${nimi(n.auto)}` : vihjeet < 14 ? 'W A S D tai nuolet ajavat, välilyönti on käsijarru. G vaihtaa ajotilaa, C kameraa, M avaa kartan.' : '');
 }
 // heijastustaso: lähellä oleva järvi tai märkä tie auton alla
 function heijastustaso() { let b = null; for (const j of maailma.jarvet) { const d = Math.hypot(Math.max(j.bb[0] - K.position.x, 0, K.position.x - j.bb[2]), Math.max(j.bb[1] - K.position.z, 0, K.position.z - j.bb[3])); if (d < (j.iso ? 160 : 40) && K.position.y - j.y < 30 && (!b || d < b.d)) b = { d, y: j.y }; } const tiella = ajo.pinta === 'asfaltti'; return b && (!tiella || b.d < 5 && Math.abs(b.y - ajo.y) < 1.2) ? b.y : ajo.y + .07; }
@@ -141,25 +152,25 @@ function kuva(t) {
 function askella(dt) {
   if (!ajo) return;
   if (tila === 'ajo') {
-    sy.kaasu = nap.k ? 1 : 0; sy.jarru = nap.j ? 1 : 0; sy.ohj = (nap.o ? 1 : 0) - (nap.v ? 1 : 0); sy.kasi = !!nap.h; const gp = navigator.getGamepads?.()[0]; if (gp) { const x = gp.axes[0]; if (Math.abs(x) > .12) sy.ohj = x; sy.kaasu = Math.max(sy.kaasu, gp.buttons[7]?.value || 0); sy.jarru = Math.max(sy.jarru, gp.buttons[6]?.value || 0); sy.kasi ||= gp.buttons[0]?.pressed; }
+    ohjain.lue();
     if (lenkki && lenkki.laht > 0) { const a = Math.ceil(lenkki.laht); lenkki.laht -= dt; if (Math.ceil(lenkki.laht) !== a) aani.piippi(lenkki.laht > 0 ? 520 : 1040, lenkki.laht > 0 ? .15 : .5); sy.kaasu = sy.jarru = 0; } else if (lenkki) lenkki.t += dt;
-    kert += dt; while (kert > 1 / 120) { ajo.askel(1 / 120, sy); kert -= 1 / 120; } liikenne.paivita(dt, ajo);
-    if (ajo.isku > 1) { aani.pamaus(ajo.isku); tarina = Math.min(1.2, ajo.isku * .09); } ajo.isku = 0; if (ajo.tarina) { tarina = Math.max(tarina, ajo.tarina * .6); aani.pamaus(ajo.tarina * 6); ajo.tarina = 0; } if (ajo.raja) { ajo.raja = false; viesti('Kartan raja', 'Nummela jää tälle puolelle'); }
+    kert += dt; while (kert > 1 / 120) { talteen(); ajo.askel(1 / 120, sy); kert -= 1 / 120; } if (ajo.kaatunut > 2.2) { viesti('Auto kaatui', 'Nostetaan takaisin tielle'); palauta(); } liikenne.paivita(dt, ajo);
+    if (ajo.isku > 1) { aani.pamaus(ajo.isku); kamera.tarina = Math.min(1.2, ajo.isku * .09); } ajo.isku = 0; if (ajo.tarina) { kamera.tarina = Math.max(kamera.tarina, ajo.tarina * .6); aani.pamaus(ajo.tarina * 6); ajo.tarina = 0; } if (ajo.raja) { ajo.raja = false; viesti('Kartan raja', 'Nummela jää tälle puolelle'); }
     if (lenkki) { lenkki.rt -= dt; if (lenkki.rt <= 0) { lenkki.rt = 2.5; lenkki.tie = maailma.reitti(ajo.x, ajo.z, lenkki.p.x, lenkki.p.z); } if (Math.hypot(lenkki.p.x - ajo.x, lenkki.p.z - ajo.z) < 9) { aani.piippi(1320, .3); seuraava(); } }
     aani.paivita(ajo); tehosteet(dt); hud(dt); minikartta();
   }
-  asento(dt); kamera(dt); const c = Math.round(ajo.x / 4) * 4, d = Math.round(ajo.z / 4) * 4; aur.target.position.set(c, ajo.y, d); aur.position.copy(aur.target.position).addScaledVector(suunta, 220);
+  valilasku(); asento(dt); kuvaa(dt); const c = Math.round(ajo.x / 4) * 4, d = Math.round(ajo.z / 4) * 4; aur.target.position.set(c, ajo.y, d); aur.position.copy(aur.target.position).addScaledVector(suunta, 220);
   valoS.forEach((l, i) => { l.intensity = yo ? 300 : 0; const s = i ? .6 : -.6, fx = Math.sin(ajo.yaw), fz = Math.cos(ajo.yaw); l.position.set(ajo.x + fx * 2.1 - fz * s, ajo.y + .75, ajo.z + fz * 2.1 + fx * s); l.target.position.set(ajo.x + fx * 25 - fz * s * 3, ajo.y - .6, ajo.z + fz * 25 + fx * s * 3); }); maailma.paivita(ajo.x + ajo.vx * 3, ajo.z + ajo.vz * 3, 1);
 }
 
 (async () => {
   try {
     const [kr, ar] = await Promise.all([fetch('kartta.json'), fetch('autot.json')]); if (!kr.ok || !ar.ok) throw new Error('tiedostoa ei löytynyt'); edisty(.2, 'Avataan Nummelan karttaa'); const inv = await ar.json(), d = await kr.json(); autot = inv.autot; edisty(.35, 'Rakennetaan teitä ja taloja'); await document.fonts?.load('900 40px Overpass').catch(() => { }); await new Promise(r => setTimeout(r, 30));
-    maailma = new Maailma(d, S, { kevyt: kosk }); piha(); valittu = autot.find(a => a.id === muisti.hae('auto')) || autot[0]; ajo = new Ajo(maailma, valittu); ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); liikenne = new Liikenne(maailma, S, autot, kosk ? 8 : 16);
+    maailma = new Maailma(d, S, { kevyt: kosk }); piha(); valittu = autot.find(a => a.id === muisti.hae('auto')) || autot[0]; ajo = new Ajo(maailma, valittu); kamera = new Kamera(K, maailma); kam = Math.min(KAMERAT.length - 1, muisti.hae('kamera', 0)); ohjain.sovella(); ajo.aseta(paikka.x, paikka.z, paikka.yaw, paikka.y); liikenne = new Liikenne(maailma, S, autot, kosk ? 8 : 16);
     const pv = inv.paivitetty ? new Date(inv.paivitetty).toLocaleDateString('fi-FI') : null; $('#varasto').textContent = inv.lahde === 'saka.fi' ? `Saka Nummelan ${autot.length} myyntiautoa${pv ? ', päivitetty ' + pv : ''}. Vain näillä pääsee ajamaan.` : `Esimerkkilista: ${autot.length} Saka Nummelan ilmoituksissa ollutta autoa.`;
     $('#tiedot').innerHTML = 'Epävirallinen harrastepeli. Kartta: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMapin tekijät</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>. Korkeudet: Terrain Tiles, Maanmittauslaitos ym.';
     listaa(); valitse(valittu); for (let i = 0; i < 80; i++) { const n = maailma.paivita(ajo.x, ajo.z, 1); edisty(.4 + .6 * i / (i + maailma.jono + 1)); await new Promise(r => setTimeout(r)); if (n) break; }
     halliin(); requestAnimationFrame(kuva); setTimeout(() => $('#lataus').classList.add('pois'), 150);
-    window.peli = { piirra, putki, U, asetaLaatu, get ajo() { return ajo; }, maailma, liikenne, nap, askella, ajoon, valaise, R, S, K, THREE, get lenkki() { return lenkki; }, get tila() { return tila; }, set kam(v) { kam = v; }, nayte, paikka };
+    window.peli = { ohjain, kamera, nk, valitse, get autot() { return autot; }, get pelaaja() { return pelaaja; }, piirra, putki, U, asetaLaatu, get ajo() { return ajo; }, maailma, liikenne, nap, askella, ajoon, valaise, R, S, K, THREE, get lenkki() { return lenkki; }, get tila() { return tila; }, set kam(v) { kam = v; }, nayte, paikka };
   } catch (e) { console.error(e); $('#ltxt').textContent = 'Peli ei auennut: ' + e.message + '. Lataa sivu uudelleen.'; }
 })();

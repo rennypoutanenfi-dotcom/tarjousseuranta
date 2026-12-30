@@ -9,3 +9,13 @@ Selainpeli, jossa ajetaan oikeaa Nummelaa Saka Nummelan myyntiautoilla. Epävira
 - `js/ajo.js`: ajofysiikka ilman grafiikkaa ja kiinteällä aika-askeleella, jotta sama koodi kelpaa verkkopeliin.
 
 Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain Tiles (mm. Maanmittauslaitos). three.js: MIT.
+
+## Ajofysiikka
+
+- `js/ajo.js`: nelipyöräinen voimamalli (120 Hz × 4 osa-askelta). Renkailla on yhdistetty pituus- ja sivuluisto, kitkaympyrä, kuormaherkkyys, lämpö ja kuluminen. Painonsiirto syntyy jousituksesta. Moottori, kytkin, vaihteet ja tasauspyörästöt ovat mukana, samoin ABS, TCS, ESC ja vastaohjausapu. Autojen aika kulkee 1,3-kertaisena (`VAUHTI`), muuten yksiköt ovat SI-yksiköitä.
+- `js/viritys.js`: autojen tiedot. `PROFIILIT` = luonteet, `POIKKEUS` = mallikohtaiset muutokset, `SARJAT` = virityssarjat. Teho, mitat ja neliveto tulevat ilmoituksesta, muut arvot ovat arvioita.
+- `js/ohjaimet.js`: näppäimet, kosketus, peliohjain, ajoasetukset ja kehittäjävalikko (O).
+- `js/kamerat.js`: kuusi kameraa.
+- Testit: `node testit/ajotesti.mjs` (kaikki) tai `node testit/ajotesti.mjs 6 7` (valitut). Vaatii Node 22:n.
+
+Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, vasen Shift kevyt poljin, G ajotila, T käsivaihteet, X/Z vaihde ylös/alas, V kytkin, C kamera, R tielle, E auton vaihto, M kartta, N yö, H torvi, O mittarit, Esc tauko.

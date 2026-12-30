@@ -19,7 +19,7 @@ const LAJIT = {
   tie: { vari: `float d0=length(vViewPosition),lah=1.-smoothstep(25.,90.,d0);float iso=fbm(vWp.xz*.09),kes=fbm(vWp.xz*.9);
     diffuseColor.rgb*=(.74+.42*iso)*(.88+.24*kes);diffuseColor.rgb*=1.-.16*smoothstep(.6,.63,vn(vWp.xz*vec2(.07,.11)));
     float hal=1.-smoothstep(.0,.022,abs(fbm(vWp.xz*.45+3.)-.5));diffuseColor.rgb*=1.-.45*hal*lah*smoothstep(.45,.7,vn(vWp.xz*.06+9.));
-    float lat=smoothstep(.605,.655,fbm(vWp.xz*.13+31.)+.03*kes)*marka;float kost=smoothstep(.5,.64,fbm(vWp.xz*.13+31.))*marka;diffuseColor.rgb*=mix(1.,.55,max(kost*.75,lat));`,
+    float lat=smoothstep(.605-.05*max(marka-1.,0.),.655,fbm(vWp.xz*.13+31.)+.03*kes)*min(marka,1.);float kost=smoothstep(.5,.64,fbm(vWp.xz*.13+31.))*min(marka,1.);kost=max(kost,.8*clamp(marka-1.,0.,1.));diffuseColor.rgb*=mix(1.,.55,max(kost*.75,lat));`,
     karh: `roughnessFactor=mix(roughnessFactor*(.86+.2*kes),.42,kost*.7);roughnessFactor=mix(roughnessFactor,.05,lat);`,
     norm: `if(lah>0.){float e=.05;vec2 q=vWp.xz*9.;float a=vn(q),b=vn(q+vec2(.45,0)),c=vn(q+vec2(0,.45));normal=normalize(normal+(viewMatrix*vec4(a-b,0.,a-c,0.)).xyz*.38*lah*(1.-lat));}`,
     lopuksi: `if(lat>.01||kost>.01){vec3 V=normalize(vViewPosition);float F=.05+.95*pow(1.-clamp(dot(normalize(vNormal),V),0.,1.),4.);vec2 aalto=(vec2(vn(vWp.xz*3.+aika*.6),vn(vWp.zx*3.-aika*.5))-.5)*.006;vec4 r=heijastus(vWp,aalto,.75);outgoingLight=mix(outgoingLight,r.rgb,r.a*clamp(F*1.25,0.,.9)*max(lat,kost*.22));}` },
