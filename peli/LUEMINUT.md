@@ -22,4 +22,4 @@ Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, V tai G aj
 
 Ohjaus luisussa (`syote` tiedostossa `js/ajo.js`): etuakselin kulkusuunta lasketaan jäykän kappaleen nopeudesta, ratti on vaimennettu toisen kertaluvun järjestelmä (hitaus, vaimennus, renkaan palauttava momentti) ja avustuksen osuus kasvaa liukuvasti sivuluisun mukaan (`APU`). Avustus kääntää vain etupyöriä; se ei koskaan kierrä autoa tai muuta nopeutta. Testit 21-31 ajetaan 500 hv:n testiautolla (`SARJAT.testi`, vain testeissä).
 
-Puhelimen oletusohjaus on ohjausliuku (`#liuku`). Vaihtoehtoinen ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 210° keskeltä, ja sen voi säätää ajoasetuksista (90-450°).
+Puhelimen oletusohjaus on nuolinapit (`#vas`, `#oik`). Vaihtoehtoina ohjausliuku (`#liuku`) ja ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 210° keskeltä, ja sen voi säätää ajoasetuksista (90-450°).
