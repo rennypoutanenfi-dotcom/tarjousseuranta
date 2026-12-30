@@ -95,6 +95,12 @@ export class Maailma {
     if (ph > h && !kansi) { h = ph; silta = ps; kansi = pk; }
     if (silta) { tie = kansi; td = -1; } out.y = h; out.tie = tie; out.et = td; out.silta = silta; out.pinta = td < .6 ? (tie.u ? 'sora' : 'asfaltti') : 'maa'; return out;
   }
+  // Parkkipaikat ja kiitoradat ovat asfalttia, vaikka niissä ei ole tietä. Haku 50 m ruuduista.
+  paallyste(x, z) {
+    if (!this.paal) { const H = this.paal = new Map(), lisaa = (o, [x0, z0, x1, z1], w) => { for (let a = Math.floor((x0 - w) / 50); a <= Math.floor((x1 + w) / 50); a++) for (let b = Math.floor((z0 - w) / 50); b <= Math.floor((z1 + w) / 50); b++) { const k = a * 4096 + b; if (!H.has(k)) H.set(k, []); H.get(k).push(o); } }; for (const a of this.alueet) if (a.t === 'park') lisaa({ p: a.r[0], w: 0 }, a.bb, 0); for (const r of this.kiitoradat) lisaa(r, r.bb, r.w / 2); }
+    for (const { p, w } of this.paal.get(Math.floor(x / 50) * 4096 + Math.floor(z / 50)) || []) { const n = p.length; if (w) { for (let j = 0; j < n - 2; j += 2) { const dx = p[j + 2] - p[j], dz = p[j + 3] - p[j + 1], t = Math.max(0, Math.min(1, ((x - p[j]) * dx + (z - p[j + 1]) * dz) / (dx * dx + dz * dz || 1))); if (Math.hypot(x - p[j] - dx * t, z - p[j + 1] - dz * t) < w / 2) return true; } } else { let c = false; for (let i = 0, j = n - 2; i < n; j = i, i += 2) if ((p[i + 1] > z) !== (p[j + 1] > z) && x < (p[j] - p[i]) * (z - p[i + 1]) / (p[j + 1] - p[i + 1]) + p[i]) c = !c; if (c) return true; } }
+    return false;
+  }
   lahinTie(x, z, maxc = 7, R = 260) {
     let best = null;
     for (const r of this.tiet) {

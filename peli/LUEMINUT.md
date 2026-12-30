@@ -10,24 +10,22 @@ Selainpeli, jossa ajetaan oikeaa Nummelaa Saka Nummelan myyntiautoilla. Epävira
 
 Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain Tiles (mm. Maanmittauslaitos). three.js: MIT.
 
-## Ajofysiikka
+## Driftipeli
 
-- `js/ajo.js`: nelipyöräinen voimamalli (120 Hz × 4 osa-askelta). Renkailla on yhdistetty pituus- ja sivuluisto, kitkaympyrä, kuormaherkkyys, lämpö ja kuluminen. Painonsiirto syntyy jousituksesta. Moottori, kytkin, vaihteet ja tasauspyörästöt ovat mukana, samoin ABS, TCS, ESC ja vastaohjausapu. Autojen aika kulkee 1,1-kertaisena (`VAUHTI`), muuten yksiköt ovat SI-yksiköitä.
-- `js/viritys.js`: autojen tiedot. `PROFIILIT` = luonteet, `POIKKEUS` = mallikohtaiset muutokset, `SARJAT` = virityssarjat. Teho, mitat ja neliveto tulevat ilmoituksesta, muut arvot ovat arvioita.
-- `js/ohjaimet.js`: näppäimet, kosketus, peliohjain, ajoasetukset ja kehittäjävalikko (F3 ja F4).
+- `js/ajo.js`: driftimalli (120 Hz × 4 osa-askelta). Kaikki autot käyttävät samoja arvoja (`AUTO`), ja vain ulkokuori vaihtuu. Autojen aika kulkee 1,1-kertaisena (`VAUHTI`).
+- `js/pisteet.js`: ketju, kerroin ja pankkiin meno ilman grafiikkaa.
+- `js/ohjaimet.js`: näppäimet, kosketus, kallistus ja peliohjain.
 - `js/kamerat.js`: kuusi kameraa.
-- Testit: `testit/kaikki.sh` (kaikki rinnakkain, noin 10 s), `node testit/ajotesti.mjs` (kaikki) tai `node testit/ajotesti.mjs 6 7` (valitut). Vaatii Node 22:n.
+- Testit: `testit/kaikki.sh` (rinnakkain, noin 10 s) tai `node testit/ajotesti.mjs 5 15` (valitut). Vaatii Node 22:n.
 
-Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, 1 Katu, 2 Hybridi, 3 Drift (näppäimet voi vaihtaa ajoasetuksista), V tai G seuraava ajotila, T vaihdelaatikko (automaatti, käsivaihteet, sekventiaali), Q/E vaihde alas/ylös (myös Z/X ja pilkku/piste), Shift kytkin, F kevyt poljin, C kamera, R tielle, B auton vaihto, M kartta, N yö, H torvi, F3 mittarit (myös O), F4 säädöt, Esc tauko.
+Ajomalli: auto liikkuu nopeusvektorinsa suuntaan, ja keula osoittaa luisukulman verran sivuun. Ohjaus muuttaa pyydettyä luisukulmaa (`drifti`): sisäänpäin syventää, lyhyt vastaohjaus loiventaa ja pidetty vastaohjaus vie auton toiselle puolelle. Ohjaus keskellä ja kaasu pohjassa luisu pysyy 28 asteessa. Kaasu ylhäällä auto suoristuu. Luisukulma ja ohjaus määräävät kaarteen jyrkkyyden, luisukulma ja kaasu vauhdin. Säädöt ovat taulukossa `DR`. Kyse on pelimallista, ei rengassimulaatiosta: auto ei pyörähdä itsestään.
 
-Ohjaus luisussa (`syote` tiedostossa `js/ajo.js`): etuakselin kulkusuunta lasketaan jäykän kappaleen nopeudesta, ratti on vaimennettu toisen kertaluvun järjestelmä (hitaus, vaimennus, renkaan palauttava momentti) ja avustuksen osuus kasvaa liukuvasti sivuluisun mukaan (`APU`). Avustus kääntää vain etupyöriä; se ei koskaan kierrä autoa tai muuta nopeutta. Testit 21-31 ajetaan 500 hv:n testiautolla (`SARJAT.testi`, vain testeissä).
+Driftikisa: kaksi minuuttia Nummelan lentokentän pisimmällä kiitoradalla (`kentta()` ja `KISA` tiedostossa `js/peli.js`), portit vuorotellen radan reunoilla. Kisassa ei ole muuta liikennettä.
 
-Ohjaus normaaliajossa: näppäin liikuttaa ratin pyyntöä `u` (täyteen 0,24 s, takaisin 0,16 s, suunnanvaihto 0,18 s, vastaohjaus 0,12 s). Täysi pyyntö vastaa renkaiden sallimaa sivukiihtyvyyttä, ei kiinteää kulmaa. Kiertymisen tasaus tehdään vain ohjauksella; korin kiertymistä ei jarruteta keinotekoisesti. Rengaskäyrä on taulukko `RENGAS`.
+Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, C kamera, R tielle, B auton vaihto pihassa, M kartta, N yö, H torvi, Esc tauko.
 
-Heitto puolelta toiselle (`heitto` funktiossa `syote`): kun vastakkaista ohjausta pidetään luisussa yli 0,3 s, apu tulkitsee sen tahalliseksi siirtymäksi eikä vastusta kiertymistä. Uusi luisu otetaan kiinni 1-8 asteen kulmassa. Testi 39.
+Tien pinta: `tasaaTiet()` suodattaa korkeusaineiston kohinan teiden kohdalta latauksessa, `alla()` lukee penkereen korkeuden vain tien lähimmästä pätkästä ja `tasoitus()` pyöristää loput taitteet renkaan kosketuksessa. `paallyste()` tekee parkkipaikoista ja kiitoradoista asfalttia.
 
-Tien pinta: `tasaaTiet()` suodattaa korkeusaineiston kohinan teiden kohdalta latauksessa, `alla()` lukee penkereen korkeuden vain tien lähimmästä pätkästä ja `tasoitus()` pyöristää loput taitteet renkaan kosketuksessa. Palautuspiste ennen ajettavuusremonttia: committi `c77c39a`.
+Vanha nelipyöräinen rengassimulaatio ajotiloineen, vaihdelaatikoineen ja säätöpaneeleineen on committissa `e43c9f8`.
 
-Vaihtoehtoiset ohjaustavat ovat nuolinapit (`#vas`, `#oik`), ohjausliuku (`#liuku`) ja ratti (`#ratti`, `js/ohjaimet.js`): ohjaus lasketaan sormen kiertämästä kulmasta. Ääriasento on oletuksena 210° keskeltä, ja sen voi säätää ajoasetuksista (90-450°).
-
-Kallistusohjaus (`kallistus()` tiedostossa `js/ohjaimet.js`): puhelimen oletusohjaus. Claude-artifaktissa se vaatii `motion`-luvan (capabilities) ja toimii vain puhelimen selaimessa. Jos anturia ei saada, näkyviin tulevat nuolinapit.
+Kallistusohjaus (`kallistus()` tiedostossa `js/ohjaimet.js`): puhelimen oletusohjaus. Claude-artifaktissa se vaatii `motion`-luvan (capabilities) ja toimii vain puhelimen selaimessa. Jos anturia ei saada, näkyviin tulevat nuolinapit. Tapa vaihdetaan taukovalikosta.
