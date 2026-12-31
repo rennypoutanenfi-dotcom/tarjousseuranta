@@ -2,13 +2,27 @@
 
 Selaimessa pelattavia 3D-pelejä. Epävirallisia harrastepelejä, ei käännösvaihetta: `python3 -m http.server` tässä hakemistossa ja selain osoitteeseen `http://localhost:8000`.
 
-- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#nummela` tai `#ruukki` avaa pelin suoraan.
+- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#kauppias`, `#nummela` tai `#ruukki` avaa pelin suoraan.
+- `kauppias.html`, `karpaasi/`: Kauppakarpaasi.
 - `nummela.html`, `js/`: Nummela-ajot.
 - `ruukki.html`, `ruukki/`: Ruukin robotit.
 - `lib/`: three.js (MIT), yhteinen kaikille peleille.
-- `testit/kaikki.sh`: molempien pelien testit rinnakkain, noin 30 s. Vaatii Node 22:n.
+- `testit/kaikki.sh`: kaikkien pelien testit rinnakkain, noin 35 s. Vaatii Node 22:n.
 
 Uusi peli: tee oma `peli.html`, kansikuva `kuvat/`-hakemistoon (1500 × 1000) ja rivi `PELIT`-listaan tiedostossa `etusivu.js`. Pelisivu toimii myös yksinään. Etusivulta avattaessa sen tyylit ja sisältö siirretään etusivun tilalle, ja `data-koti`-linkki palaa takaisin lataamalla sivun uudelleen.
+
+# Kauppakarpaasi
+
+Autokauppapeli avoimessa 3D-Nummelassa. Kartta, ajomalli, liikenne ja kuvaputki ovat samat kuin Nummela-ajoissa (`js/`, `kartta.json`), muu on hakemistossa `karpaasi/`.
+
+- Säännöt ilman grafiikkaa: `mallit.js` (autot, viat, osat, luokat), `ihmistiedot.js` (persoonat ja repliikit), `kauppa.js` (yksi tinkiminen), `talous.js` (päivät, varasto, paja, henkilöstö, ketju, tunnusluvut), `kisa.js` (radat ja vastustajat), `reitti.js` (reitinhaku tieverkossa).
+- Paikat ja 3D: `paikat.js` (pihat, ruudut ja ovet koordinaatteina), `kalusto.js` (kyltit, katokset, halli), `hahmot.js` (ihmiset), `nayttely.js` (mitä autoja ja ihmisiä lähellä näkyy), `kavely.js`, `nayttamo.js` (valo, kuva, minikartta).
+- `ui.js`: puhelin, tinkinäkymä, huutokauppa ja kuviot. `suomi.js`: Suomen ääriviiva (Natural Earth, vapaa käyttö). `peli.js`: pelisilmukka ja tallennus selaimen muistiin (`kauppias.tila`).
+- Peli tallentuu 20 sekunnin välein ja päivän lopussa. Kisa ja koeajo eivät tallennu kesken.
+- Vastapuoli puhuu valmiilla repliikeillä. Claudessa avattuna pelaaja voi kirjoittaa omin sanoin, ja Claude vastaa roolissa (`claude()` tiedostossa `peli.js`). Hinnat laskee aina `kauppa.js`.
+- Testit: `node testit/kauppiastesti.mjs [numerot]`. Testi 8 pelauttaa bottia (`testit/kauppias-apu.mjs`) 75 päivää kahdeksalla siemenellä ja valvoo tasapainoa: toinen liike noin päivänä 20, valtakunnallinen ketju noin päivänä 40.
+
+Näppäimet: WASD kävelee ja ajaa, hiirellä vedetään katsetta, E, F ja G käyttävät ruudun painikkeita, Tab puhelin, M kartta, C kamera, välilyönti käsijarru, R palauttaa tielle, H torvi, Esc tauko.
 
 # Ruukin robotit
 

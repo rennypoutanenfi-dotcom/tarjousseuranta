@@ -1,6 +1,7 @@
 // Karpaasi Games: etusivu ja pelien avaaminen. Uusi peli = oma html-sivu tähän hakemistoon ja rivi PELIT-listaan.
 const luku = n => Math.round(n).toLocaleString('fi-FI');
 const PELIT = [
+  { id: 'kauppias', nimi: 'Kauppakarpaasi', sivu: 'kauppias.html', kuva: 'kuvat/kauppias.jpg', alt: 'Autokauppias seisoo keltaisen autoliikkeen pihalla autojen välissä', teksti: 'Osta, kunnosta ja myy autoja avoimessa Nummelassa. Tingi, palkkaa myyjiä, aja kisoja ja kasvata liikkeestä ketju.', ennatys: ['kauppias.tila', e => e?.T && `Päivä ${Math.floor(e.T.t / 1440) + 1}, kassassa ${luku(e.T.raha)} €`] },
   { id: 'ruukki', nimi: 'Ruukin robotit', sivu: 'ruukki.html', kuva: 'kuvat/ruukki.jpg', alt: 'Neljä valimorobottia tiilihallien välissä', teksti: 'Räiskintä Karkkilan ruukinalueella. Puolusta tiilihalleja ja pihoja aalto kerrallaan.', ennatys: ['ruukki.ennatys', e => e?.p > 0 && `Ennätyksesi ${luku(e.p)} pistettä, aalto ${e.a}`] },
   { id: 'nummela', nimi: 'Nummela-ajot', sivu: 'nummela.html', kuva: 'kuvat/nummela.jpg', alt: 'Punainen auto luisussa kerrostalon edessä', teksti: 'Driftausta oikean Nummelan kaduilla. Auton valitset vaihtoautoliikkeen listalta.', ennatys: ['nummela.kisaennatys', e => e?.p > 0 && `Kisaennätyksesi ${luku(e.p)} pistettä`] },
 ];
