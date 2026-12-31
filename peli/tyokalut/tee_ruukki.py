@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tekee Ruukin robotit -pelin kartan (ruukki/alue.json) Karkkilan ruukinalueesta.
 
-Tarvitsee: pip install pyarrow numpy pillow shapely. Aja ensin tyhjässä hakemistossa hae_aineisto.py:n
+Tarvitsee: pip install pyarrow numpy pillow shapely scipy. Aja ensin tyhjässä hakemistossa hae_aineisto.py:n
 overture() rajauksella B = (24.17, 60.515, 24.25, 60.55), sitten tämä samassa hakemistossa.
 Koordinaatit: metrejä ison hallin keskeltä, käännettynä 16,1 astetta, jotta hallit ovat akselien suuntaisia.
 x kasvaa hallin poikki (itään päin), z hallin pituussuuntaan (etelään päin).
