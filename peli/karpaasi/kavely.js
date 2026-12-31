@@ -32,6 +32,6 @@ export class Kavely {
   }
   kuvaa(dt, K, vapaa) { // vapaa = Kamera.vapaa: seinä kameran ja kävelijän välissä lyhentää etäisyyttä
     const p = this.kp, pysty = K.aspect < .8, r = (pysty ? 4.4 : 3.7) + p * 1.3, cx = Math.sin(this.kyaw), cz = Math.cos(this.kyaw), sivu = pysty ? 0 : -.42, H = 1.62, tx = this.x - cz * -sivu, tz = this.z + cx * -sivu; this.ky = this.ky == null || Math.abs(this.ky - this.y) > 3 ? this.y : this.ky + (this.y - this.ky) * Math.min(1, dt * 10); const x = tx - cx * r * Math.cos(p), z = tz - cz * r * Math.cos(p), t = Math.max(.2, vapaa(this.x, this.z, x, z, this.y + 1.4) - .08); this.lyh = t < this.lyh ? t : this.lyh + (t - this.lyh) * Math.min(1, dt * 3);
-    const f = this.lyh, X = this.x + (x - this.x) * f, Z = this.z + (z - this.z) * f; K.position.set(X, Math.max(this.ky + H + Math.sin(p) * r * f, this.m.maa(X, Z) + .35), Z); kt.set(tx + cx * 2, this.ky + H - Math.sin(p) * 2, tz + cz * 2); K.lookAt(kt); if (Math.abs(K.fov - 58) > .05) { K.fov += (58 - K.fov) * Math.min(1, dt * 5); K.updateProjectionMatrix(); }
+    const f = this.lyh, X = this.x + (x - this.x) * f, Z = this.z + (z - this.z) * f; K.position.set(X, Math.max(this.ky + H + Math.sin(p) * r * f + (1 - f) * .75, this.m.maa(X, Z) + .35), Z); kt.set(tx + cx * 2, this.ky + H - Math.sin(p) * 2, tz + cz * 2); K.lookAt(kt); if (Math.abs(K.fov - 58) > .05) { K.fov += (58 - K.fov) * Math.min(1, dt * 5); K.updateProjectionMatrix(); }
   }
 }

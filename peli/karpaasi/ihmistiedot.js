@@ -1,5 +1,7 @@
 // Ihmiset: nimet, asiakkaiden persoonat ja heidän repliikkinsä
 export const ETU = 'Aino Aapo Eero Eila Elina Emilia Hannu Heidi Helmi Ilkka Irma Jaana Jari Jenni Joni Juha Jussi Kaisa Kalle Kari Katja Kirsi Lasse Leena Lotta Marko Matti Mika Minna Niina Noora Oili Olli Onni Outi Pasi Pauli Pekka Petri Pirkko Raimo Reijo Riikka Risto Saara Sami Sanna Seppo Sirpa Taina Tero Tiina Timo Toni Tuula Ulla Veera Ville Virpi Väinö'.split(' ');
+// Hahmon ulkonäkö sovitetaan etunimeen
+export const PITKATUKAT = new Set('Aino Eila Elina Emilia Heidi Helmi Irma Jaana Jenni Kaisa Katja Kirsi Leena Lotta Minna Niina Noora Oili Outi Pirkko Riikka Saara Sanna Sirpa Taina Tiina Tuula Ulla Veera Virpi'.split(' '));
 export const SUKU = 'Aalto Ahola Anttila Eskola Hakala Harju Heino Hiltunen Honkanen Järvinen Kallio Karjalainen Kemppainen Kettunen Kivelä Koivisto Korhonen Koskinen Laakso Lahtinen Laine Lehto Lindroos Luoma Manninen Mattila Mäkelä Mäkinen Nieminen Niskanen Nurmi Ojala Paavola Peltonen Pitkänen Rantanen Rinne Ruusunen Saarinen Salminen Salonen Savolainen Suominen Tamminen Toivonen Tuominen Vainio Virtanen Väisänen Ylönen'.split(' ');
 // tinki = kuinka alas asiakas aloittaa, malti = kierroksia ennen lähtöä, anto = kuinka nopeasti antaa periksi, luotto = luottamus alussa
 // pain = mitä asiakas arvostaa, keinot = miten puhetavat purevat (-1..1): kunto, kiire, juttu, hiljaa
