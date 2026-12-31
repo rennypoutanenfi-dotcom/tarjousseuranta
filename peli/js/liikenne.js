@@ -10,7 +10,7 @@ export class Liikenne {
       c.x = p[0]; c.z = p[1]; c.yaw = p[2]; c.y = m.alla(c.x, c.z, r.y ? p[3] : 1e3, {}).y; c.v = 6; c.sx = c.sz = 0; c.elossa = c.g.visible = true; return;
     }
   }
-  kohta(c) { const r = c.r; let j = 0; const s = Math.max(0, Math.min(r.L, c.s)); while (j < r.s.length - 2 && r.s[j + 1] < s) j++; const f = (s - r.s[j]) / Math.max(.01, r.s[j + 1] - r.s[j]), p = r.p, dx = p[2 * j + 2] - p[2 * j], dz = p[2 * j + 3] - p[2 * j + 1], l = Math.hypot(dx, dz) || 1, o = (r.ow ? 0 : r.w / 4) * c.d; return [p[2 * j] + dx * f - dz / l * o, p[2 * j + 1] + dz * f + dx / l * o, Math.atan2(dx * c.d, dz * c.d), r.y ? r.y[j] + (r.y[j + 1] - r.y[j]) * f : null]; }
+  kohta(c) { const r = c.r; let j = 0; const s = Math.max(0, Math.min(r.L, c.s)); while (j < r.s.length - 2 && r.s[j + 1] < s) j++; const f = (s - r.s[j]) / Math.max(.01, r.s[j + 1] - r.s[j]), p = r.p, dx = p[2 * j + 2] - p[2 * j], dz = p[2 * j + 3] - p[2 * j + 1], l = Math.hypot(dx, dz) || 1, o = (r.ow ? 0 : this.m.puoli(r, s) / 2) * c.d; return [p[2 * j] + dx * f - dz / l * o, p[2 * j + 1] + dz * f + dx / l * o, Math.atan2(dx * c.d, dz * c.d), r.y ? r.y[j] + (r.y[j + 1] - r.y[j]) * f : null]; }
   paivita(dt, ajo) {
     const m = this.m, kaikki = [ajo, ...this.l], q = this.q ||= {};
     for (const c of this.l) {

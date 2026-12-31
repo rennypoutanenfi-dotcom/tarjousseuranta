@@ -34,6 +34,8 @@ Driftikisa: kaksi minuuttia Nummelan lentokentän pisimmällä kiitoradalla (`ke
 
 Näppäimet: W/S kaasu ja jarru, A/D ohjaus, välilyönti käsijarru, C kamera, R tielle, B auton vaihto pihassa, M kartta, N yö, H torvi, Esc tauko.
 
+Teiden leveys: pelissä tiet ovat noin 1,5-kertaisia oikeaan verrattuna. Tavoiteleveydet ovat taulukossa `LEVEYS` (`js/maailma.js`), oikeat leveydet kartan kentässä `wid`. `leveydet()` kaventaa tietä loivasti talojen ja vastakkaisen ajoradan kohdalla, ja `puoli(tie, matka)` antaa puolileveyden. Testi 18 tarkistaa koko kartan.
+
 Tien pinta: `tasaaTiet()` suodattaa korkeusaineiston kohinan teiden kohdalta latauksessa, `alla()` lukee penkereen korkeuden vain tien lähimmästä pätkästä ja `tasoitus()` pyöristää loput taitteet renkaan kosketuksessa. `paallyste()` tekee parkkipaikoista ja kiitoradoista asfalttia.
 
 Vanha nelipyöräinen rengassimulaatio ajotiloineen, vaihdelaatikoineen ja säätöpaneeleineen on committissa `e43c9f8`.
