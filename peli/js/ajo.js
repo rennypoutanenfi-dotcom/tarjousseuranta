@@ -26,8 +26,11 @@ const PINTA = { asfaltti: [1, 1, 0], sora: [.82, .85, .5], maa: [.72, .75, 1.1] 
 const PAINOT = [[1 / 3, 2.6], [2 / 3, 1.8], [1, .8]]; // maakosketuksen näytteet: osuus matkasta, paino
 const pyora = () => ({ w: 0, N: 0, komp: 0, g: null, teho: 0, maassa: true, pinta: 'asfaltti', et: -1 });
 
+// Suorituskyvyn kertoimet: Nummela-ajoissa kaikki ovat ykkösiä, Kauppakarpaasissa ne tulevat auton tehosta ja virityksistä
+export const VAKIO = Object.freeze({ teho: 1, veto: 1, vmax: 1, pito: 1, jarru: 1 });
+
 export class Ajo {
-  constructor(maailma) { this.m = maailma; this.o = AUTO; this.p = [0, 1, 2, 3].map(pyora); this.x = this.z = this.y = this.yaw = 0; this.nolla(); }
+  constructor(maailma) { this.m = maailma; this.o = AUTO; this.suor = VAKIO; this.p = [0, 1, 2, 3].map(pyora); this.x = this.z = this.y = this.yaw = 0; this.nolla(); }
   nolla() {
     this.vx = this.vz = this.vy = this.r = this.vf = this.vl = this.beta = 0; this.ohj = this.u = this.kaasu = this.jarru = this.kasiv = 0;
     this.irti = false; this.irtiT = this.spin = this.kier = this.tv = 0; this.al = 0; this.syT = 0; this.dr = 0; // irti = perä luistaa, spin = pyörähdyksen suunta, tv = luisukulman muutosnopeus (rad/s)
@@ -94,7 +97,7 @@ export class Ajo {
     const tw = Math.max(o.tyhja + this.kaasu * 90, o.puna * Math.min(1.02, vw / (this.vaihde < 0 ? 10 : H[this.vaihde - 1]))); this.w += (tw - this.w) * Math.min(1, T * 16); this.rajoitin = this.w > o.puna; this.turbo += ((this.kaasu > .3 ? this.kaasu * peh(150, 330, this.w) : .05) - this.turbo) * Math.min(1, T * 5);
   }
   osa(h, pito, veto, vier) {
-    const o = AUTO, P = this.p, fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), vf = this.vx * fx + this.vz * fz, vr = -this.vx * fz + this.vz * fx, t2 = o.raide / 2, L2 = o.WB / 2, v = Math.hypot(vf, vr);
+    const o = AUTO, sk0 = this.suor, P = this.p, fx = Math.sin(this.yaw), fz = Math.cos(this.yaw), vf = this.vx * fx + this.vz * fz, vr = -this.vx * fz + this.vz * fx, t2 = o.raide / 2, L2 = o.WB / 2, v = Math.hypot(vf, vr);
     // --- jousitus: korin nyökkäys, kallistelu ja hypyt ---
     const sk = Math.sin(this.kall), sp = Math.sin(this.keik), W = o.massa * G, st = W / 4 / o.k; let Ns = 0, mk = 0, mp = 0;
     for (let i = 0; i < 4; i++) { const p = P[i], px = i < 2 ? L2 : -L2, py = i & 1 ? t2 : -t2; p.z = this.y + px * sk - py * sp; p.komp = st + p.g - p.z; p.kd = rajaa((p.gt - p.g0) / (h * OSIA) - (this.vy + px * this.vkall * Math.cos(this.kall) - py * this.vkeik * Math.cos(this.keik)), -2.5, 2.5); }
@@ -102,13 +105,13 @@ export class Ajo {
     const maa = this.ilmassa ? 0 : 1, u = this.u, ohjaus = Math.sign(u) * Math.pow(Math.abs(u), 1.25); let af, ar;
     if (v > 3 && (vf > 0 || this.spin)) { // --- vauhdissa: nopeusvektori ja luisukulma ---
       const th = Math.atan2(-vr, vf), at = Math.abs(th), ad = at / AS, sg = Math.sign(th), v2 = Math.min(v * v / 5.2, 99), b = peh(4, 19, ad);
-      const pitava = ohjaus * Math.min(v2, 9.8 - 2.3 * peh(25, 50, v)), luisu = sg * Math.min(v2, DR.sivu(ad) * (this.spin ? 1 : 1 + DR.linja * u * sg)), tav = (pitava * (1 - b) + luisu * b) * pito * maa; this.al += (tav - this.al) * Math.min(1, h * 13);
-      const veta = v < o.vmax ? this.kaasu * Math.min(8.6, 165 / v) * veto * Math.sqrt(Math.max(0, Math.cos(th))) * (1 - .45 * this.kasiv) : 0, jar = this.jarru * 10.5 * pito + this.kasiv * (2 + 4.5 * (1 - b)) * pito + (1 - this.kaasu) * 1.8;
+      const pitava = ohjaus * Math.min(v2, (9.8 - 2.3 * peh(25, 50, v)) * sk0.pito), luisu = sg * Math.min(v2, DR.sivu(ad) * (this.spin ? 1 : 1 + DR.linja * u * sg)), tav = (pitava * (1 - b) + luisu * b) * pito * maa; this.al += (tav - this.al) * Math.min(1, h * 13);
+      const veta = v < o.vmax * sk0.vmax ? this.kaasu * Math.min(8.6 * sk0.veto, 165 * sk0.teho / v) * veto * Math.sqrt(Math.max(0, Math.cos(th))) * (1 - .45 * this.kasiv) : 0, jar = this.jarru * 10.5 * sk0.jarru * pito + this.kasiv * (2 + 4.5 * (1 - b)) * pito + (1 - this.kaasu) * 1.8;
       const a1 = (veta - jar - DR.hidas(ad) * (.63 + .77 * (this.spin ? 1 : this.kaasu)) * v / (v + 6) * b * pito - vier * (.6 + v * .05) - .12) * maa - .00065 * v * v - G * this.sf * Math.cos(th) * maa, wC = rajaa(this.al / v, -1.9, 1.9);
       this.tv += rajaa(this.irti || this.spin ? (this.kiertyma(th, v) * AS - this.tv) * DR.hitaus : -DR.jousi * DR.jousi * th - 2 * DR.jousi * this.tv, -26, 26) * h * (maa || .1); this.r = wC + this.tv; af = a1 * Math.cos(th) + this.al * Math.sin(th); ar = -a1 * Math.sin(th) + this.al * Math.cos(th);
       const v1 = Math.max(0, v + a1 * h), ch = Math.atan2(this.vx, this.vz) - wC * h; this.vx = Math.sin(ch) * v1; this.vz = Math.cos(ch) * v1;
     } else { // --- hidas ajo ja peruutus: auto kulkee pyöriensä suuntaan ---
-      const s = Math.sign(vf), eteen = this.vaihde > 0, avf = Math.abs(vf), ve = eteen ? this.kaasu * 8.6 * veto : avf < 9 ? -this.kaasu * 5 * veto : 0, ja = (this.jarru * 10.5 + this.kasiv * 5 + (this.kaasu < .05 ? 2 : 0)) * pito + vier; let n = vf + (ve - G * this.sf) * h * maa; const d = ja * h * maa; n = Math.abs(n) <= d ? 0 : n - Math.sign(n) * d;
+      const s = Math.sign(vf), eteen = this.vaihde > 0, avf = Math.abs(vf), ve = eteen ? this.kaasu * 8.6 * sk0.veto * veto : avf < 9 ? -this.kaasu * 5 * veto : 0, ja = (this.jarru * 10.5 + this.kasiv * 5 + (this.kaasu < .05 ? 2 : 0)) * pito + vier; let n = vf + (ve - G * this.sf) * h * maa; const d = ja * h * maa; n = Math.abs(n) <= d ? 0 : n - Math.sign(n) * d;
       const vl = vr - Math.sign(vr) * Math.min(Math.abs(vr) * 9, 8 * pito) * h * maa, wt = ohjaus * s * Math.min(avf / 5.2, 9 / Math.max(1, avf)) * maa; this.r += (wt - this.r) * Math.min(1, h * 14); this.tv = this.r - wt; this.al += (wt * vf - this.al) * Math.min(1, h * 13); this.irti = false; this.spin = 0; af = (n - vf) / h; ar = this.al; this.vx = n * fx - vl * fz; this.vz = n * fz + vl * fx;
     }
     // --- kori ---
