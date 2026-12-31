@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Ruukin robotit</title>
+<meta name="claude:search" content="Selaimessa pelattava ensimmäisen persoonan räiskintäpeli Karkkilan vanhalla ruukinalueella. Pelaaja puolustaa tiilihalleja ja pihoja aalloittain tulevilta roboteilta kolmella aseella. Kartta perustuu oikeisiin rakennuksiin ja teihin. First person shooter, wave survival, robots.">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Big+Shoulders+Display:wght@700;900&display=swap">
+<style>
+:root{color-scheme:dark;--emali:#f3efe4;--musta:#16181a;--tiili:#a43c27;--sula:#ff9a3d;--ots:"Big Shoulders Display","Arial Narrow",Arial,sans-serif;--ya:env(safe-area-inset-top,0px);--al:env(safe-area-inset-bottom,0px);--va:env(safe-area-inset-left,0px);--oi:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#2a2320;color:var(--emali);font:16px/1.45 Barlow,Arial,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#k{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,a.nappi{font:700 21px/1.1 var(--ots);color:var(--musta);background:var(--emali);border:0;border-radius:7px;min-height:48px;padding:12px 22px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 0 #0007,inset 0 0 0 2px #ffffff80}
+button:hover,a.nappi:hover{background:#fff}button.paa{background:var(--tiili);color:#fff;font-weight:900;font-size:27px;padding:14px 38px;box-shadow:0 3px 0 #0008,inset 0 0 0 2px #ffffff38}button.paa:hover{background:#b9462f}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sula);outline-offset:2px}
+[hidden]{display:none!important}
+h1,h2{font-family:var(--ots);font-weight:900;line-height:.92;margin:0}
+/* lataus */
+#lataus{position:fixed;inset:0;z-index:9;background:#2a2320;display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;transition:opacity .5s}#lataus.pois{opacity:0;pointer-events:none}#lataus h1{font-size:clamp(44px,9vw,84px)}
+#palkki{width:min(340px,72vw);height:8px;background:#0007;border-radius:4px;overflow:hidden}#palkki i{display:block;height:100%;background:var(--sula);transform:scaleX(.03);transform-origin:0 50%;transition:transform .2s}#ltxt{color:#d8cdbd}
+/* valikot */
+.ruutu{position:fixed;inset:0;z-index:4;padding:calc(26px + var(--ya)) calc(26px + var(--oi)) calc(24px + var(--al)) calc(34px + var(--va))}
+#alku{display:flex;flex-direction:column;justify-content:flex-end;gap:16px;background:linear-gradient(90deg,#120d0be0,#120d0b80 38%,#120d0b00 66%)}
+#alku h1{font-size:clamp(64px,11.5vw,168px);max-width:5.5em}#alku p{margin:0;max-width:440px;text-shadow:0 1px 6px #000}#ennatys:empty{display:none}#ennatys{font-weight:600;color:var(--sula)}
+.napit{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#nap{display:grid;grid-template-columns:auto auto;gap:3px 14px;justify-content:start;font-size:14px;color:#e2d8c8;text-shadow:0 1px 4px #000}#nap b{font-weight:600;color:#fff}.kosk #nap{display:none}
+#tiedot{font-size:13px;color:#d8cdbd;text-shadow:0 1px 4px #000}#tiedot a{color:inherit}
+#tauko,#loppu{display:grid;place-content:center;justify-items:center;gap:14px;background:#120d0bd9;text-align:center;overflow-y:auto}#tauko h1,#loppu h1{font-size:clamp(44px,8vw,84px)}#tauko .napit,#loppu .napit{justify-content:center;max-width:560px}
+label{display:grid;gap:4px;font-weight:600}input[type=range]{width:min(300px,70vw);height:44px;accent-color:var(--sula);touch-action:pan-x}
+#lPis{font:900 clamp(64px,13vw,132px)/.85 var(--ots);color:var(--sula);font-variant-numeric:tabular-nums}#lTie{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 30px;margin:0 0 8px}#lTie dt{font-size:14px;color:#d8cdbd}#lTie dd{margin:0;font:700 28px/1 var(--ots)}
+/* pelin näyttö */
+#hud{position:fixed;inset:0;z-index:2;touch-action:none;text-shadow:0 1px 3px #000c,0 0 12px #0007;cursor:none}
+#verho{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,#a0100000 45%,#8c0f08cc 100%)}
+#kunto{position:absolute;left:calc(22px + var(--va));bottom:calc(18px + var(--al));display:flex;align-items:flex-end;gap:12px;pointer-events:none}#hp{font:900 58px/.8 var(--ots);font-variant-numeric:tabular-nums;min-width:1.5em;text-align:right}.palkki{width:170px;height:12px;border-radius:3px;background:#0008;overflow:hidden;margin-bottom:3px}.palkki i{display:block;height:100%;background:var(--emali);transform-origin:0 50%}.palkki.vahissa i{background:#ff5a3c}
+#asetieto{position:absolute;right:calc(24px + var(--oi));bottom:calc(16px + var(--al));text-align:right;pointer-events:none}#panos{font:900 74px/.8 var(--ots);font-variant-numeric:tabular-nums}#panos.vahissa{color:#ff7a52}#vara{font:700 30px/1 var(--ots);margin-left:8px;color:#e2d8c8}#animi{font-weight:600;font-size:15px;margin-top:9px}
+#lat{position:absolute;left:50%;top:calc(50% + 46px);width:110px;height:6px;margin-left:-55px;border-radius:3px;background:#0009;overflow:hidden;pointer-events:none}#lat i{display:block;height:100%;background:var(--emali);transform-origin:0 50%}
+#ylatieto{position:absolute;left:50%;top:calc(12px + var(--ya));transform:translateX(-50%);text-align:center;pointer-events:none}#aalto{font:900 34px/1 var(--ots)}#jalj{font-weight:600;font-size:15px}
+#pisteet{position:absolute;right:calc(112px + var(--oi));top:calc(12px + var(--ya));text-align:right;pointer-events:none}#pist{font:900 34px/1 var(--ots);font-variant-numeric:tabular-nums}#ketju{margin-top:4px;color:var(--sula)}#ketju b{font:900 30px/1 var(--ots)}#ketju div{height:4px;width:74px;margin-left:auto;background:#0008;border-radius:2px;overflow:hidden}#ketju i{display:block;height:100%;background:var(--sula);transform-origin:100% 50%}
+#bTau{position:absolute;right:calc(16px + var(--oi));top:calc(12px + var(--ya));width:80px;padding:8px;min-height:44px;font-size:18px;cursor:pointer;background:#16181ab8;color:var(--emali);box-shadow:none}
+#mk{position:absolute;left:calc(18px + var(--va));top:calc(14px + var(--ya));width:150px;height:150px;border-radius:9px;overflow:hidden;background:#3b4236;box-shadow:0 0 0 3px var(--emali),0 4px 14px #0008;pointer-events:none}#mkk{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}#mkk canvas{display:block}#mkk i{position:absolute;left:0;top:0;display:none;border-radius:50%}#mkk .r,#mkk .i{display:block;width:10px;height:10px;margin:-5px;background:#ff4b2b;box-shadow:0 0 0 1.5px #000}#mkk .i{width:18px;height:18px;margin:-9px}#mkk .p,#mkk .l{display:block;width:9px;height:9px;margin:-4.5px;border-radius:2px;background:#ffc23d;box-shadow:0 0 0 1.5px #000}#mkk .l{background:#fff}#mk svg{position:absolute;left:50%;top:60%;width:15px;transform:translate(-50%,-55%);fill:#fff;stroke:#000;stroke-width:2}
+#tahtain{position:absolute;left:50%;top:50%;--g:8px;pointer-events:none;transition:opacity .1s}#tahtain i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0009}#tahtain i:nth-child(1),#tahtain i:nth-child(2){width:2px;height:9px;left:-1px}#tahtain i:nth-child(1){bottom:var(--g)}#tahtain i:nth-child(2){top:var(--g)}#tahtain i:nth-child(3),#tahtain i:nth-child(4){height:2px;width:9px;top:-1px}#tahtain i:nth-child(3){right:var(--g)}#tahtain i:nth-child(4){left:var(--g)}#tahtain i:nth-child(5){width:2px;height:2px;left:-1px;top:-1px}
+#osuma{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;pointer-events:none}#osuma:before,#osuma:after{content:'';position:absolute;left:-15px;top:-1.5px;width:30px;height:3px;background:linear-gradient(90deg,#fff 32%,#0000 32% 68%,#fff 68%);transform:rotate(45deg)}#osuma:after{transform:rotate(-45deg)}#osuma.o,#osuma.h,#osuma.t{opacity:1}#osuma.h{filter:sepia(1) saturate(9) hue-rotate(-12deg)}#osuma.t{transform:scale(1.5);filter:sepia(1) saturate(20) hue-rotate(-50deg)}
+#suunta{position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;transform:rotate(var(--k,0));pointer-events:none}#suunta:before{content:'';position:absolute;left:-46px;top:-128px;width:92px;height:26px;border-top:9px solid #ff4a30;border-radius:50%;filter:drop-shadow(0 0 5px #a00)}#suunta.nay{opacity:1;animation:haive .9s forwards}@keyframes haive{60%{opacity:.9}to{opacity:0}}
+#viesti{position:absolute;left:50%;top:22%;width:min(92vw,640px);transform:translateX(-50%);text-align:center;font:900 clamp(38px,6vw,66px)/.95 var(--ots);opacity:0;transition:opacity .25s;pointer-events:none}#viesti.nay{opacity:1}#viesti small{display:block;font:600 17px/1.35 Barlow,Arial,sans-serif;margin-top:8px}
+#saalis{white-space:nowrap;position:absolute;left:calc(50% + 74px);top:calc(50% - 26px);pointer-events:none;font:900 25px/1.15 var(--ots)}#saalis div{animation:saalis 1.7s forwards}#saalis span{font:600 14px Barlow,Arial,sans-serif;margin-left:7px}#saalis .h{color:var(--sula)}@keyframes saalis{0%{opacity:0;transform:translateY(8px)}10%{opacity:1;transform:none}70%{opacity:1}to{opacity:0}}
+/* kosketus */
+.t{display:none}.kosk .t{display:flex}.kosk #hud{cursor:auto}
+.t{position:absolute;padding:0;min-height:0;border-radius:50%;align-items:center;justify-content:center;background:#16181a80;border:2px solid #f3efe4b0;color:var(--emali);box-shadow:none;text-shadow:none;touch-action:none}.t svg{width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.t.p{background:#f3efe4c0;color:var(--musta)}
+#nTuli{width:92px;height:92px;right:calc(26px + var(--oi));bottom:calc(74px + var(--al));background:#a43c27b0;border-color:#fff}#nTahtaa{width:62px;height:62px;right:calc(128px + var(--oi));bottom:calc(126px + var(--al))}#nHyppy{width:60px;height:60px;right:calc(130px + var(--oi));bottom:calc(54px + var(--al))}#nLataa{width:54px;height:54px;right:calc(100px + var(--oi));bottom:calc(200px + var(--al))}#nAse{width:58px;height:58px;right:calc(24px + var(--oi));bottom:calc(182px + var(--al))}#nKyy{width:54px;height:54px;right:calc(202px + var(--oi));bottom:calc(76px + var(--al))}
+#sauva{position:absolute;left:calc(92px + var(--va));top:calc(100% - 118px - var(--al));width:0;height:0;pointer-events:none;display:none;opacity:.55}.kosk #sauva{display:block}#sauva.nay{left:0;top:0;opacity:1}#sauva:before{content:'';position:absolute;left:-56px;top:-56px;width:112px;height:112px;border-radius:50%;border:2px solid #f3efe4b0;background:#16181a50}#sauva i{position:absolute;left:-25px;top:-25px;width:50px;height:50px;border-radius:50%;background:#f3efe4c0}
+.kosk #kunto{left:50%;transform:translateX(-50%);bottom:calc(10px + var(--al))}.kosk #hp{font-size:36px}.kosk .palkki{width:110px;height:9px}.kosk #asetieto{bottom:calc(10px + var(--al));display:flex;align-items:baseline;gap:4px}.kosk #panos{font-size:42px}.kosk #vara{font-size:22px;margin:0}.kosk #animi{order:-1;margin:0 8px 0 0;font-size:14px}.kosk #mk{width:108px;height:108px;left:calc(12px + var(--va))}.kosk #aalto{font-size:26px}.kosk #jalj{font-size:14px}.kosk #pist{font-size:26px}.kosk #saalis{font-size:20px}
+@media(max-width:620px){#alku{justify-content:flex-end;padding:calc(18px + var(--ya)) 20px calc(18px + var(--al));background:linear-gradient(0deg,#120d0bf2,#120d0bb8 34%,#120d0b00 62%)}#alku h1{font-size:clamp(60px,19vw,92px);position:absolute;top:calc(22px + var(--ya));left:20px;text-shadow:0 3px 16px #0009}#alku .napit{display:grid;grid-template-columns:1fr 1fr}#alku .paa{grid-column:1/-1}#pisteet{top:calc(64px + var(--ya));right:16px}#ylatieto{left:calc(134px + var(--va));transform:none;text-align:left}.kosk #kunto{left:calc(16px + var(--va));transform:none}#viesti{top:27%}#animi{display:none}#nKyy{right:calc(28px + var(--oi));bottom:calc(252px + var(--al))}}
+@media(max-height:480px){.ruutu{padding-top:14px;padding-bottom:12px}#alku{gap:9px}#alku h1{font-size:clamp(52px,20vh,92px);max-width:none}#alku p{font-size:15px}#nap{display:none}#tauko h1,#loppu h1{font-size:36px}#tauko,#loppu{gap:8px}#lPis{font-size:62px}input[type=range]{height:34px}button.paa{padding:10px 30px;font-size:23px}#viesti{top:18%;font-size:36px}}
+@media(prefers-reduced-motion:reduce){#saalis div{animation-timing-function:step-end}}
+</style>
+</head>
+<body>
+<canvas id="k"></canvas>
+
+<section id="hud" hidden>
+  <div id="verho"></div>
+  <div id="mk" aria-hidden="true"><div id="mkk"><canvas></canvas></div><svg viewBox="-13 -17 26 30"><path d="M0-17 12 12 0 6-12 12z"/></svg></div>
+  <div id="ylatieto"><div id="aalto"></div><div id="jalj"></div></div>
+  <div id="pisteet"><div id="pist">0</div><div id="ketju" hidden><b>×1</b><div><i id="ketjub"></i></div></div></div>
+  <div id="tahtain" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div id="osuma"></div><div id="suunta"></div><div id="saalis"></div>
+  <div id="lat" hidden><i></i></div>
+  <div id="viesti" role="status"></div>
+  <div id="kunto"><span id="hp" aria-label="Kunto">100</span><div class="palkki"><i id="hpb"></i></div></div>
+  <div id="asetieto"><span id="panos">0</span><span id="vara">0</span><div id="animi"></div></div>
+  <button id="bTau" data-valikko>Tauko</button>
+  <div id="sauva" aria-hidden="true"><i></i></div>
+  <button class="t" id="nTuli" data-n="tuli" aria-label="Ammu"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg></button>
+  <button class="t" id="nTahtaa" data-n="tahtaa" aria-label="Tähtää"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1.5"/></svg></button>
+  <button class="t" id="nHyppy" data-n="hyppy" aria-label="Hyppää"><svg viewBox="0 0 24 24"><path d="M5 13l7-8 7 8M12 5v11M6 20h12"/></svg></button>
+  <button class="t" id="nLataa" data-n="lataa" aria-label="Lataa"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5l2 2M19 4v5h-5"/></svg></button>
+  <button class="t" id="nAse" data-n="ase" aria-label="Vaihda asetta"><svg viewBox="0 0 24 24"><path d="M3 8h13l3 3H9l-1 6H4l1-6H3zM15 19h6M18 16l3 3-3 3"/></svg></button>
+  <button class="t" id="nKyy" data-n="kyykky" aria-label="Kyykky"><svg viewBox="0 0 24 24"><path d="M5 9l7 8 7-8M6 20h12"/></svg></button>
+</section>
+
+<section id="alku" class="ruutu" hidden>
+  <h1>Ruukin robotit</h1>
+  <p>Valimon koneet ovat karanneet Karkkilan ruukinalueelle. Pidä tiilihallit ja pihat hallussasi niin monta aaltoa kuin pystyt.</p>
+  <p id="ennatys"></p>
+  <div class="napit"><button class="paa" id="bAloita">Aloita</button><a class="nappi" href="index.html" data-koti>Kaikki pelit</a></div>
+  <div id="nap"><b>W A S D</b><span>liikkuu, vaihto juoksee, välilyönti hyppää</span><b>Hiiri</b><span>vasen ampuu, oikea tähtää, rulla vaihtaa asetta</span><b>R, C, 1–3</b><span>lataa, kyykky, aseet</span></div>
+  <div id="tiedot">Epävirallinen harrastepeli. Kartta: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMapin tekijät</a>, <a href="https://overturemaps.org" target="_blank" rel="noopener">Overture Maps</a>.</div>
+</section>
+
+<section id="tauko" class="ruutu" hidden>
+  <h1>Tauko</h1>
+  <div class="napit"><button class="paa" id="tJatka">Jatka</button></div>
+  <label>Katseen herkkyys<input id="herk" type="range" min=".4" max="2.4" step=".1"></label>
+  <div class="napit"><button id="tAani">Äänet päällä</button><button id="tAuto">Automaattituli</button><button id="tAlusta">Alusta</button><button id="tLopeta">Lopeta</button></div>
+</section>
+
+<section id="loppu" class="ruutu" hidden>
+  <h1 id="lOts"></h1><div id="lPis"></div><dl id="lTie"></dl>
+  <div class="napit"><button class="paa" id="lUusi">Uudelleen</button><button id="lValikko">Valikkoon</button><a class="nappi" href="index.html" data-koti>Kaikki pelit</a></div>
+</section>
+
+<div id="lataus"><h1>Ruukin robotit</h1><div id="palkki"><i></i></div><div id="ltxt">Haetaan ruukinalueen karttaa</div></div>
+<script type="module" src="ruukki/peli.js"></script>
+</body>
+</html>

@@ -1,8 +1,34 @@
+# Karpaasi Games
+
+Selaimessa pelattavia 3D-pelejä. Epävirallisia harrastepelejä, ei käännösvaihetta: `python3 -m http.server` tässä hakemistossa ja selain osoitteeseen `http://localhost:8000`.
+
+- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#nummela` tai `#ruukki` avaa pelin suoraan.
+- `nummela.html`, `js/`: Nummela-ajot.
+- `ruukki.html`, `ruukki/`: Ruukin robotit.
+- `lib/`: three.js (MIT), yhteinen kaikille peleille.
+- `testit/kaikki.sh`: molempien pelien testit rinnakkain, noin 30 s. Vaatii Node 22:n.
+
+Uusi peli: tee oma `peli.html`, kansikuva `kuvat/`-hakemistoon (1500 × 1000) ja rivi `PELIT`-listaan tiedostossa `etusivu.js`. Pelisivu toimii myös yksinään. Etusivulta avattaessa sen tyylit ja sisältö siirretään etusivun tilalle, ja `data-koti`-linkki palaa takaisin lataamalla sivun uudelleen.
+
+# Ruukin robotit
+
+Ensimmäisen persoonan räiskintä Karkkilan ruukinalueella. Robotit tulevat aalloittain, ja joka viides aalto tuo järkäleen.
+
+- `ruukki/alue.json`: rakennukset, tiet, metsät, vesi ja maaston korkeus. Uusiksi: `tyokalut/tee_ruukki.py`. Mitat ovat oikeat, ja koko alue on käännetty 16,1 astetta, jotta hallit ovat akselien suuntaiset.
+- `ruukki/alue.js`: rakentaa alueen. Rakennusten paikat ja muodot tulevat kartasta. Ovet, ikkunat, sisätilat ja tavarat ovat pelin keksintöä.
+- `ruukki/tormays.js`: törmäykset, luodin säde ja robottien reitinhaku (`Navi`).
+- `ruukki/taistelu.js`: pelin säännöt ilman grafiikkaa: aseet (`ASEET`), robotit (`LAJIT`), aallot, pisteet. Kelpaa sellaisenaan verkkopeliin.
+- `ruukki/peli.js`: pelisilmukka, näyttö ja valikot. `ohjaus.js` lukee näppäimet, hiiren ja kosketuksen.
+- `ruukki/kuviot.js`, `robottimallit.js`, `asemallit.js`, `tehosteet.js`, `aani.js`: kaikki kuviot, mallit ja äänet tehdään koodilla.
+- Testit: `node testit/ruukkitesti.mjs [numerot]`. Testeissä pelaa botti (`testit/ruukki-apu.mjs`), jonka tähtäys on yhtä hidas ja epätarkka kuin ihmisen.
+
+Näppäimet: WASD liikkuu, vaihto juoksee, välilyönti hyppää, C kyykky, hiiri tähtää ja ampuu, R lataa, 1–3 tai rulla vaihtaa asetta, Esc tauko. Puhelimessa vasen puoli liikuttaa ja oikea kääntää. Tulinapista voi kääntää katsetta samalla sormella.
+
 # Nummela-ajot
 
-Selainpeli, jossa ajetaan oikeaa Nummelaa Saka Nummelan myyntiautoilla. Epävirallinen harrasteprojekti.
+Peli, jossa ajetaan oikeaa Nummelaa Saka Nummelan myyntiautoilla.
 
-- `index.html`, `js/`: peli (three.js, ei käännösvaihetta). Paikallisesti: `python3 -m http.server` tässä hakemistossa.
+- `nummela.html`, `js/`: peli (three.js).
 - `js/efektit.js`: HDR-taivas, materiaalien kohina ja heijastukset sekä jälkikäsittely (AO, volumetrinen valo, liike-epäterävyys, värimäärittely). Pintojen kohina lasketaan kerran kuvaksi (`kohinakuva()`), jotta kaukainen tie ei väreile.
 - `autot.json`: myyntiautot. Päivitys: `python3 tyokalut/hae_autot.py` (GitHub Actions ajaa sen öisin, kun työnkulku on päähaarassa).
 - `kartta.json`: kartta. Uusiksi: `tyokalut/hae_aineisto.py` hakee Overture Maps -aineiston, `tyokalut/tee_kartta.py` tekee siitä pelin kartan.
@@ -24,7 +50,7 @@ Aineistot: © OpenStreetMapin tekijät (ODbL), Overture Maps Foundation, Terrain
 - `js/pisteet.js`: ketju, kerroin ja pankkiin meno ilman grafiikkaa.
 - `js/ohjaimet.js`: näppäimet, kosketus, kallistus ja peliohjain.
 - `js/kamerat.js`: kuusi kameraa.
-- Testit: `testit/kaikki.sh` (rinnakkain, noin 10 s) tai `node testit/ajotesti.mjs 5 15` (valitut). Vaatii Node 22:n.
+- Testit: `node testit/ajotesti.mjs 5 15` (valitut).
 
 Ajomalli: auto liikkuu nopeusvektorinsa suuntaan, ja keula osoittaa luisukulman verran sivuun. Perä irtoaa kaasulla ja pidetyllä ohjauksella tai käsijarrulla (`drifti`). Luisussa `kiertyma` laskee, kuinka nopeasti kulma muuttuu: täysi kaasu kasvattaa sitä jatkuvasti, kaasun nosto ja vastaohjaus pienentävät, ohjaus luisun suuntaan ja käsijarru kasvattavat. Kulma ei siis pysy paikallaan ilman pelaajaa. Yli 80 asteessa (`DR.pyora`) auto pyörähtää, ja drifti-ketjun pisteistä menee puolet. Hitaassa vauhdissa (alle noin 40 km/h) kulma rajoittuu, jotta donitsit onnistuvat. Luisukulma ja ohjaus määräävät kaarteen jyrkkyyden, luisukulma ja kaasu vauhdin. Säädöt ovat taulukossa `DR`. Kyse on pelimallista, ei rengassimulaatiosta.
 

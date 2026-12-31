@@ -1,0 +1,39 @@
+// Karpaasi Games: etusivu ja pelien avaaminen. Uusi peli = oma html-sivu tähän hakemistoon ja rivi PELIT-listaan.
+const luku = n => Math.round(n).toLocaleString('fi-FI');
+const PELIT = [
+  { id: 'ruukki', nimi: 'Ruukin robotit', sivu: 'ruukki.html', kuva: 'kuvat/ruukki.jpg', alt: 'Neljä valimorobottia tiilihallien välissä', teksti: 'Räiskintä Karkkilan ruukinalueella. Puolusta tiilihalleja ja pihoja aalto kerrallaan.', ennatys: ['ruukki.ennatys', e => e?.p > 0 && `Ennätyksesi ${luku(e.p)} pistettä, aalto ${e.a}`] },
+  { id: 'nummela', nimi: 'Nummela-ajot', sivu: 'nummela.html', kuva: 'kuvat/nummela.jpg', alt: 'Punainen auto luisussa kerrostalon edessä', teksti: 'Driftausta oikean Nummelan kaduilla. Auton valitset vaihtoautoliikkeen listalta.', ennatys: ['nummela.kisaennatys', e => e?.p > 0 && `Kisaennätyksesi ${luku(e.p)} pistettä`] },
+];
+const muistista = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const haluttu = () => PELIT.find(p => '#' + p.id === location.hash);
+let auki = null;
+
+function etusivu() {
+  document.querySelector('#pelit').replaceChildren(...PELIT.map((p, i) => {
+    const a = document.createElement('a'), k = new Image(), d = document.createElement('div'), osa = (t, s) => { const e = document.createElement(t); e.textContent = s || ''; return e; };
+    a.href = '#' + p.id; k.alt = p.alt; k.width = 1500; k.height = 1000; if (i > 1) k.loading = 'lazy'; k.src = p.kuva;
+    d.append(osa('h2', p.nimi), osa('p', p.teksti), osa('small', p.ennatys[1](muistista(p.ennatys[0]))), osa('b', 'Pelaa')); a.append(k, d); return a;
+  }));
+}
+
+// Peli korvaa etusivun kokonaan. Takaisin tullaan lataamalla sivu uudelleen, jolloin pelistä ei jää mitään pyörimään.
+async function avaa(p) {
+  auki = p;
+  try {
+    const v = await fetch(p.sivu); if (!v.ok) throw new Error('sivua ei löytynyt');
+    const s = new DOMParser().parseFromString(await v.text(), 'text/html'), koodi = [...s.querySelectorAll('script[src]')].map(e => e.getAttribute('src'));
+    for (const e of s.querySelectorAll('script')) e.remove();
+    for (const e of document.head.querySelectorAll('style,link[rel=stylesheet]')) e.remove();
+    document.head.querySelector('meta[name=viewport]').content = s.querySelector('meta[name=viewport]').content;
+    document.head.append(...s.head.querySelectorAll('style,link[rel=stylesheet]')); document.title = s.title;
+    document.body.replaceChildren(...s.body.childNodes); scrollTo(0, 0);
+    for (const k of koodi) await import(new URL(k, document.baseURI).href);
+  } catch (e) {
+    console.error(e); auki = null; const a = document.querySelector('#alaviite');
+    if (a) { a.textContent = `Peli ${p.nimi} ei auennut. Tarkista verkkoyhteys ja yritä uudelleen.`; a.scrollIntoView(); history.replaceState(null, '', location.pathname + location.search); }
+  }
+}
+const kotiin = () => { document.body.replaceChildren(); setTimeout(() => location.reload(), 60); };
+addEventListener('hashchange', () => { const p = haluttu(); if (auki) { if (p !== auki) kotiin(); } else if (p) avaa(p); });
+addEventListener('click', e => { if (auki && e.target.closest?.('[data-koti]')) { e.preventDefault(); location.hash = ''; } });
+if (haluttu()) avaa(haluttu()); else etusivu();
