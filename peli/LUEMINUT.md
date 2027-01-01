@@ -2,8 +2,9 @@
 
 Selaimessa pelattavia pelejä. Epävirallisia harrastepelejä, ei käännösvaihetta: `python3 -m http.server` tässä hakemistossa ja selain osoitteeseen `http://localhost:8000`.
 
-- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#kauppias`, `#sudoku`, `#pasianssi`, `#ruukki` tai `#nummela` avaa pelin suoraan.
+- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#kauppias`, `#maki`, `#sudoku`, `#pasianssi`, `#ruukki` tai `#nummela` avaa pelin suoraan.
 - `kauppias.html`, `karpaasi/`: Kauppakarpaasi.
+- `makikarpaasi.html`, `maki/`: Mäkikarpaasi.
 - `sudoku.html`, `sudoku/` ja `pasianssi.html`, `pasianssi/`: sudoku ja pasianssi, yhteiset apurit hakemistossa `yhteinen/`.
 - `nummela.html`, `js/`: Nummela-ajot.
 - `ruukki.html`, `ruukki/`: Ruukin robotit.
@@ -24,6 +25,17 @@ Autokauppapeli avoimessa 3D-Nummelassa. Kartta, ajomalli, liikenne ja kuvaputki 
 - Testit: `node testit/kauppiastesti.mjs [numerot]`. Testi 8 pelauttaa bottia (`testit/kauppias-apu.mjs`) 75 päivää kahdeksalla siemenellä ja valvoo tasapainoa: toinen liike noin päivänä 20, valtakunnallinen ketju noin päivänä 40.
 
 Näppäimet: WASD kävelee ja ajaa, hiirellä vedetään katsetta, E, F ja G käyttävät ruudun painikkeita, Tab puhelin, M kartta, C kamera, välilyönti käsijarru, R palauttaa tielle, H torvi, Esc tauko.
+
+# Mäkikarpaasi
+
+Sivulta kuvattu mäkiajopeli: kaasu, jarru, bensa, kolikot, temput, viisi viritettävää ajoneuvoa ja neljä rataa. 2D-canvas, ei three.js:ää.
+
+- Säännöt ilman grafiikkaa: `maki/maasto.js` (radat, kolikot ja kanisterit), `kalusto.js` (ajoneuvot, viritykset, hinnat), `fysiikka.js` (runko ja kaksi jousitettua pyörää, 240 askelta sekunnissa), `ajo.js` (keräily, bonukset, loppuminen ja testien botti). Rata lasketaan radan siemenestä, joten se on joka kerta sama.
+- Piirto: `piirto.js` (kamera, kerrokset, maa, hiukkaset), `maisemat.js` (ratojen värit ja koristeet), `autokuvat.js` (ajoneuvot ja kuski). `aani.js` tekee äänet, `peli.js` on talli, ohjaimet ja tallennus (`maki.tila`).
+- Vaikeus säädetään kahdesta paikasta: kanisterien väli tiedostossa `maasto.js` (`this.bx +=`) ja tankin koko sekunteina tiedostossa `kalusto.js`.
+- Testit: `node testit/makitesti.mjs [numerot]`. Testi 13 pelauttaa bottia läpi koko talouden ja tulostaa, monennellako ajolla mikäkin ostos onnistuu.
+
+Näppäimet: oikea nuoli tai D kaasu, vasen nuoli tai A jarru ja peruutus, P tai Esc tauko. Tallissa nuolet vaihtavat ajoneuvoa ja rataa, Enter lähtee ajoon.
 
 # Sudoku ja pasianssi
 
