@@ -1,12 +1,13 @@
 # Karpaasi Games
 
-Selaimessa pelattavia 3D-pelejä. Epävirallisia harrastepelejä, ei käännösvaihetta: `python3 -m http.server` tässä hakemistossa ja selain osoitteeseen `http://localhost:8000`.
+Selaimessa pelattavia pelejä. Epävirallisia harrastepelejä, ei käännösvaihetta: `python3 -m http.server` tässä hakemistossa ja selain osoitteeseen `http://localhost:8000`.
 
-- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#kauppias`, `#nummela` tai `#ruukki` avaa pelin suoraan.
+- `index.html`, `etusivu.js`: etusivu, jolta peli valitaan. Osoitteen loppu `#kauppias`, `#sudoku`, `#pasianssi`, `#ruukki` tai `#nummela` avaa pelin suoraan.
 - `kauppias.html`, `karpaasi/`: Kauppakarpaasi.
+- `sudoku.html`, `sudoku/` ja `pasianssi.html`, `pasianssi/`: sudoku ja pasianssi, yhteiset apurit hakemistossa `yhteinen/`.
 - `nummela.html`, `js/`: Nummela-ajot.
 - `ruukki.html`, `ruukki/`: Ruukin robotit.
-- `lib/`: three.js (MIT), yhteinen kaikille peleille.
+- `lib/`: three.js (MIT), yhteinen 3D-peleille.
 - `testit/kaikki.sh`: kaikkien pelien testit rinnakkain, noin 35 s. Vaatii Node 22:n.
 
 Uusi peli: tee oma `peli.html`, kansikuva `kuvat/`-hakemistoon (1500 × 1000) ja rivi `PELIT`-listaan tiedostossa `etusivu.js`. Pelisivu toimii myös yksinään. Etusivulta avattaessa sen tyylit ja sisältö siirretään etusivun tilalle, ja `data-koti`-linkki palaa takaisin lataamalla sivun uudelleen.
@@ -23,6 +24,18 @@ Autokauppapeli avoimessa 3D-Nummelassa. Kartta, ajomalli, liikenne ja kuvaputki 
 - Testit: `node testit/kauppiastesti.mjs [numerot]`. Testi 8 pelauttaa bottia (`testit/kauppias-apu.mjs`) 75 päivää kahdeksalla siemenellä ja valvoo tasapainoa: toinen liike noin päivänä 20, valtakunnallinen ketju noin päivänä 40.
 
 Näppäimet: WASD kävelee ja ajaa, hiirellä vedetään katsetta, E, F ja G käyttävät ruudun painikkeita, Tab puhelin, M kartta, C kamera, välilyönti käsijarru, R palauttaa tielle, H torvi, Esc tauko.
+
+# Sudoku ja pasianssi
+
+Tavallisia sivuja ilman 3D:tä. Yhteiset apurit ovat tiedostossa `yhteinen/apu.js`, ja laskenta on erillään käyttöliittymästä, joten testit ajavat samaa koodia kuin peli.
+
+- `sudoku/logiikka.js`: luonti, yksikäsitteisyys, vaikeusaste ja vihjeet. Taso määräytyy vaikeimmasta päättelystä, jonka ruudukko vaatii: helppo ja keskitaso ratkeavat yksittäisillä numeroilla, vaikea pareilla ja lukituilla riveillä, mestari kolmikoilla, X-siivellä, miekkakalalla tai XY-siivellä. Arvaamista ei tarvita millään tasolla.
+- Päivän sudoku lasketaan päivämäärästä, joten se on kaikille sama ilman palvelinta. `PAIVAN_TASO` kertoo viikonpäivän tason.
+- `pasianssi/logiikka.js` on säännöt, `ratkaisija.js` haku, `kortit.js` korttien piirrokset ja `jaot.js` tuhat ratkeavaa jakoa. Jaot tehdään uudelleen komennolla `node tyokalut/tee_jaot.mjs 1000` (noin 40 s).
+- Pasianssin vihje hakee ratkaisijalla tien voittoon ja näyttää sen ensimmäisen siirron. Jos ratkaisua ei enää ole, peli kertoo sen.
+- Näppäimet, sudoku: numerot, nuolet, `N` muistiinpano, `H` vihje, `P` tauko, `Ctrl+Z` ja `Ctrl+Y`. Pasianssi: välilyönti kääntää pakasta, `Z` kumoaa, `H` vihje.
+- Tallennus: `sudoku.*` ja `pasianssi.*` selaimen localStoragessa.
+- Testit: `node testit/sudokutesti.mjs` ja `node testit/pasianssitesti.mjs`, alle kaksi sekuntia kumpikin.
 
 # Ruukin robotit
 

@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<title>Sudoku</title>
+<meta name="claude:search" content="Suomenkielinen sudoku, osa Karpaasi Games -pelejä. Pelaaja täyttää 9 × 9 -ruudukon neljällä vaikeustasolla tai ratkaisee päivän sudokun. Mukana ovat muistiinpanot, kumoaminen, sanallisesti perustellut vihjeet, kello ja tilastot. Keltainen tausta, valkoinen ruudukko ja sininen kynänjälki. Number puzzle, logic game, daily sudoku.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--pohja:light-dark(#ffc814,#1b1710);--teksti:light-dark(#17130c,#fff3d6);--lauta:light-dark(#fffdf7,#2a2419);--viiva:light-dark(#17130c,#ffc814);--hius:light-dark(#cbbf9f,#4d4433);--omat:light-dark(#fff1bd,#3a311d);--sama:light-dark(#ffd75e,#6d5411);--valittu:#ffc814;--kyna:light-dark(#1450a8,#93c3ff);--vika:light-dark(#bf1f0c,#ff9d8c);--vikapohja:light-dark(#ffd8d0,#5a2017);--nappi:light-dark(#17130c,#ffc814);--napissa:light-dark(#fff,#17130c);--avain:light-dark(#fffdf7,#2f2819);--puna:#d8321c;--ots:"Bowlby One","Arial Black",Arial,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--pohja);color:var(--teksti);font:16px/1.45 Rubik,Arial,sans-serif;display:grid;grid-template:"yla" auto "lauta" minmax(0,1fr) "ohjain" auto/minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+h1,h2{font:400 1em/1.05 var(--ots);margin:0}p{margin:0}
+button,a.nappi{font:600 16px/1.1 Rubik,Arial,sans-serif;color:var(--teksti);background:none;border:0;min-height:44px;padding:0 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--kyna);outline-offset:2px}
+.tumma{background:var(--nappi);color:var(--napissa)}.paa{background:var(--puna);color:#fff}.reuna{box-shadow:inset 0 0 0 2px var(--teksti)}
+#yla{grid-area:yla;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}#yla h1{font-size:26px}#yla>:first-child{justify-self:start}#bUusi{justify-self:end}
+#tiedot{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-height:44px}#tiedot button{padding:0 8px}#tiedot span{padding:0 6px;white-space:nowrap;font-variant-numeric:tabular-nums}#tiedot #taso{font-weight:600}
+#alue{grid-area:lauta;container-type:size;display:grid;place-items:center}
+#lauta{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;background:var(--hius);border:3px solid var(--viiva);display:grid;grid-template:repeat(9,minmax(0,1fr))/repeat(9,minmax(0,1fr));gap:1px;border-radius:4px;container-type:inline-size}
+#lauta::before,#lauta::after{content:"";position:absolute;pointer-events:none;z-index:2;border:0 solid var(--viiva)}
+#lauta::before{inset:0 calc(100%/3 - 1px);border-width:0 2.5px}#lauta::after{inset:calc(100%/3 - 1px) 0;border-width:2.5px 0}
+#lauta>button{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;background:var(--lauta);font:500 7.1cqw/1 Rubik,Arial,sans-serif;color:var(--teksti);cursor:pointer;overflow:hidden}
+#lauta>button.annettu{font-weight:600}#lauta>button:not(.annettu){color:var(--kyna)}
+#lauta>button.omat{background:var(--omat)}#lauta>button.sama{background:var(--sama)}#lauta>button.vaara{background:var(--vikapohja);color:var(--vika);text-decoration:underline .07em;text-underline-offset:.12em}
+#lauta>button.valittu{background:var(--valittu);color:#17130c;box-shadow:inset 0 0 0 3px #17130c}#lauta>button.valittu.vaara{color:#a11400}
+#lauta>button:focus-visible{box-shadow:inset 0 0 0 3px var(--kyna)}
+#lauta i{position:absolute;inset:3%;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);place-items:center;font:500 2.9cqw/1 Rubik,Arial,sans-serif;color:var(--teksti)}#lauta>button.valittu i{color:#17130c}
+#lauta i b{font-weight:500;visibility:hidden}#lauta i b.on{visibility:visible}#lauta i b.kor{font-weight:600;background:var(--sama);border-radius:3px;padding:.05em .18em}#lauta i b.pois{background:var(--puna);color:#fff;text-decoration:line-through;border-radius:3px;padding:.05em .18em}
+#lauta.vihjeessa button{background:var(--lauta);box-shadow:none}#lauta.vihjeessa button.alue{background:var(--omat)}#lauta.vihjeessa button.kuvio{background:var(--sama)}#lauta.vihjeessa button.kohde{background:var(--kyna);color:var(--lauta)}
+#lauta.piilo button{color:transparent!important;text-decoration:none;background:var(--lauta);box-shadow:none}#lauta.piilo i{display:none}
+#peite{position:absolute;inset:0;z-index:3;display:grid;place-items:center;align-content:center;gap:16px;text-align:center}#peite h2{font-size:34px}
+@keyframes aalto{40%{background:var(--valittu);transform:scale(.86)}}#lauta>button.aalto{animation:aalto .5s both;animation-delay:calc(var(--v)*32ms)}
+#ohjain{grid-area:ohjain;display:grid;gap:8px;width:100%;max-width:560px;margin-inline:auto}
+#tyokalut{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr;gap:6px}#tyokalut button{padding:0 4px;font-size:15px}#tyokalut button:disabled{opacity:.45;cursor:default}
+#mMuis[aria-pressed=true]{background:var(--puna);color:#fff}
+#pino{display:grid}#pino>*{grid-area:1/1}
+#numerot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#numerot button{background:var(--avain);font:400 27px/1 var(--ots);height:clamp(46px,8.8vh,76px);padding:0;position:relative;box-shadow:0 2px 0 var(--hius)}#numerot button:active{transform:translateY(2px);box-shadow:none}
+#numerot small{position:absolute;right:7px;top:6px;font:500 13px/1 Rubik,Arial,sans-serif;opacity:.72}#numerot .valmis{opacity:.45}#numerot [aria-pressed=true]{background:var(--puna);color:#fff}#numerot #pyyhi{font:600 15px/1 Rubik,Arial,sans-serif}
+#numerot.muis button{color:var(--kyna)}#numerot.muis #pyyhi{color:inherit}#numerot.muis [aria-pressed=true]{color:#fff}
+#vihje{background:var(--avain);border-radius:10px;padding:12px 14px;display:grid;align-content:space-between;gap:8px;user-select:text}#vihje p{font-size:16px;line-height:1.38}#vihje div{display:flex;gap:8px;flex-wrap:wrap}
+dialog{border:0;border-radius:14px;padding:22px 20px;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--lauta);color:var(--teksti);box-shadow:0 18px 60px #0007}dialog::backdrop{background:#17130cb8}dialog[open]{display:grid;gap:14px}dialog h2{font-size:32px}
+.rivit{display:grid;gap:8px}.rivit button{justify-content:space-between;min-height:54px;padding:0 16px;background:var(--omat);text-align:left}.rivit button.paa{background:var(--puna)}.rivit small{font-weight:400;font-size:15px}
+dialog label{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;cursor:pointer}dialog input{appearance:none;flex:none;width:52px;height:30px;border-radius:15px;background:var(--hius);margin:0;position:relative;cursor:pointer;transition:background .15s}dialog input::before{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}dialog input:checked{background:var(--puna)}dialog input:checked::before{transform:translateX(22px)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 0;text-align:right;border-top:1px solid var(--hius);font-weight:400}th:first-child,td:first-child{text-align:left;font-weight:600}thead th{border:0;font-size:14px}
+.napit{display:flex;flex-wrap:wrap;gap:8px}.napit>*{flex:1 1 130px}
+.tulos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tulos div{background:var(--omat);border-radius:8px;padding:10px}.tulos b{display:block;font:400 24px/1.1 var(--ots)}.tulos span{font-size:14px}
+@media(orientation:landscape) and (min-width:600px){
+body{grid-template:"lauta yla" auto "lauta ohjain" minmax(0,1fr)/minmax(0,1fr) minmax(250px,390px);column-gap:clamp(14px,3vw,48px);padding-inline:max(clamp(10px,3vw,48px),env(safe-area-inset-left)) max(clamp(10px,3vw,48px),env(safe-area-inset-right))}
+#alue{place-items:start end}#yla{grid-template-columns:auto 1fr}#tiedot #taso{padding-left:0}#tiedot #bAset{padding-right:0}#ohjain{align-content:start;margin:0}#numerot{grid-template-columns:repeat(3,minmax(0,1fr))}#numerot #pyyhi{grid-column:1/-1;height:48px}#tyokalut{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(orientation:landscape) and (min-height:600px) and (min-width:600px){body{padding-block:28px}#yla h1{font-size:clamp(34px,4vw,52px);grid-column:1/-1;grid-row:1;padding:0 0 14px}#tiedot{margin-top:6px}#numerot button{height:clamp(54px,9.5vh,84px);font-size:36px}#ohjain{gap:14px}#tyokalut button{min-height:50px;font-size:16px}}
+@media(orientation:landscape) and (max-height:599px) and (min-width:600px){#yla h1{display:none}#ohjain,body{gap:5px}body{column-gap:16px}#tiedot{min-height:36px}#tyokalut{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#tyokalut button{font-size:13.5px}#numerot{grid-template-columns:repeat(5,minmax(0,1fr))}#numerot button,#numerot #pyyhi{height:clamp(44px,17vh,64px);grid-column:auto}}
+@media(max-height:600px) and (orientation:portrait){#yla h1{font-size:20px}#numerot button{height:44px}body{gap:5px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header id="yla"><a class="nappi reuna" href="index.html" data-koti>Pelit</a><h1>Sudoku</h1><button class="paa" id="bUusi">Uusi peli</button>
+<div id="tiedot"><span id="taso"></span><span id="virheet"></span><button id="bTauko" aria-label="Tauko"><span id="kello" style="padding:0">0:00</span><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1h4v14H1zM9 1h4v14H9z" fill="currentColor"/></svg></button><button id="bAset">Asetukset</button></div></header>
+<main id="alue"><div id="lauta" role="group" aria-label="Sudokuruudukko"></div></main>
+<section id="ohjain" aria-label="Ohjaimet">
+<div id="tyokalut"><button class="tumma" id="mKumoa">Kumoa</button><button class="tumma" id="mTakaisin">Toista</button><button class="tumma" id="mMuis" aria-pressed="false">Muistiinpano</button><button class="tumma" id="mVihje">Vihje</button></div>
+<div id="pino"><div id="numerot"></div><div id="vihje" hidden aria-live="polite"><p id="vTeksti"></p><div><button class="paa" id="vSeur"></button><button class="reuna" id="vSulje">Sulje</button></div></div></div>
+</section>
+<dialog id="dUusi" aria-labelledby="h1u"><h2 id="h1u">Uusi sudoku</h2><div class="rivit" id="tasot"></div><button class="reuna" data-sulje>Jatka nykyistä</button></dialog>
+<dialog id="dAset" aria-labelledby="h1a"><h2 id="h1a">Asetukset</h2><div id="valinnat"></div><div class="napit"><button class="reuna" id="aTayta">Täytä muistiinpanot</button><button class="reuna" id="aAlusta">Aloita alusta</button></div><h2 style="font-size:24px">Tilastot</h2><table><thead><tr><th>Taso</th><th>Ratkaistu</th><th>Paras</th><th>Keskiaika</th></tr></thead><tbody id="tilastot"></tbody></table><p id="putki"></p><button class="paa" data-sulje>Valmis</button></dialog>
+<dialog id="dVoitto" aria-labelledby="h1v"><h2 id="h1v">Ratkaistu!</h2><p id="voittoT"></p><div class="tulos" id="tulos"></div><div class="napit"><button class="paa" id="wUusi"></button><button class="reuna" id="wTaso">Vaihda tasoa</button></div></dialog>
+<script type="module" src="sudoku/peli.js"></script>
+</body>
+</html>

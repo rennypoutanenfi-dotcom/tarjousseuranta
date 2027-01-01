@@ -1,0 +1,16 @@
+// Sudokun testit: jokainen ruudukko ratkeaa yhdellä tavalla, vaikeus vastaa tasoa ja vihjeet vievät aina oikeaan
+import { TASOT, YKSIKOT, NAAPURIT, ratkaise, vaikeus, vihje, ehdokkaat, yrita, PAIVAN_SIEMEN, PAIVAN_TASO } from '../sudoku/logiikka.js';
+import { siemen, edellinen, aika } from '../yhteinen/apu.js';
+let viat = 0; const ok = (e, t) => { console.log((e ? 'OK    ' : 'VIRHE ') + t); if (!e) viat++; };
+const tee = (taso, s) => { const r = siemen(s); let n = 0; for (; ;) { n++; const p = yrita(taso, r); if (p) return { ...p, n }; } };
+ok(YKSIKOT.length === 27 && YKSIKOT.every(y => new Set(y).size === 9) && NAAPURIT.every(n => n.length === 20), '1. Rivit, sarakkeet ja laatikot');
+const K = [...'530070000600195000098000060800060003400803001700020006060000280000419005000080079'].map(Number);
+ok(ratkaise(K).n === 1 && ratkaise(K).tulos.join('') === '534678912672195348198342567859761423426853791713924856961537284287419635345286179', '2. Ratkaisija löytää tunnetun sudokun ratkaisun');
+ok(ratkaise(Array(81).fill(0)).n === 2 && ratkaise([5, 5, ...Array(79).fill(0)]).n === 0, '3. Monta ratkaisua ja mahdoton ruudukko tunnistetaan');
+const P = {}; for (const [j, t] of TASOT.entries()) { const t0 = performance.now(), l = P[t.id] = Array.from({ length: 12 }, (_, i) => tee(t.id, 1000 * j + i)), ms = (performance.now() - t0) / 12, n = l.map(p => p.tehtava.filter(Boolean).length); ok(l.every(p => { const q = ratkaise(p.tehtava); return q.n === 1 && q.tulos.join() === p.ratkaisu.join(); }), `4. ${t.nimi}: 12 ruudukkoa, yksi ratkaisu (numeroita ${Math.min(...n)}–${Math.max(...n)}, ${ms.toFixed(0)} ms, yrityksiä ${(l.reduce((a, p) => a + p.n, 0) / 12).toFixed(1)})`); }
+const V = id => P[id].map(p => vaikeus(p.tehtava)); ok(V('helppo').every(x => x === 1) && V('keski').every(x => x <= 2) && V('vaikea').every(x => x === 3) && V('mestari').every(x => x >= 4 && x < 99), `5. Vaikeus kasvaa tasoittain (mestari ${V('mestari').join(' ')})`);
+let as = 0, pisin = 0, hyva = true, hidas = 0; for (const t of TASOT) for (const p of P[t.id].slice(0, 5)) { const v = [...p.tehtava]; while (v.includes(0)) { const t0 = performance.now(), h = vihje(v); hidas = Math.max(hidas, performance.now() - t0); if (!h) { hyva = false; break; } const k = ehdokkaat(v); for (const a of h) { if (a.pois) for (const [i, m] of a.pois) { if (m >> p.ratkaisu[i] - 1 & 1) hyva = false; k[i] &= ~m; } if (!a.teksti || /undefined|NaN/.test(a.teksti)) hyva = false; } const [i, d] = h[h.length - 1].aseta; if (v[i] || p.ratkaisu[i] !== d) { hyva = false; break; } v[i] = d; as++; pisin = Math.max(pisin, h.length); } }
+ok(hyva, `6. Vihjeillä pääsee alusta loppuun kaikilla tasoilla (${as} vihjettä, pisin ketju ${pisin} askelta, hitain ${hidas.toFixed(0)} ms)`);
+const a = tee(PAIVAN_TASO('2027-01-01'), PAIVAN_SIEMEN('2027-01-01')), b = tee(PAIVAN_TASO('2027-01-01'), PAIVAN_SIEMEN('2027-01-01')), c = tee(PAIVAN_TASO('2027-01-02'), PAIVAN_SIEMEN('2027-01-02')); ok(a.tehtava.join() === b.tehtava.join() && a.tehtava.join() !== c.tehtava.join(), '7. Päivän sudoku on kaikille sama ja vaihtuu päivittäin');
+ok(edellinen('2027-01-01') === '2026-12-31' && edellinen('2028-03-01') === '2028-02-29' && aika(65) === '1:05' && aika(3723) === '1:02:03', '8. Päivämäärät ja kello');
+console.log(viat ? `${viat} virhettä` : 'Sudokutestit läpi'); process.exit(viat ? 1 : 0);
